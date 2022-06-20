@@ -57,11 +57,12 @@ Plug 'airblade/vim-gitgutter'
 Plug 'tpope/vim-fugitive'
 
 "" Syntax plugins
-Plug 'gorodinskiy/vim-coloresque'
+" Plug 'gorodinskiy/vim-coloresque'
 Plug 'hail2u/vim-css3-syntax'
-Plug 'pangloss/vim-javascript'
-Plug 'MaxMEllon/vim-jsx-pretty'
-Plug 'leafgarland/typescript-vim'
+" Plug 'pangloss/vim-javascript'
+" Plug 'MaxMEllon/vim-jsx-pretty'
+" Plug 'leafgarland/typescript-vim'
+Plug 'HerringtonDarkholme/yats.vim'
 Plug 'pantharshit00/vim-prisma'
 
 "" EditorConfig
@@ -247,7 +248,7 @@ nnoremap <leader>w :bn<cr>
 nnoremap <leader>c :bd<cr>
 
 "" Prettier
-nnoremap <leader>pp :CocCommand eslint.executeAutofix<cr>
+nnoremap <leader>pp :Prettier<cr>
 
 "" FZF
 nnoremap <silent><c-p> :FZF<cr>
