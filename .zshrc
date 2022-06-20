@@ -120,6 +120,7 @@ alias yq="yay -Ss"
 # Shortcuts
 alias zshrc="vim $HOME/.zshrc; source $HOME/.zshrc"
 alias vimrc="vim $HOME/.vimrc"
+alias nvimrc="vim $HOME/.config/nvim/init.vim"
 alias config="cd $HOME/.config"
 alias dotfiles="cd $HOME/Documents/my-dotfiles"
 alias journal="cd $HOME/Documents/personal-notes/JOURNAL"
