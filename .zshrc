@@ -129,6 +129,7 @@ alias sybg="cd $HOME/Documents/sybg"
 alias firstx="cd $HOME/Documents/firstx"
 alias ***REMOVED***website="cd $HOME/Documents/www.***REMOVED***.xyz"
 alias ***REMOVED***="cd $HOME/Documents/***REMOVED***/***REMOVED***-react"
+alias ***REMOVED***="cd $HOME/Documents/***REMOVED***"
 alias vim="nvim"
 alias dotfiles="cd $HOME/Documents/my-dotfiles"
 

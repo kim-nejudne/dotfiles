@@ -37,6 +37,9 @@ Plug 'powerline/powerline-fonts'
 Plug 'hail2u/vim-css3-syntax'
 Plug 'HerringtonDarkholme/yats.vim'
 Plug 'pantharshit00/vim-prisma'
+Plug 'mxw/vim-jsx'
+Plug 'yuezk/vim-js'
+Plug 'tiagofumo/vim-nerdtree-syntax-highlight'
 
 "" Colorschemes
 Plug 'joshdick/onedark.vim'
@@ -71,6 +74,7 @@ Plug 'airblade/vim-gitgutter'
 Plug 'tpope/vim-fugitive'
 Plug 'scrooloose/nerdtree'
 Plug 'SirVer/ultisnips'
+Plug 'ryanoasis/vim-devicons'
 
 call plug#end()
 
@@ -113,8 +117,8 @@ set formatoptions-=t
 set noswapfile
 set guicursor=n-c-v:block-nCursor
 
-" colorscheme one
-colorscheme gruvbox
+colorscheme one
+" colorscheme gruvbox
 
 let g:highlightedyank_highlight_duration = 200
 
@@ -270,8 +274,8 @@ nnoremap <silent> <F3> :NERDTreeToggle<cr>
 "" ===========================================
 "" Airline
 "" ===========================================
-" let g:airline_theme = 'onedark'
-let g:airline_theme = 'gruvbox'
+let g:airline_theme = 'onedark'
+" let g:airline_theme = 'gruvbox'
 let g:airline#extensions#branch#enabled = 1
 let g:airline#extensions#ale#enabled = 1
 let g:airline#extensions#tabline#enabled = 1
