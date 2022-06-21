@@ -70,6 +70,7 @@ Plug 'editorconfig/editorconfig-vim'
 Plug 'airblade/vim-gitgutter'
 Plug 'tpope/vim-fugitive'
 Plug 'scrooloose/nerdtree'
+Plug 'SirVer/ultisnips'
 
 call plug#end()
 
@@ -78,6 +79,7 @@ call plug#end()
 "" ===========================================
 filetype plugin indent on
 syntax on
+let g:one_allow_italics = 1
 
 set viewoptions=cursor,folds,slash,unix
 set encoding=utf-8
@@ -90,7 +92,6 @@ set nocompatible
 set hidden
 set clipboard=unnamed
 set termguicolors
-let g:one_allow_italics = 1
 set bg=dark
 set cursorline
 set number
@@ -110,7 +111,9 @@ set foldmethod=manual
 set nowrap
 set formatoptions-=t
 set noswapfile
+set guicursor=n-c-v:block-nCursor
 
+" colorscheme one
 colorscheme gruvbox
 
 let g:highlightedyank_highlight_duration = 200
@@ -134,9 +137,21 @@ autocmd FileType qf setlocal wrap
 set includeexpr=substitute(substitute(v:fname,'^\\~\/','resources/assets/js/',''),'^\\~sass/\\(.*\\)/\\(.*\\)$','resources/assets/sass/\\1/_\\2','')
 set suffixesadd=.js,.ts,.scss,.jsx,.tsx
 
+set t_ZH=^[[3m
+set t_ZR=^[[23m
+
 " error highlighting for CoC
-hi CocErrorHighlight guifg=#e74c3c cterm=underline
-hi CocUnusedHighlight guifg=#a9cce3 cterm=underline
+hi CocErrorHighlight guifg=#e74c3c cterm=underline,italic gui=underline,italic
+hi CocUnusedHighlight guifg=#a9cce3 cterm=underline,italic gui=underline,italic
+
+highlight Comment cterm=italic gui=italic
+
+let g:UltiSnipsSnippetDirectories=["UltiSnips"]
+let g:UltiSnipsExpandTrigger="<tab>"
+let g:UltiSnipsJumpForwardTrigger="<tab>"
+let g:UltiSnipsJumpBackwardTrigger="<c-b>"
+let g:UltiSnipsEditSplit="vertical"
+
 
 "" ===========================================
 "" Mappings
@@ -325,8 +340,19 @@ function! s:check_back_space() abort
   return !col || getline('.')[col - 1]  =~# '\s'
 endfunction
 
-" Use <c-space> to trigger completion.
+" Use <c-l> to trigger completion.
 inoremap <silent><expr> <c-l> coc#refresh()
+
+" Use K to show documentation in preview window
+nnoremap <silent> K :call <SID>show_documentation()<CR>
+
+function! s:show_documentation()
+  if (index(['vim','help'], &filetype) >= 0)
+    execute 'h '.expand('<cword>')
+  else
+    call CocAction('doHover')
+  endif
+endfunction
 
 " Use `[g` and `]g` to navigate diagnostics
 " Use `:CocDiagnostics` to get all diagnostics of current buffer in location list.
@@ -354,7 +380,6 @@ endfunction
 
 " Highlight the symbol and its references when holding the cursor.
 autocmd CursorHold * silent call CocActionAsync('highlight')
-
 
 " Symbol renaming.
 nmap <leader>rn <Plug>(coc-rename)
