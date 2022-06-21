@@ -27,5 +27,5 @@ ln -sf ~/Documents/my-dotfiles/i3blocks ~/.config/i3blocks
 echo "create symlink for dunst"
 ln -sf ~/Documents/my-dotfiles/dunst ~/.config/dunst
 
-echo "create symlink for neovim"
+echo "create symlink for nvim"
 ln -sf ~/Documents/my-dotfiles/nvim ~/.config/nvim
