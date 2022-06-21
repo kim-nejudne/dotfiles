@@ -129,7 +129,7 @@ alias sybg="cd $HOME/Documents/sybg"
 alias firstx="cd $HOME/Documents/firstx"
 alias ***REMOVED***website="cd $HOME/Documents/www.***REMOVED***.xyz"
 alias ***REMOVED***="cd $HOME/Documents/***REMOVED***/***REMOVED***-react"
-alias vim="nvm use v16 && nvim"
+alias vim="nvim"
 alias dotfiles="cd $HOME/Documents/my-dotfiles"
 
 # CLI tool aliases

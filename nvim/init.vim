@@ -152,6 +152,8 @@ let g:UltiSnipsJumpForwardTrigger="<tab>"
 let g:UltiSnipsJumpBackwardTrigger="<c-b>"
 let g:UltiSnipsEditSplit="vertical"
 
+"" Prepend node v16 directory to $PATH
+let $PATH = '/home/kim***REMOVED***/.nvm/versions/node/v16.15.1/bin:' . $PATH
 
 "" ===========================================
 "" Mappings
@@ -415,3 +417,4 @@ command! -nargs=? Fold :call     CocAction('fold', <f-args>)
 
 " Add `:OR` command for organize imports of the current buffer.
 command! -nargs=0 OR   :call     CocActionAsync('runCommand', 'editor.action.organizeImport')
+
