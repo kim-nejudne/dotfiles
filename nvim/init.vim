@@ -33,13 +33,14 @@ Plug 'vim-airline/vim-airline'
 Plug 'vim-airline/vim-airline-themes'
 Plug 'powerline/powerline-fonts'
 
+"" Treesitter
+Plug 'nvim-treesitter/nvim-treesitter', {'do': ':TSUpdate'}
+
 "" Syntax plugins
 Plug 'hail2u/vim-css3-syntax'
-Plug 'HerringtonDarkholme/yats.vim'
 Plug 'pantharshit00/vim-prisma'
-Plug 'mxw/vim-jsx'
-Plug 'yuezk/vim-js'
 Plug 'tiagofumo/vim-nerdtree-syntax-highlight'
+Plug 'styled-components/vim-styled-components'
 
 "" Colorschemes
 Plug 'joshdick/onedark.vim'
@@ -75,6 +76,7 @@ Plug 'tpope/vim-fugitive'
 Plug 'scrooloose/nerdtree'
 Plug 'SirVer/ultisnips'
 Plug 'ryanoasis/vim-devicons'
+Plug 'vim-scripts/restore_view.vim'
 
 call plug#end()
 
@@ -116,9 +118,10 @@ set nowrap
 set formatoptions-=t
 set noswapfile
 set guicursor=n-c-v:block-nCursor
+set lazyredraw
 
-colorscheme one
-" colorscheme gruvbox
+" colorscheme one
+colorscheme gruvbox
 
 let g:highlightedyank_highlight_duration = 200
 
@@ -158,6 +161,39 @@ let g:UltiSnipsEditSplit="vertical"
 
 "" Prepend node v16 directory to $PATH
 let $PATH = '/home/kim***REMOVED***/.nvm/versions/node/v16.15.1/bin:' . $PATH
+
+"" ===========================================
+"" Tree Sitter
+"" ===========================================
+lua <<EOF
+require'nvim-treesitter.configs'.setup {
+  ensure_installed = "c", "cpp",     -- one of "all", "language", or a list of languages
+  highlight = {
+    enable = true,              -- false will disable the whole extension
+    disable = {},  -- list of language that will be disabled
+  },
+  indent = {
+    enable = true,
+    disable = {},
+  },
+  ensure_installed = {
+    "javascript",
+    "typescript",
+    "tsx",
+    "toml",
+    "json",
+    "yaml",
+    "html",
+    "scss",
+    "prisma",
+    "markdown"
+  },
+  autotag = {
+    enable = true,
+  }
+}
+EOF
+
 
 "" ===========================================
 "" Mappings
@@ -200,7 +236,7 @@ nnoremap <leader>w :bn<cr>
 nnoremap <leader>c :bd<cr>
 
 "" Prettier
-nnoremap <leader>pp :Prettier<cr>
+nnoremap <leader>pp :CocCommand eslint.executeAutofix<cr>
 
 "" FZF
 nnoremap <silent><c-p> :FZF<cr>
@@ -274,8 +310,8 @@ nnoremap <silent> <F3> :NERDTreeToggle<cr>
 "" ===========================================
 "" Airline
 "" ===========================================
-let g:airline_theme = 'onedark'
-" let g:airline_theme = 'gruvbox'
+" let g:airline_theme = 'onedark'
+let g:airline_theme = 'gruvbox'
 let g:airline#extensions#branch#enabled = 1
 let g:airline#extensions#ale#enabled = 1
 let g:airline#extensions#tabline#enabled = 1

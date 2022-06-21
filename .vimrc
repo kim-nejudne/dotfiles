@@ -248,7 +248,7 @@ nnoremap <leader>w :bn<cr>
 nnoremap <leader>c :bd<cr>
 
 "" Prettier
-nnoremap <leader>pp :Prettier<cr>
+nnoremap <leader>pp :CocCommand eslint.executeAutofix<cr>
 
 "" FZF
 nnoremap <silent><c-p> :FZF<cr>
