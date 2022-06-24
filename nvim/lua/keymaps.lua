@@ -1,0 +1,48 @@
+-----------------------------------
+-- keymaps
+-----------------------------------
+local kbdOpts = { noremap = true, silent = true }
+
+vim.api.nvim_set_keymap('n', '<leader>q', ':bp<CR>', kbdOpts)
+vim.api.nvim_set_keymap('n', '<leader>w', ':bn<CR>', kbdOpts)
+vim.api.nvim_set_keymap('n', '<leader>c', ':bd<CR>', kbdOpts)
+vim.api.nvim_set_keymap('n', '<leader><space>', ':nohl<CR>', kbdOpts)
+vim.api.nvim_set_keymap('n', 'gD', '<Cmd>lua vim.lsp.buf.declaration()<CR>', kbdOpts)
+vim.api.nvim_set_keymap('n', 'gd', '<Cmd>lua vim.lsp.buf.definition()<CR>', kbdOpts)
+vim.api.nvim_set_keymap('n', 'K', '<Cmd>lua vim.lsp.buf.hover()<CR>', kbdOpts)
+vim.api.nvim_set_keymap('n', 'gi', '<cmd>lua vim.lsp.buf.implementation()<CR>', kbdOpts)
+vim.api.nvim_set_keymap('n', '<C-k>', '<cmd>lua vim.lsp.buf.signature_help()<CR>', kbdOpts)
+vim.api.nvim_set_keymap('n', '<leader>D', '<cmd>lua vim.lsp.buf.type_definition()<CR>', kbdOpts)
+vim.api.nvim_set_keymap('n', '<leader>rn', '<cmd>lua vim.lsp.buf.rename()<CR>', kbdOpts)
+vim.api.nvim_set_keymap('n', '<leader>ac', '<cmd>lua vim.lsp.buf.code_action()<CR>', kbdOpts)
+vim.api.nvim_set_keymap('n', 'gr', '<cmd>lua vim.lsp.buf.references()<CR>', kbdOpts)
+vim.api.nvim_set_keymap('n', '<leader>e', '<cmd>lua vim.lsp.diagnostic.show_line_diagnostics()<CR>', kbdOpts)
+vim.api.nvim_set_keymap('n', '[d', '<cmd>lua vim.lsp.diagnostic.goto_prev()<CR>', kbdOpts)
+vim.api.nvim_set_keymap('n', ']d', '<cmd>lua vim.lsp.diagnostic.goto_next()<CR>', kbdOpts)
+vim.api.nvim_set_keymap('n', '<leader>d', '<cmd>lua vim.lsp.diagnostic.set_loclist()<CR>', kbdOpts)
+vim.api.nvim_set_keymap('n', '<leader>f', '<cmd>lua vim.lsp.buf.formatting()<CR>', kbdOpts)
+
+vim.api.nvim_set_keymap('n', '<c-h>', '<c-w>h', kbdOpts)
+vim.api.nvim_set_keymap('n', '<c-j>', '<c-w>j', kbdOpts)
+vim.api.nvim_set_keymap('n', '<c-k>', '<c-w>k', kbdOpts)
+vim.api.nvim_set_keymap('n', '<c-l>', '<c-w>l', kbdOpts)
+vim.api.nvim_set_keymap('n', 'j', 'gj', kbdOpts)
+vim.api.nvim_set_keymap('n', 'k', 'gk', kbdOpts)
+vim.api.nvim_set_keymap('n', '<c-y>', '5<c-y>', kbdOpts)
+vim.api.nvim_set_keymap('n', '<c-e>', '5<c-e>', kbdOpts)
+
+vim.api.nvim_set_keymap('n', '<leader>gs', '<cmd>G<CR>', kbdOpts)
+vim.api.nvim_set_keymap('n', '<leader>gb', '<cmd>Git blame<CR>', kbdOpts)
+vim.api.nvim_set_keymap('n', '<leader>gg', '<cmd>Git log<CR>', kbdOpts)
+vim.api.nvim_set_keymap('n', '<leader>gl', '<cmd>diffget //3<CR>', kbdOpts)
+vim.api.nvim_set_keymap('n', '<leader>gh', '<cmd>diffget //2<CR>', kbdOpts)
+vim.api.nvim_set_keymap('n', '<leader>gv', '<cmd>Gvdiffsplit!<CR>', kbdOpts)
+
+vim.api.nvim_set_keymap('n', '<F2>', '<cmd>NvimTreeFocus<CR>', kbdOpts)
+vim.api.nvim_set_keymap('n', '<F3>', '<cmd>NvimTreeFindFile<CR>', kbdOpts)
+vim.api.nvim_set_keymap('n', '<F4>', '<cmd>NvimTreeCollapse<CR>', kbdOpts)
+
+vim.api.nvim_set_keymap('n', '<leader>v', '<cmd>vsplit<CR>', kbdOpts)
+vim.api.nvim_set_keymap('n', '<leader>n', '<cmd>split<CR>', kbdOpts)
+
+

@@ -131,7 +131,6 @@ alias ***REMOVED***website="cd $HOME/Documents/www.***REMOVED***.xyz"
 alias ***REMOVED***="cd $HOME/Documents/***REMOVED***/***REMOVED***-react"
 alias ***REMOVED***="cd $HOME/Documents/***REMOVED***"
 alias dotfiles="cd $HOME/Documents/my-dotfiles"
-alias vim="nvim"
 
 # CLI tool aliases
 alias ls="exa"
