@@ -120,7 +120,7 @@ alias yq="yay -Ss"
 # Shortcuts
 alias zshrc="vim $HOME/.zshrc; source $HOME/.zshrc"
 alias vimrc="vim $HOME/.vimrc"
-alias nvimrc="nvim $HOME/.config/nvim/init.vim"
+alias nvimrc="nvim $HOME/.config/nvim/"
 alias config="cd $HOME/.config"
 alias dotfiles="cd $HOME/Documents/my-dotfiles"
 alias journal="cd $HOME/Documents/personal-notes/JOURNAL"
@@ -132,7 +132,7 @@ alias ***REMOVED***="cd $HOME/Documents/***REMOVED***/***REMOVED***-react"
 alias ***REMOVED***="cd $HOME/Documents/***REMOVED***"
 alias dotfiles="cd $HOME/Documents/my-dotfiles"
 alias packages="cd $HOME/Documents/***REMOVED***/react-packages/packages"
-# alias vim="nvim"
+alias vim="nvim"
 
 # CLI tool aliases
 alias ls="exa"
