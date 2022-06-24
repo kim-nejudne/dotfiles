@@ -3,10 +3,11 @@
 -----------------------------------
 local kbdOpts = { noremap = true, silent = true }
 
-vim.api.nvim_set_keymap('n', '<leader>q', ':bp<CR>', kbdOpts)
-vim.api.nvim_set_keymap('n', '<leader>w', ':bn<CR>', kbdOpts)
-vim.api.nvim_set_keymap('n', '<leader>c', ':bd<CR>', kbdOpts)
-vim.api.nvim_set_keymap('n', '<leader><space>', ':nohl<CR>', kbdOpts)
+vim.api.nvim_set_keymap('n', '<leader>q', '<cmd>bp<CR>', kbdOpts)
+vim.api.nvim_set_keymap('n', '<leader>w', '<cmd>bn<CR>', kbdOpts)
+vim.api.nvim_set_keymap('n', '<leader>c', '<cmd>bd<CR>', kbdOpts)
+vim.api.nvim_set_keymap('n', '<leader><space>', '<cmd>nohl<CR>', kbdOpts)
+
 vim.api.nvim_set_keymap('n', 'gD', '<Cmd>lua vim.lsp.buf.declaration()<CR>', kbdOpts)
 vim.api.nvim_set_keymap('n', 'gd', '<Cmd>lua vim.lsp.buf.definition()<CR>', kbdOpts)
 vim.api.nvim_set_keymap('n', 'K', '<Cmd>lua vim.lsp.buf.hover()<CR>', kbdOpts)

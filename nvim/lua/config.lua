@@ -82,22 +82,7 @@ require("nvim-tree").setup({
 })
 
 -- lsp installer
-local lsp_installer = require("nvim-lsp-installer")
-lsp_installer.on_server_ready(function(server)
-  local opts = {}
-  if server.name == "sumneko_lua" then
-    opts = {
-      settings = {
-        Lua = {
-          diagnostics = {
-            globals = { 'vim', 'use' }
-          },
-        }
-      }
-    }
-  end
-  server:setup(opts)
-end)
+require("nvim-lsp-installer").setup()
 
 require("indent_blankline").setup {
   space_char_blankline = " ",
@@ -163,7 +148,14 @@ cmp.setup.cmdline(':', {
 -- Setup lspconfig.
 local capabilities = require('cmp_nvim_lsp').update_capabilities(vim.lsp.protocol.make_client_capabilities())
 require('lspconfig')['sumneko_lua'].setup {
-  capabilities = capabilities
+  capabilities = capabilities,
+  settings = {
+    Lua = {
+      diagnostics = {
+        globals = { 'vim', 'use' }
+      },
+    }
+  }
 }
 require('lspconfig')['eslint'].setup {
   capabilities = capabilities
