@@ -44,5 +44,3 @@ vim.api.nvim_set_keymap('n', '<F4>', '<cmd>NvimTreeCollapse<CR>', kbdOpts)
 
 vim.api.nvim_set_keymap('n', '<leader>v', '<cmd>vsplit<CR>', kbdOpts)
 vim.api.nvim_set_keymap('n', '<leader>n', '<cmd>split<CR>', kbdOpts)
-
-

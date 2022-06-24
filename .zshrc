@@ -5,7 +5,7 @@
 export ZSH="$HOME/.oh-my-zsh"
 export PATH="$PATH:$HOME/.yarn/bin"
 export PATH="$PATH:$HOME/Documents/my-scripts"
-export EDITOR="vim"
+export EDITOR="nvim"
 
 # Set name of the theme to load --- if set to "random", it will
 # load a random theme each time oh-my-zsh is loaded, in which case,
@@ -131,6 +131,7 @@ alias ***REMOVED***website="cd $HOME/Documents/www.***REMOVED***.xyz"
 alias ***REMOVED***="cd $HOME/Documents/***REMOVED***/***REMOVED***-react"
 alias ***REMOVED***="cd $HOME/Documents/***REMOVED***"
 alias dotfiles="cd $HOME/Documents/my-dotfiles"
+alias vim="nvim"
 
 # CLI tool aliases
 alias ls="exa"

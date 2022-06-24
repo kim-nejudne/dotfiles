@@ -50,7 +50,6 @@ vim.o.foldmethod = 'expr'
 vim.o.foldexpr = 'nvim_treesitter#foldexpr()'
 vim.o.foldlevel = 99
 
-
 -- telescope
 require 'telescope'.setup {
   defaults = {
@@ -59,7 +58,6 @@ require 'telescope'.setup {
 }
 vim.api.nvim_set_keymap('n', '<C-P>', '<cmd>lua require("telescope.builtin").find_files()<CR>',
   { noremap = true, silent = true })
-
 
 -- lualine
 require('lualine').setup()
@@ -83,7 +81,6 @@ require("nvim-tree").setup({
   },
 })
 
-
 -- lsp installer
 local lsp_installer = require("nvim-lsp-installer")
 lsp_installer.on_server_ready(function(server)
@@ -101,7 +98,6 @@ lsp_installer.on_server_ready(function(server)
   end
   server:setup(opts)
 end)
-
 
 require("indent_blankline").setup {
   space_char_blankline = " ",
