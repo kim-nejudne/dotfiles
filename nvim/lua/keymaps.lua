@@ -6,6 +6,7 @@ local kbdOpts = { noremap = true, silent = true }
 vim.api.nvim_set_keymap('n', '<leader>q', '<cmd>bp<CR>', kbdOpts)
 vim.api.nvim_set_keymap('n', '<leader>w', '<cmd>bn<CR>', kbdOpts)
 vim.api.nvim_set_keymap('n', '<leader>c', '<cmd>bd<CR>', kbdOpts)
+vim.api.nvim_set_keymap('n', '<leader>x', '<cmd>clo<CR>', kbdOpts)
 vim.api.nvim_set_keymap('n', '<leader><space>', '<cmd>nohl<CR>', kbdOpts)
 
 vim.api.nvim_set_keymap('n', 'gD', '<Cmd>lua vim.lsp.buf.declaration()<CR>', kbdOpts)
