@@ -132,7 +132,7 @@ alias ***REMOVED***="cd $HOME/Documents/***REMOVED***/***REMOVED***-react"
 alias ***REMOVED***="cd $HOME/Documents/***REMOVED***"
 alias dotfiles="cd $HOME/Documents/my-dotfiles"
 alias packages="cd $HOME/Documents/***REMOVED***/react-packages/packages"
-# alias vim="nvim"
+alias vim="nvim"
 
 # CLI tool aliases
 alias ls="exa"
