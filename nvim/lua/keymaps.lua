@@ -21,7 +21,9 @@ vim.api.nvim_set_keymap('n', '<leader>e', '<cmd>lua vim.lsp.diagnostic.show_line
 vim.api.nvim_set_keymap('n', '[d', '<cmd>lua vim.lsp.diagnostic.goto_prev()<CR>', kbdOpts)
 vim.api.nvim_set_keymap('n', ']d', '<cmd>lua vim.lsp.diagnostic.goto_next()<CR>', kbdOpts)
 vim.api.nvim_set_keymap('n', '<leader>d', '<cmd>lua vim.lsp.diagnostic.set_loclist()<CR>', kbdOpts)
-vim.api.nvim_set_keymap('n', '<leader>f', '<cmd>lua vim.lsp.buf.formatting()<CR>', kbdOpts)
+vim.api.nvim_set_keymap('n', '<leader>pp', '<cmd>lua vim.lsp.buf.formatting()<CR>', kbdOpts)
+
+vim.api.nvim_set_keymap('n', '<leader>f', '<cmd>Telescope live_grep<CR>', kbdOpts)
 
 vim.api.nvim_set_keymap('n', '<c-h>', '<c-w>h', kbdOpts)
 vim.api.nvim_set_keymap('n', '<c-j>', '<c-w>j', kbdOpts)
