@@ -20,7 +20,7 @@ vim.o.termguicolors = true
 vim.o.encoding = 'utf-8'
 vim.o.updatetime = 50
 vim.o.t_Co = 256
-vim.o.scrolloff = 10
+vim.o.scrolloff = 5
 vim.o.clipboard = 'unnamed'
 vim.o.bg = 'dark'
 vim.o.cursorline = true
@@ -34,7 +34,7 @@ vim.o.foldmethod = 'expr'
 vim.o.foldexpr = 'nvim_treesitter#foldexpr()'
 vim.o.foldlevel = 99
 
-vim.cmd "colorscheme gruvbox"
+vim.cmd [[colorscheme gruvbox]]
 
 -- nvim-treesitter
 local configs = require 'nvim-treesitter.configs'
