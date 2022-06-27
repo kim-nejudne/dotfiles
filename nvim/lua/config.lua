@@ -32,7 +32,8 @@ vim.o.completeopt = "menu,menuone,noselect"
 vim.o.splitright = true
 vim.o.splitbelow = true
 
-vim.cmd [[colorscheme gruvbox]]
+vim.cmd [[colorscheme onedark]]
+-- require('onedark').load()
 
 -- nvim-treesitter
 local configs = require 'nvim-treesitter.configs'
@@ -87,7 +88,7 @@ require("nvim-lsp-installer").setup()
 require("indent_blankline").setup {
   space_char_blankline = " ",
   show_current_context = true,
-  show_current_context_start = false,
+  show_current_context_start = true,
 }
 
 -- cmp
