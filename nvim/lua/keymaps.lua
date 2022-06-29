@@ -1,12 +1,12 @@
 -----------------------------------
 -- keymaps
 -----------------------------------
-local kbdOpts = { noremap = true, silent = true }
+local kbdOpts = { noremap = true }
 
 -- navigation stuff
 vim.api.nvim_set_keymap('n', '<leader>q', '<cmd>bp<CR>', kbdOpts)
 vim.api.nvim_set_keymap('n', '<leader>w', '<cmd>bn<CR>', kbdOpts)
-vim.api.nvim_set_keymap('n', '<leader>c', '<cmd>bd<CR>', kbdOpts)
+vim.api.nvim_set_keymap('n', '<leader>c', '<cmd>BD<CR>', kbdOpts)
 vim.api.nvim_set_keymap('n', '<leader>x', '<cmd>clo<CR>', kbdOpts)
 vim.api.nvim_set_keymap('n', '<leader>v', '<cmd>vsplit<CR>', kbdOpts)
 vim.api.nvim_set_keymap('n', '<leader>n', '<cmd>split<CR>', kbdOpts)
@@ -24,7 +24,7 @@ vim.api.nvim_set_keymap('n', 'gD', '<Cmd>lua vim.lsp.buf.declaration()<CR>', kbd
 vim.api.nvim_set_keymap('n', 'gd', '<Cmd>lua vim.lsp.buf.definition()<CR>', kbdOpts)
 vim.api.nvim_set_keymap('n', 'K', '<Cmd>lua vim.lsp.buf.hover()<CR>', kbdOpts)
 vim.api.nvim_set_keymap('n', 'gi', '<cmd>lua vim.lsp.buf.implementation()<CR>', kbdOpts)
-vim.api.nvim_set_keymap('n', '<C-k>', '<cmd>lua vim.lsp.buf.signature_help()<CR>', kbdOpts)
+vim.api.nvim_set_keymap('n', '<leader>k', '<cmd>lua vim.lsp.buf.signature_help()<CR>', kbdOpts)
 vim.api.nvim_set_keymap('n', '<leader>D', '<cmd>lua vim.lsp.buf.type_definition()<CR>', kbdOpts)
 vim.api.nvim_set_keymap('n', '<leader>rn', '<cmd>lua vim.lsp.buf.rename()<CR>', kbdOpts)
 vim.api.nvim_set_keymap('n', '<leader>ac', '<cmd>lua vim.lsp.buf.code_action()<CR>', kbdOpts)
@@ -41,9 +41,11 @@ vim.api.nvim_set_keymap('n', '<leader>f', '<cmd>Telescope live_grep<CR>', kbdOpt
 vim.api.nvim_set_keymap('n', '<leader>gs', '<cmd>G<CR>', kbdOpts)
 vim.api.nvim_set_keymap('n', '<leader>gb', '<cmd>Git blame<CR>', kbdOpts)
 vim.api.nvim_set_keymap('n', '<leader>gg', '<cmd>Git log<CR>', kbdOpts)
-vim.api.nvim_set_keymap('n', '<leader>gl', '<cmd>diffget //3<CR>', kbdOpts)
-vim.api.nvim_set_keymap('n', '<leader>gh', '<cmd>diffget //2<CR>', kbdOpts)
+vim.api.nvim_set_keymap('n', '<leader>g2', '<cmd>diffget //2<CR>', kbdOpts)
+vim.api.nvim_set_keymap('n', '<leader>g3', '<cmd>diffget //3<CR>', kbdOpts)
 vim.api.nvim_set_keymap('n', '<leader>gv', '<cmd>Gvdiffsplit!<CR>', kbdOpts)
+vim.api.nvim_set_keymap('n', '<leader>gf', '<cmd>Git log -10 -- %<CR>', kbdOpts)
+vim.api.nvim_set_keymap('n', '<leader>gl', '<cmd>0Gllog<CR>', kbdOpts)
 
 -- nvim tree stuff
 vim.api.nvim_set_keymap('n', '<F2>', '<cmd>NvimTreeFocus<CR>', kbdOpts)

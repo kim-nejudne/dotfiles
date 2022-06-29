@@ -635,7 +635,7 @@ schemes:
 # *TomorrowNight
 # *OneDark
 
-colors: *GruvboxDark
+colors: *OneDark
 
 #######################################
 ##       END OF COLOR SCHEMES        ##
