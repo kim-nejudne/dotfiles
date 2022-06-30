@@ -1,31 +1,34 @@
 #!/bin/sh
 
-echo "create symlink for readme"
-ln -sfTi ~/Documents/my-dotfiles/README.md ~/README.md
+HOMEDOTS=("README.md" ".vimrc" ".zshrc")
+CONFIGDOTS=("picom.conf" "espanso" "alacritty" "i3" "i3blocks" "dunst" "nvim")
+CONFIGDIR="$HOME/.config"
+DOTFILEDIR="$HOME/Documents/my-dotfiles"
 
-echo "create symlink for vimrc"
-ln -sfTi ~/Documents/my-dotfiles/.vimrc ~/.vimrc
+for DOT in ${HOMEDOTS[@]}
+do
+  echo "create symlink for $DOT"
+  if [[  -d "$HOME/$DOT" || -f "$HOME/$DOT" ]]; then
+    rm -rf "$HOME/$DOT" && echo "deleted $HOME/$DOT"
+  fi
 
-echo "create symlink for zshrc"
-ln -sfTi ~/Documents/my-dotfiles/.zshrc ~/.zshrc
+  ln -s $DOTFILEDIR/$DOT $HOME/$DOT
 
-echo "create symlink for picom"
-ln -sfTi ~/Documents/my-dotfiles/picom.conf ~/.config/picom.conf
+  if [[  -L "$HOME/$DOT" ]]; then
+    echo "successfully created symlink for $DOT"
+  fi
+done
 
-echo "create symlink for espanso"
-ln -sfTi ~/Documents/my-dotfiles/espanso ~/.config/espanso
+for DOT in ${CONFIGDOTS[@]}
+do
+  echo "create symlink for $DOT"
+  if [[  -d "$CONFIGDIR/$DOT" || -f "$CONFIGDIR/$DOT" ]]; then
+    rm -rf "$CONFIGDIR/$DOT" && echo "deleted $CONFIGDIR/$DOT"
+  fi
 
-echo "create symlink for alacritty"
-ln -sfTi ~/Documents/my-dotfiles/alacritty ~/.config/alacritty
+  ln -s $DOTFILEDIR/$DOT $CONFIGDIR/$DOT
 
-echo "create symlink for i3"
-ln -sfTi ~/Documents/my-dotfiles/i3 ~/.config/i3
-
-echo "create symlink for i3blocks"
-ln -sfTi ~/Documents/my-dotfiles/i3blocks ~/.config/i3blocks
-
-echo "create symlink for dunst"
-ln -sfTi ~/Documents/my-dotfiles/dunst ~/.config/dunst
-
-echo "create symlink for nvim"
-ln -sfTi ~/Documents/my-dotfiles/nvim ~/.config/nvim
+  if [[  -L "$CONFIGDIR/$DOT" ]]; then
+    echo "successfully created symlink for $DOT"
+  fi
+done
