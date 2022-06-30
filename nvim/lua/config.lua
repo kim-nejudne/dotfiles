@@ -36,6 +36,7 @@ vim.o.foldlevel = 99
 
 vim.cmd [[colorscheme onedark]]
 vim.cmd [[set iskeyword+=-]]
+
 -- require('onedark').load()
 
 -- nvim-treesitter
