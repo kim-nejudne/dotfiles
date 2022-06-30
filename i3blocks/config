@@ -108,6 +108,14 @@ label=BAT
 #label=⚡
 interval=30
 
+[headset]
+full_text=
+command=pactl set-default-sink alsa_output.usb-C-Media_Electronics_Inc._Redragon_Gaming_Headset-00.analog-stereo
+
+[speakers]
+full_text=
+command=pactl set-default-sink alsa_output.pci-0000_2d_00.4.analog-stereo
+
 # Date Time
 #
 [time]
