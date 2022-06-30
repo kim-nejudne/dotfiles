@@ -15,7 +15,6 @@ vim.o.signcolumn = 'yes'
 vim.o.foldmethod = 'manual'
 vim.o.wrap = false
 vim.o.swapfile = false
-
 vim.o.hidden = true
 vim.o.termguicolors = true
 vim.o.encoding = 'utf-8'
@@ -31,8 +30,13 @@ vim.o.ruler = true
 vim.o.completeopt = "menu,menuone,noselect"
 vim.o.splitright = true
 vim.o.splitbelow = true
+vim.o.foldmethod = 'expr'
+vim.o.foldexpr = 'nvim_treesitter#foldexpr()'
+vim.o.foldlevel = 99
 
 vim.cmd [[colorscheme onedark]]
+vim.cmd [[set iskeyword+=-]]
+
 -- require('onedark').load()
 
 -- nvim-treesitter
@@ -47,18 +51,13 @@ configs.setup {
   }
 }
 
-vim.o.foldmethod = 'expr'
-vim.o.foldexpr = 'nvim_treesitter#foldexpr()'
-vim.o.foldlevel = 99
-
 -- telescope
 require 'telescope'.setup {
   defaults = {
     file_ignore_patterns = { "__pycache__", "node_modules" },
   }
 }
-vim.api.nvim_set_keymap('n', '<C-P>', '<cmd>lua require("telescope.builtin").find_files()<CR>',
-  { noremap = true, silent = true })
+
 
 -- lualine
 require('lualine').setup()
@@ -92,8 +91,7 @@ require("indent_blankline").setup {
 }
 
 -- cmp
-local cmp = require 'cmp'
-
+local cmp = require('cmp')
 cmp.setup({
   snippet = {
     expand = function(args)
