@@ -48,7 +48,7 @@ vim.api.nvim_set_keymap('n', '<leader>gf', '<cmd>Git log -10 -- %<CR>', kbdOpts)
 vim.api.nvim_set_keymap('n', '<leader>gl', '<cmd>0Gllog<CR>', kbdOpts)
 
 -- nvim tree stuff
-vim.api.nvim_set_keymap('n', '<F2>', '<cmd>NvimTreeFocus<CR>', kbdOpts)
+vim.api.nvim_set_keymap('n', '<F2>', '<cmd>NvimTreeToggle<CR>', kbdOpts)
 vim.api.nvim_set_keymap('n', '<F3>', '<cmd>NvimTreeFindFile<CR>', kbdOpts)
 vim.api.nvim_set_keymap('n', '<F4>', '<cmd>NvimTreeCollapse<CR>', kbdOpts)
 
