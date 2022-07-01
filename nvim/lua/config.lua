@@ -52,18 +52,27 @@ configs.setup {
 }
 
 -- telescope
-require 'telescope'.setup {
+require('telescope').load_extension('project')
+require('telescope').setup {
   defaults = {
     file_ignore_patterns = { "__pycache__", "node_modules" },
+  },
+  extensions = {
+    project = {
+      base_dirs = {
+        '~/Documents'
+      },
+      display_type = 'full',
+      theme = 'dropdown'
+    }
   }
 }
-
 
 -- lualine
 require('lualine').setup()
 
 -- bufferline
-require 'bufferline'.setup {
+require('bufferline').setup {
   options = {
     custom_filter = function(buf_number)
       if vim.bo[buf_number].filetype ~= "qf" then
@@ -77,6 +86,9 @@ require 'bufferline'.setup {
 -- nvim-tree
 require("nvim-tree").setup({
   disable_netrw = true,
+  hijack_directories = {
+    auto_open = false
+  },
   view = {
     adaptive_size = false,
     side = "right",
@@ -98,15 +110,6 @@ require("indent_blankline").setup {
 }
 
 -- cmp
-local has_words_before = function()
-  local line, col = table.unpack(vim.api.nvim_win_get_cursor(0))
-  return col ~= 0 and vim.api.nvim_buf_get_lines(0, line - 1, line, true)[1]:sub(col, col):match("%s") == nil
-end
-
-local feedkey = function(key, mode)
-  vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(key, true, true, true), mode, true)
-end
-
 local cmp = require('cmp')
 cmp.setup({
   snippet = {
@@ -167,7 +170,7 @@ require('lspconfig')['sumneko_lua'].setup {
   settings = {
     Lua = {
       diagnostics = {
-        globals = { 'vim', 'use' }
+        globals = { 'vim', 'use', 'packer_plugins' }
       },
     }
   }

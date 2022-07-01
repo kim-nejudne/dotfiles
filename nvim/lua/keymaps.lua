@@ -58,3 +58,4 @@ vim.api.nvim_set_keymap('n', '<C-P>', '<cmd>lua require("telescope.builtin").fin
 
 -- misc stuff
 vim.api.nvim_set_keymap('n', '<leader><space>', '<cmd>nohl<CR>', kbdOpts)
+vim.api.nvim_set_keymap('n', '<leader>sv', '<cmd>luafile $MYVIMRC<CR>', kbdOpts)
