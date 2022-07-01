@@ -65,14 +65,21 @@ require('lualine').setup()
 -- bufferline
 require 'bufferline'.setup {
   options = {
+    custom_filter = function(buf_number)
+      if vim.bo[buf_number].filetype ~= "qf" then
+        return true
+      end
+    end,
     numbers = "buffer_id",
   }
 }
 
 -- nvim-tree
 require("nvim-tree").setup({
+  disable_netrw = true,
   view = {
-    adaptive_size = true,
+    adaptive_size = false,
+    side = "right",
     mappings = {
       list = {
         { key = "u", action = "dir_up" },
@@ -117,17 +124,6 @@ cmp.setup({
     ['<C-Space>'] = cmp.mapping.complete(),
     ['<C-e>'] = cmp.mapping.abort(),
     ['<CR>'] = cmp.mapping.confirm({ select = false }), -- Accept currently selected item. Set `select` to `false` to only confirm explicitly selected items.
-    ["<Tab>"] = cmp.mapping(function(fallback)
-      if cmp.visible() then
-        cmp.select_next_item()
-      elseif vim.fn["vsnip#available"](1) == 1 then
-        feedkey("<Plug>(vsnip-expand-or-jump)", "")
-      elseif has_words_before() then
-        cmp.complete()
-      else
-        fallback()
-      end
-    end)
   }),
   sources = cmp.config.sources({
     { name = 'nvim_lsp' },
