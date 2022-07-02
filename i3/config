@@ -224,6 +224,7 @@ exec --no-startup-id /usr/bin/gnome-keyring-daemon --start --components=secrets 
 #############################
 bindsym $mod+m exec nautilus
 bindsym $mod+b exec google-chrome-stable
+bindsym $mod+x exec firefox
 
 # alt tab & alt shift tab
 bindsym $mod+Tab focus right

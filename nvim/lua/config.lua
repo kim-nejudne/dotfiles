@@ -39,6 +39,16 @@ vim.cmd [[set iskeyword+=-]]
 
 -- require('onedark').load()
 
+vim.api.nvim_exec(
+  [[
+    augroup YankHighlight
+      autocmd!
+      autocmd TextYankPost * silent! lua vim.highlight.on_yank({ timeout=200 })
+    augroup end
+  ]],
+  false
+)
+
 -- nvim-treesitter
 local configs = require 'nvim-treesitter.configs'
 configs.setup {
@@ -87,11 +97,11 @@ require('bufferline').setup {
 require("nvim-tree").setup({
   disable_netrw = true,
   hijack_directories = {
-    auto_open = false
+    auto_open = true
   },
   view = {
     adaptive_size = false,
-    side = "right",
+    side = "left",
     mappings = {
       list = {
         { key = "u", action = "dir_up" },
