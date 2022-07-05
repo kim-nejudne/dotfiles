@@ -57,5 +57,6 @@ vim.api.nvim_set_keymap('n', '<F4>', '<cmd>NvimTreeCollapse<CR>', kbdOpts)
 vim.api.nvim_set_keymap('n', '<C-P>', '<cmd>lua require("telescope.builtin").find_files()<CR>', kbdOpts)
 
 -- misc stuff
-vim.api.nvim_set_keymap('n', '<leader><space>', '<cmd>nohl<CR>', kbdOpts)
-vim.api.nvim_set_keymap('n', '<leader>sv', '<cmd>luafile $MYVIMRC<CR>', kbdOpts)
+vim.api.nvim_set_keymap('n', '<leader><space>', '<cmd>nohl<cr>', kbdOpts)
+vim.api.nvim_set_keymap('n', '<F4>', '!!date +"\\%c"<cr>', kbdOpts)
+vim.api.nvim_set_keymap('i', '<F4>', '<esc>!!date +"\\%c"<cr>', kbdOpts)

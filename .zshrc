@@ -137,9 +137,9 @@ alias vim="nvim"
 
 # CLI tool aliases
 alias ls="exa"
-alias ll="exa -l"
+alias ll="exa -lg"
 alias lt="exa -T -L 2"
-alias llt="exa -lT -L 2"
+alias llt="exa -lgT -L 2"
 alias cat="bat --theme gruvbox-dark"
 
 alias neofetch="clear && neofetch"
