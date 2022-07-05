@@ -1,0 +1,12 @@
+#!/bin/sh
+
+defaultsink=$(pactl get-default-sink)
+if [ $defaultsink == 'alsa_output.usb-C-Media_Electronics_Inc._Redragon_Gaming_Headset-00.analog-stereo' ]; then
+    pactl set-default-sink alsa_output.pci-0000_2d_00.4.analog-stereo
+    icon=
+  else
+    pactl set-default-sink alsa_output.usb-C-Media_Electronics_Inc._Redragon_Gaming_Headset-00.analog-stereo
+    icon=
+fi
+
+echo "$icon"
