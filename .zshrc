@@ -143,7 +143,6 @@ alias llt="exa -lgT -L 2"
 alias cat="bat --theme gruvbox-dark"
 
 alias neofetch="clear && neofetch"
-alias vpn="/opt/cisco/anyconnect/bin/vpnui"
 alias redis="docker run -d -p 6379:6379 --name redis1 redis; docker exec -it redis1 sh"
 
 colorscript -e 17
