@@ -30,8 +30,8 @@ markup=pango
 separator=false
 separator_block_width=10
 
-[cpu]
-interval=2
+# [cpu]
+# interval=2
 
 [soundsource]
 interval=once
