@@ -1,6 +1,6 @@
 #!/bin/sh
 
-HOMEDOTS=("README.md" ".vimrc" ".zshrc")
+HOMEDOTS=("README.md" ".vimrc" ".zshrc" ".vsnip")
 CONFIGDOTS=("picom.conf" "alacritty" "i3" "i3blocks" "dunst" "nvim" "autokey")
 CONFIGDIR="$HOME/.config"
 DOTFILEDIR="$HOME/Documents/my-dotfiles"
