@@ -218,6 +218,7 @@ exec xset s off #disable screen blank
 exec xset -dpms #disable screen blank
 exec pulseaudio --start --exit-idle-time=-1 # fix firefox audio problems
 exec --no-startup-id /usr/bin/gnome-keyring-daemon --start --components=secrets # launch password keyring thing
+exec --no-startup-id autokey-gtk
 
 #############################
 # KEY BINDS
