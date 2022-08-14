@@ -1,0 +1,52 @@
+{
+  "comment1": {
+    "prefix": ["cl1"],
+    "body": [
+      "console.log('===============================')",
+      "console.log('$1', $1)",
+      "console.log('===============================')"
+    ],
+    "description": ""
+  },
+  "comment2": {
+    "prefix": ["cl2"],
+    "body": [
+      "console.log('===============================')",
+      "console.log('$1')",
+      "console.log('===============================')"
+    ],
+    "description": ""
+  },
+  "comment3": {
+    "prefix": ["cl3"],
+    "body": [
+      "console.log('===============================')",
+      "console.log('$1', $2)",
+      "console.log('===============================')",
+      "$0"
+    ],
+    "description": ""
+  },
+  "comment4": {
+    "prefix": ["cl4"],
+    "body": [
+      "console.log('$1', $1)"
+    ],
+    "description": ""
+  },
+  "comment5": {
+    "prefix": ["cl5"],
+    "body": [
+      "console.log('$1')"
+    ],
+    "description": ""
+  },
+  "comment6": {
+    "prefix": ["cl6"],
+    "body": [
+      "console.log('$1', $2)"
+    ],
+    "description": ""
+  }
+}
+
