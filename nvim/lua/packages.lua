@@ -69,7 +69,6 @@ packer.startup(function()
   use 'vim-scripts/restore_view.vim'
   use 'qpkorr/vim-bufkill'
   use 'akinsho/toggleterm.nvim'
-  use { "windwp/nvim-autopairs", config = function() require("nvim-autopairs").setup {} end }
   use { 'nvim-lualine/lualine.nvim', requires = { 'kyazdani42/nvim-web-devicons', opt = true } }
   use { 'nvim-telescope/telescope-file-browser.nvim' }
   use { 'nvim-telescope/telescope-project.nvim' }
