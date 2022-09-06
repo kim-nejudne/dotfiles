@@ -186,7 +186,7 @@ client.urgent 		$urgent-bg-color 	$urgent-bg-color 	$text-color 		$bg-color
 # full screen windows will not have borders
 hide_edge_borders smart
 
-for_window [class="^.*"] border pixel 2
+for_window [class="^.*"] border pixel 4
 
 # Start i3bar to display a workspace bar (plus the system information i3status
 # finds out, if available)
