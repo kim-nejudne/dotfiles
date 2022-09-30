@@ -72,6 +72,7 @@ packer.startup(function()
   use 'junegunn/fzf.vim'
   use 'airblade/vim-rooter'
   use 'kyazdani42/nvim-web-devicons'
+  use { "windwp/nvim-autopairs", config = function() require("nvim-autopairs").setup {} end }
   use { 'nvim-lualine/lualine.nvim', requires = { 'kyazdani42/nvim-web-devicons', opt = true } }
   use { 'akinsho/nvim-bufferline.lua', requires = 'kyazdani42/nvim-web-devicons' }
   use { 'kyazdani42/nvim-tree.lua', requires = 'kyazdani42/nvim-web-devicons' }
