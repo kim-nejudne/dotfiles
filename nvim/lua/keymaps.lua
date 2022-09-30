@@ -33,9 +33,9 @@ vim.api.nvim_set_keymap('n', '<leader>e', '<cmd>lua vim.diagnostic.open_float()<
 vim.api.nvim_set_keymap('n', '[d', '<cmd>lua vim.diagnostic.goto_prev()<CR>', kbdOpts)
 vim.api.nvim_set_keymap('n', ']d', '<cmd>lua vim.diagnostic.goto_next()<CR>', kbdOpts)
 vim.api.nvim_set_keymap('n', '<leader>d', '<cmd>lua vim.diagnostic.setloclist()<CR>', kbdOpts)
-vim.api.nvim_set_keymap('n', '<leader>pp', '<cmd>lua vim.lsp.buf.formatting()<CR>', kbdOpts)
+vim.api.nvim_set_keymap('n', '<leader>pp', '<cmd>EslintFixAll<CR>', kbdOpts)
 
-vim.api.nvim_set_keymap('n', '<leader>f', '<cmd>Telescope live_grep<CR>', kbdOpts)
+-- vim.api.nvim_set_keymap('n', '<leader>f', '<cmd>Telescope live_grep<CR>', kbdOpts)
 
 -- git stuff
 vim.api.nvim_set_keymap('n', '<leader>gs', '<cmd>G<CR>', kbdOpts)
@@ -54,7 +54,7 @@ vim.api.nvim_set_keymap('n', '<F4>', '<cmd>NvimTreeCollapse<CR>', kbdOpts)
 
 
 -- telescope stuff
-vim.api.nvim_set_keymap('n', '<C-P>', '<cmd>lua require("telescope.builtin").find_files()<CR>', kbdOpts)
+-- vim.api.nvim_set_keymap('n', '<C-P>', '<cmd>lua require("telescope.builtin").find_files()<CR>', kbdOpts)
 
 -- misc stuff
 vim.api.nvim_set_keymap('n', '<leader><space>', '<cmd>nohl<cr>', kbdOpts)

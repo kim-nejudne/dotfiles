@@ -61,23 +61,6 @@ configs.setup {
   }
 }
 
--- telescope
-require('telescope').load_extension('project')
-require('telescope').setup {
-  defaults = {
-    file_ignore_patterns = { "__pycache__", "node_modules" },
-  },
-  extensions = {
-    project = {
-      base_dirs = {
-        '~/Documents'
-      },
-      display_type = 'full',
-      theme = 'dropdown'
-    }
-  }
-}
-
 -- lualine
 require('lualine').setup()
 

@@ -69,10 +69,10 @@ packer.startup(function()
   use 'vim-scripts/restore_view.vim'
   use 'qpkorr/vim-bufkill'
   use 'akinsho/toggleterm.nvim'
+  use 'junegunn/fzf.vim'
+  use 'airblade/vim-rooter'
+  use 'kyazdani42/nvim-web-devicons'
   use { 'nvim-lualine/lualine.nvim', requires = { 'kyazdani42/nvim-web-devicons', opt = true } }
-  use { 'nvim-telescope/telescope-file-browser.nvim' }
-  use { 'nvim-telescope/telescope-project.nvim' }
-  use { 'nvim-telescope/telescope.nvim', requires = { { 'nvim-lua/popup.nvim' }, { 'nvim-lua/plenary.nvim' } } }
   use { 'akinsho/nvim-bufferline.lua', requires = 'kyazdani42/nvim-web-devicons' }
   use { 'kyazdani42/nvim-tree.lua', requires = 'kyazdani42/nvim-web-devicons' }
   use {
