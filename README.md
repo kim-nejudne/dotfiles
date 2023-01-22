@@ -1,24 +1,25 @@
 # KIM's setup guide
 
-##Do the following in order
-###install stuff
+## Do the following in order
+
+### install stuff
 
 -`sudo pacman -S git zsh man alacritty gvim fzf ripgrep exa bat lxappearance pavucontrol arc-gtk-theme arc-icon-theme nvidia-settings neofetch nitrogen dunst pamixer flameshot`
 
-###install yay
+### install yay
 
 -`pacman -S --needed git base-devel && git clone https://aur.archlinux.org/yay.git && cd yay && makepkg -si`
 
-###install packages from yay
+### install packages from yay
 
--`yay -S google-chrome slack spotify nerd-fonts-jetbrains-mono picom-jonaburg-git onefetch neofetch feh`
+-`yay -S slack picom-jonaburg-git onefetch neofetch feh nordic-theme`
 
-###login to git
+### login to git
 
 -`git config --global user.email "***REMOVED***"`
 -`git config --global user.name "kim-nejudne"`
 
-###setup ssh
+### setup ssh
 
 -`ssh-keygen -t ed25519 -C "***REMOVED***"`
 -`eval "$(ssh-agent -s)"`
@@ -31,24 +32,24 @@
 -`git clone https://github.com/zsh-users/zsh-autosuggestions ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-autosuggestions`
 -`git clone https://github.com/zsh-users/zsh-syntax-highlighting.git ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting`
 
-###nvm
+### nvm
 
 -`curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.1/install.sh | bash`
 -`nvm install -lts`
 
-###yarn
+### yarn
 
 -`npm install --global yarn`
 
-###copy dotfiles repo
+### copy dotfiles repo
 
 -`cd ~ && git clone git@github.com:kim-nejudne/dotfiles.git`
 
-###copy personal-notes repo
+### copy personal-notes repo
 
 -`cd ~/Documents && git clone git@github.com:kim-nejudne/personal-notes.git`
 
-###copy scripts repo
+### copy scripts repo
 
 -`cd ~/Documents && git clone git@github.com:kim-nejudne/my-scripts.git`
 
