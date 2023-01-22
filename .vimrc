@@ -58,21 +58,21 @@ Plug 'tpope/vim-fugitive'
 
 "" Syntax plugins
 " Plug 'gorodinskiy/vim-coloresque'
-Plug 'hail2u/vim-css3-syntax'
+" Plug 'hail2u/vim-css3-syntax'
 " Plug 'pangloss/vim-javascript'
 " Plug 'MaxMEllon/vim-jsx-pretty'
 " Plug 'leafgarland/typescript-vim'
-Plug 'HerringtonDarkholme/yats.vim'
-Plug 'pantharshit00/vim-prisma'
+" Plug 'HerringtonDarkholme/yats.vim'
+" Plug 'pantharshit00/vim-prisma'
 
 "" EditorConfig
 Plug 'editorconfig/editorconfig-vim'
 
 "" Colorschemes
 Plug 'joshdick/onedark.vim'
-Plug 'morhetz/gruvbox'
 Plug 'flazz/vim-colorschemes'
 Plug 'rakr/vim-one'
+Plug 'arcticicestudio/nord-vim'
 
 "" Emmet
 Plug 'mattn/emmet-vim'
@@ -87,9 +87,6 @@ else
   Plug 'junegunn/fzf', { 'dir': '~/.fzf', 'do': './install --bin' }
   Plug 'junegunn/fzf.vim'
 endif
-
-"" Conquer of Completion
-Plug 'neoclide/coc.nvim', {'branch': 'release'}
 
 "" Utilities
 Plug 'Raimondi/delimitMate'
@@ -141,7 +138,7 @@ set cursorline
 set number
 set relativenumber
 set ruler
-colorscheme gruvbox
+colorscheme nord
 " colorscheme onedark
 " colorscheme one
 
@@ -196,10 +193,6 @@ let g:user_emmet_settings = {
 " wrap text on the quickfix window
 autocmd FileType qf setlocal wrap
 
-" error highlighting for CoC
-hi CocErrorHighlight guifg=#e74c3c cterm=underline,italic
-hi CocUnusedHighlight guifg=#a9cce3 cterm=underline,italic
-
 "" for gf 'go to file'
 set includeexpr=substitute(substitute(v:fname,'^\\~\/','resources/assets/js/',''),'^\\~sass/\\(.*\\)/\\(.*\\)$','resources/assets/sass/\\1/_\\2','')
 set suffixesadd=.js,.ts,.scss,.jsx,.tsx
@@ -246,9 +239,6 @@ nnoremap <leader>q :bp<cr>
 nnoremap <leader>w :bn<cr>
 " nnoremap <leader>c :bp<cr>:bd #<cr>
 nnoremap <leader>c :bd<cr>
-
-"" Prettier
-nnoremap <leader>pp :CocCommand eslint.executeAutofix<cr>
 
 "" FZF
 nnoremap <silent><c-p> :FZF<cr>
@@ -323,7 +313,7 @@ nnoremap <silent> <F3> :NERDTreeToggle<cr>
 "" Airline
 "" ===========================================
 " let g:airline_theme = 'onedark'
-let g:airline_theme = 'gruvbox'
+let g:airline_theme = 'nord'
 let g:airline#extensions#branch#enabled = 1
 let g:airline#extensions#ale#enabled = 1
 let g:airline#extensions#tabline#enabled = 1
@@ -365,97 +355,3 @@ else
   let g:airline_symbols.readonly = ''
   let g:airline_symbols.linenr = ''
 endif
-
-"" ===========================================
-"" CoC
-"" ===========================================
-let g:coc_global_extensions = ['coc-tsserver', 'coc-eslint', 'coc-html', 'coc-json', 'coc-prisma', 'coc-emmet', 'coc-tailwindcss', 'coc-prettier']
-
-" Setup Prettier command
-command! -nargs=0 Prettier :CocCommand prettier.forceFormatDocument
-
-" Give more space for displaying messages.
-set cmdheight=2
-
-" Don't pass messages to |ins-completion-menu|.
-set shortmess+=c
-
-" Use tab for trigger completion with characters ahead and navigate.
-" NOTE: Use command ':verbose imap <tab>' to make sure tab is not mapped by
-" other plugin before putting this into your config.
-inoremap <silent><expr> <TAB>
-      \ pumvisible() ? "\<C-n>" :
-      \ <SID>check_back_space() ? "\<TAB>" :
-      \ coc#refresh()
-inoremap <expr><S-TAB> pumvisible() ? "\<C-p>" : "\<C-h>"
-
-function! s:check_back_space() abort
-  let col = col('.') - 1
-  return !col || getline('.')[col - 1]  =~# '\s'
-endfunction
-
-" Use <c-space> to trigger completion.
-inoremap <silent><expr> <c-l> coc#refresh()
-
-" Use `[g` and `]g` to navigate diagnostics
-" Use `:CocDiagnostics` to get all diagnostics of current buffer in location list.
-nmap <silent> [g <Plug>(coc-diagnostic-prev)
-nmap <silent> ]g <Plug>(coc-diagnostic-next)
-
-" GoTo code navigation.
-nmap <silent> gd <Plug>(coc-definition)
-nmap <silent> gy <Plug>(coc-type-definition)
-nmap <silent> gi <Plug>(coc-implementation)
-nmap <silent> gr <Plug>(coc-references)
-
-" Use K to show documentation in preview window.
-nnoremap <silent> K :call <SID>show_documentation()<CR>
-
-function! s:show_documentation()
-  if (index(['vim','help'], &filetype) >= 0)
-    execute 'h '.expand('<cword>')
-  elseif (coc#rpc#ready())
-    call CocActionAsync('doHover')
-  else
-    execute '!' . &keywordprg . " " . expand('<cword>')
-  endif
-endfunction
-
-" Highlight the symbol and its references when holding the cursor.
-autocmd CursorHold * silent call CocActionAsync('highlight')
-
-
-" Symbol renaming.
-nmap <leader>rn <Plug>(coc-rename)
-
-" Formatting selected code.
-xmap <leader>f  <Plug>(coc-format-selected)
-nmap <leader>f  <Plug>(coc-format-selected)
-
-augroup mygroup
-  autocmd!
-  " Setup formatexpr specified filetype(s).
-  autocmd FileType typescript,json setl formatexpr=CocAction('formatSelected')
-  " Update signature help on jump placeholder.
-  autocmd User CocJumpPlaceholder call CocActionAsync('showSignatureHelp')
-augroup end
-
-" Applying codeAction to the selected region.
-" Example: `<leader>aap` for current paragraph
-xmap <leader>a  <Plug>(coc-codeaction-selected)
-nmap <leader>a  <Plug>(coc-codeaction-selected)
-
-" Remap keys for applying codeAction to the current buffer.
-nmap <leader>ac  <Plug>(coc-codeaction)
-
-" Apply AutoFix to problem on the current line.
-nmap <leader>fq  <Plug>(coc-fix-current)
-
-" Add `:Format` command to format current buffer.
-command! -nargs=0 Format :call CocAction('format')
-
-" Add `:Fold` command to fold current buffer.
-command! -nargs=? Fold :call     CocAction('fold', <f-args>)
-
-" Add `:OR` command for organize imports of the current buffer.
-command! -nargs=0 OR   :call     CocActionAsync('runCommand', 'editor.action.organizeImport')

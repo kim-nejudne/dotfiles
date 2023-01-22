@@ -1,9 +1,9 @@
 #!/bin/sh
 
 HOMEDOTS=("README.md" ".vimrc" ".zshrc" ".vsnip" ".Xresources")
-CONFIGDOTS=("picom.conf" "alacritty" "i3" "i3blocks" "dunst" "nvim" "autokey")
+CONFIGDOTS=("picom.conf" "alacritty" "i3" "i3blocks" "dunst" "nvim")
 CONFIGDIR="$HOME/.config"
-DOTFILEDIR="$HOME/Documents/my-dotfiles"
+DOTFILEDIR="$HOME/dotfiles"
 
 for DOT in ${HOMEDOTS[@]}
 do

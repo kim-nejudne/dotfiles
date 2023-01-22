@@ -18,7 +18,7 @@ if fn.empty(fn.glob(install_path)) > 0 then
   vim.cmd [[packadd packer.nvim]]
 end
 
--- Autocommand that reloads neovim whenever you save the plugins.lua file
+-- Autocommand that reloads neovim whenever you save the packages.lua file
 vim.cmd [[
   augroup packer_user_config
     autocmd!
@@ -66,12 +66,14 @@ packer.startup(function()
   use 'lukas-reineke/indent-blankline.nvim'
   use 'morhetz/gruvbox'
   use 'joshdick/onedark.vim'
+  use 'arcticicestudio/nord-vim'
   use 'vim-scripts/restore_view.vim'
   use 'qpkorr/vim-bufkill'
   use 'akinsho/toggleterm.nvim'
   use 'junegunn/fzf.vim'
   use 'airblade/vim-rooter'
   use 'kyazdani42/nvim-web-devicons'
+  use { 'nvim-telescope/telescope.nvim', tag = '0.1.0', requires = { 'nvim-lua/plenary.nvim' } }
   use { "windwp/nvim-autopairs", config = function() require("nvim-autopairs").setup {} end }
   use { 'nvim-lualine/lualine.nvim', requires = { 'kyazdani42/nvim-web-devicons', opt = true } }
   use { 'akinsho/nvim-bufferline.lua', requires = 'kyazdani42/nvim-web-devicons' }

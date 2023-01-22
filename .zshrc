@@ -5,7 +5,7 @@
 export ZSH="$HOME/.oh-my-zsh"
 export PATH="$PATH:$HOME/.yarn/bin"
 export PATH="$PATH:$HOME/Documents/my-scripts"
-export EDITOR="nvim"
+export EDITOR="vim"
 
 # Set name of the theme to load --- if set to "random", it will
 # load a random theme each time oh-my-zsh is loaded, in which case,
@@ -122,18 +122,10 @@ alias zshrc="vim $HOME/.zshrc; source $HOME/.zshrc"
 alias vimrc="vim $HOME/.vimrc"
 alias nvimrc="nvim $HOME/.config/nvim/"
 alias config="cd $HOME/.config"
-alias dotfiles="cd $HOME/Documents/my-dotfiles"
+alias dotfiles="cd $HOME/dotfiles"
 alias journal="cd $HOME/Documents/personal-notes/JOURNAL"
-alias todo="cd $HOME/Documents/personal-notes/TODO"
-alias sybg="cd $HOME/Documents/sybg"
-alias firstx="cd $HOME/Documents/firstx"
-alias ***REMOVED***website="cd $HOME/Documents/www.***REMOVED***.xyz"
-alias ***REMOVED***="cd $HOME/Documents/***REMOVED***/***REMOVED***-react"
-alias ***REMOVED***="cd $HOME/Documents/***REMOVED***/***REMOVED***"
-alias ***REMOVED***="cd $HOME/Documents/***REMOVED***"
-alias dotfiles="cd $HOME/Documents/my-dotfiles"
-alias packages="cd $HOME/Documents/***REMOVED***/react-packages/packages"
-alias vim="nvim"
+# alias vim="nvim"
+alias i3conf="vim $HOME/.config/i3/config"
 
 # CLI tool aliases
 alias ls="exa"
@@ -142,7 +134,5 @@ alias lt="exa -T -L 2"
 alias llt="exa -lgT -L 2"
 alias cat="bat --theme gruvbox-dark"
 
-alias neofetch="clear && neofetch"
-alias redis="docker run -d -p 6379:6379 --name redis1 redis; docker exec -it redis1 sh"
-
-colorscript -e 17
+# set default microphone
+pactl set-default-source 'alsa_input.pci-0000_2d_00.4.analog-stereo'

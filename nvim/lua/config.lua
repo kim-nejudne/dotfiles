@@ -34,10 +34,8 @@ vim.o.foldmethod = 'expr'
 vim.o.foldexpr = 'nvim_treesitter#foldexpr()'
 vim.o.foldlevel = 99
 
-vim.cmd [[colorscheme onedark]]
+vim.cmd [[colorscheme nord]]
 vim.cmd [[set iskeyword+=-]]
-
--- require('onedark').load()
 
 vim.api.nvim_exec(
   [[
@@ -48,18 +46,6 @@ vim.api.nvim_exec(
   ]],
   false
 )
-
--- nvim-treesitter
-local configs = require 'nvim-treesitter.configs'
-configs.setup {
-  ensure_installed = { "html", "css", "prisma", "javascript", "typescript", "tsx" },
-  highlight = {
-    enable = true
-  },
-  indent = {
-    enable = true
-  }
-}
 
 -- lualine
 require('lualine').setup()
@@ -157,7 +143,7 @@ cmp.setup.cmdline(':', {
 })
 
 -- Setup lspconfig.
-local capabilities = require('cmp_nvim_lsp').update_capabilities(vim.lsp.protocol.make_client_capabilities())
+local capabilities = require('cmp_nvim_lsp').default_capabilities(vim.lsp.protocol.make_client_capabilities())
 require('lspconfig')['sumneko_lua'].setup {
   capabilities = capabilities,
   settings = {

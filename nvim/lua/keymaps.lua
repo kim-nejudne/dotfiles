@@ -54,7 +54,7 @@ vim.api.nvim_set_keymap('n', '<F4>', '<cmd>NvimTreeCollapse<CR>', kbdOpts)
 
 
 -- telescope stuff
--- vim.api.nvim_set_keymap('n', '<C-P>', '<cmd>lua require("telescope.builtin").find_files()<CR>', kbdOpts)
+vim.api.nvim_set_keymap('n', '<C-P>', '<cmd>lua require("telescope.builtin").find_files()<CR>', kbdOpts)
 
 -- misc stuff
 vim.api.nvim_set_keymap('n', '<leader><space>', '<cmd>nohl<cr>', kbdOpts)
