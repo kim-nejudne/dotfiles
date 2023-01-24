@@ -9,26 +9,20 @@ for DOT in ${HOMEDOTS[@]}
 do
   echo "create symlink for $DOT"
   if [[  -d "$HOME/$DOT" || -f "$HOME/$DOT" ]]; then
-    rm -rf "$HOME/$DOT" && echo "deleted $HOME/$DOT"
+    rm -rfi "$HOME/$DOT" && echo "deleted $HOME/$DOT"
   fi
 
-  ln -s $DOTFILEDIR/$DOT $HOME/$DOT
-
-  if [[  -L "$HOME/$DOT" ]]; then
-    echo "successfully created symlink for $DOT"
-  fi
+  ln -s $DOTFILEDIR/$DOT $HOME/$DOT && echo "successfully created symlink for $DOT"
+  echo -e
 done
 
 for DOT in ${CONFIGDOTS[@]}
 do
   echo "create symlink for $DOT"
   if [[  -d "$CONFIGDIR/$DOT" || -f "$CONFIGDIR/$DOT" ]]; then
-    rm -rf "$CONFIGDIR/$DOT" && echo "deleted $CONFIGDIR/$DOT"
+    rm -rfi "$CONFIGDIR/$DOT" && echo "deleted $CONFIGDIR/$DOT"
   fi
 
-  ln -s $DOTFILEDIR/$DOT $CONFIGDIR/$DOT
-
-  if [[  -L "$CONFIGDIR/$DOT" ]]; then
-    echo "successfully created symlink for $DOT"
-  fi
+  ln -s $DOTFILEDIR/$DOT $CONFIGDIR/$DOT && echo "successfully created symlink for $DOT"
+  echo -e
 done
