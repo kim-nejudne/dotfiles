@@ -12,7 +12,7 @@
 
 ### install packages from yay
 
--`yay -S slack picom-jonaburg-git onefetch neofetch feh nordic-theme`
+-`yay -S slack picom-jonaburg-git onefetch neofetch feh nordic-theme ttf-jetbrains-mono-nerd`
 
 ### login to git
 

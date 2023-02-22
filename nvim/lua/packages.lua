@@ -65,7 +65,9 @@ packer.startup(function()
   use 'hrsh7th/vim-vsnip'
   use 'lukas-reineke/indent-blankline.nvim'
   use 'morhetz/gruvbox'
-  use 'joshdick/onedark.vim'
+  -- use 'ful1e5/onedark.nvim'
+  use 'mhinz/vim-startify'
+  use "olimorris/onedarkpro.nvim"
   use 'shaunsingh/nord.nvim'
   use 'vim-scripts/restore_view.vim'
   use 'qpkorr/vim-bufkill'

@@ -34,7 +34,7 @@ vim.o.foldmethod = 'expr'
 vim.o.foldexpr = 'nvim_treesitter#foldexpr()'
 vim.o.foldlevel = 99
 
-vim.cmd [[colorscheme nord]]
+vim.cmd [[colorscheme onedark]]
 vim.cmd [[set iskeyword+=-]]
 
 vim.api.nvim_exec(
