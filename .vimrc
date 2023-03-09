@@ -73,6 +73,7 @@ Plug 'joshdick/onedark.vim'
 Plug 'flazz/vim-colorschemes'
 Plug 'rakr/vim-one'
 Plug 'arcticicestudio/nord-vim'
+Plug 'olimorris/onedarkpro.nvim'
 
 "" Emmet
 Plug 'mattn/emmet-vim'
@@ -138,8 +139,8 @@ set cursorline
 set number
 set relativenumber
 set ruler
-colorscheme nord
-" colorscheme onedark
+" colorscheme nord
+colorscheme onedark
 " colorscheme one
 
 " allow transparency for vim bg
@@ -312,8 +313,8 @@ nnoremap <silent> <F3> :NERDTreeToggle<cr>
 "" ===========================================
 "" Airline
 "" ===========================================
-" let g:airline_theme = 'onedark'
-let g:airline_theme = 'nord'
+let g:airline_theme = 'onedark'
+" let g:airline_theme = 'nord'
 let g:airline#extensions#branch#enabled = 1
 let g:airline#extensions#ale#enabled = 1
 let g:airline#extensions#tabline#enabled = 1

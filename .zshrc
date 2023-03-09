@@ -5,7 +5,7 @@
 export ZSH="$HOME/.oh-my-zsh"
 export PATH="$PATH:$HOME/.yarn/bin"
 export PATH="$PATH:$HOME/Documents/my-scripts"
-export EDITOR="vim"
+export EDITOR="nvim"
 
 # Set name of the theme to load --- if set to "random", it will
 # load a random theme each time oh-my-zsh is loaded, in which case,
@@ -118,21 +118,21 @@ alias yi="yay -S"
 alias yq="yay -Ss"
 
 # Shortcuts
-alias zshrc="vim $HOME/.zshrc; source $HOME/.zshrc"
+alias vim="nvim"
+alias zshrc="nvim $HOME/.zshrc; source $HOME/.zshrc"
 alias vimrc="vim $HOME/.vimrc"
 alias nvimrc="nvim $HOME/.config/nvim/"
 alias config="cd $HOME/.config"
 alias dotfiles="cd $HOME/dotfiles"
 alias journal="cd $HOME/Documents/personal-notes/JOURNAL"
-# alias vim="nvim"
-alias i3conf="vim $HOME/.config/i3/config"
+alias i3conf="nvim $HOME/.config/i3/config"
 
 # CLI tool aliases
 alias ls="exa"
 alias ll="exa -lg"
 alias lt="exa -T -L 2"
 alias llt="exa -lgT -L 2"
-alias cat="bat --theme gruvbox-dark"
+alias cat="bat"
 
 # set default microphone
 pactl set-default-source 'alsa_input.pci-0000_2d_00.4.analog-stereo'

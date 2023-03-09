@@ -656,7 +656,7 @@ schemes:
 # *TomorrowNight
 # *OneDark
 
-colors: *Nord
+colors: *OneDark
 
 #######################################
 ##       END OF COLOR SCHEMES        ##
