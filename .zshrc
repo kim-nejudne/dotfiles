@@ -127,6 +127,12 @@ alias dotfiles="cd $HOME/dotfiles"
 alias journal="cd $HOME/Documents/personal-notes/JOURNAL"
 alias i3conf="nvim $HOME/.config/i3/config"
 
+# work shortcuts
+alias ***REMOVED***="cd $HOME/Documents/***REMOVED***/***REMOVED***-react"
+alias tier1="cd $HOME/Documents/***REMOVED***/tier1-fl"
+alias api-packages="cd $HOME/Documents/***REMOVED***/api-packages"
+alias react-packages="cd $HOME/Documents/***REMOVED***/react-packages"
+
 # CLI tool aliases
 alias ls="exa"
 alias ll="exa -lg"
@@ -135,4 +141,4 @@ alias llt="exa -lgT -L 2"
 alias cat="bat"
 
 # set default microphone
-pactl set-default-source 'alsa_input.pci-0000_2d_00.4.analog-stereo'
+# pactl set-default-source 'alsa_input.pci-0000_2d_00.4.analog-stereo'

@@ -13,6 +13,7 @@ vim.o.incsearch = true
 vim.o.smartcase = true
 vim.o.signcolumn = 'yes'
 vim.o.foldmethod = 'manual'
+vim.o.smarttab = true
 vim.o.wrap = false
 vim.o.swapfile = false
 vim.o.hidden = true
