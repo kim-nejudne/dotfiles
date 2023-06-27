@@ -64,9 +64,9 @@ packer.startup(function()
   use 'hrsh7th/cmp-vsnip'
   use 'hrsh7th/vim-vsnip'
   use 'lukas-reineke/indent-blankline.nvim'
-  use 'morhetz/gruvbox'
+  -- use 'morhetz/gruvbox'
   -- use 'ful1e5/onedark.nvim'
-  use 'mhinz/vim-startify'
+  -- use 'mhinz/vim-startify'
   use "olimorris/onedarkpro.nvim"
   use 'shaunsingh/nord.nvim'
   use 'vim-scripts/restore_view.vim'
@@ -74,6 +74,7 @@ packer.startup(function()
   use 'akinsho/toggleterm.nvim'
   use 'junegunn/fzf.vim'
   use 'airblade/vim-rooter'
+  use 'nvim-tree/nvim-web-devicons'
   use 'kyazdani42/nvim-web-devicons'
   use { 'nvim-telescope/telescope.nvim', tag = '0.1.0', requires = { 'nvim-lua/plenary.nvim' } }
   use { "windwp/nvim-autopairs", config = function() require("nvim-autopairs").setup {} end }
@@ -81,10 +82,11 @@ packer.startup(function()
   use { 'akinsho/nvim-bufferline.lua', requires = 'kyazdani42/nvim-web-devicons' }
   use { 'kyazdani42/nvim-tree.lua', requires = 'kyazdani42/nvim-web-devicons' }
   use {
-    "goolord/alpha-nvim",
-    config = function()
-      require("alpha-config").setup()
-    end,
+    'goolord/alpha-nvim',
+    requires = { 'nvim-tree/nvim-web-devicons' },
+    config = function ()
+        require'alpha'.setup(require'alpha.themes.startify'.config)
+    end
   }
   use { 'mattn/emmet-vim',
     setup = function()

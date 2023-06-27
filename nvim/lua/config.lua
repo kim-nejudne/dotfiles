@@ -18,7 +18,7 @@ vim.o.wrap = false
 vim.o.swapfile = false
 vim.o.hidden = true
 vim.o.termguicolors = true
-vim.o.encoding = 'utf-8'
+vim.o.encoding = 'UTF-8'
 vim.o.updatetime = 50
 vim.o.t_Co = 256
 vim.o.scrolloff = 5
@@ -185,7 +185,7 @@ cmp.setup.cmdline(':', {
 
 -- Setup lspconfig.
 local capabilities = require('cmp_nvim_lsp').default_capabilities(vim.lsp.protocol.make_client_capabilities())
-require('lspconfig')['sumneko_lua'].setup {
+require('lspconfig')['lua_ls'].setup {
   capabilities = capabilities,
   settings = {
     Lua = {
