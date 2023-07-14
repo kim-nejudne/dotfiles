@@ -76,6 +76,7 @@ packer.startup(function()
   use 'airblade/vim-rooter'
   use 'nvim-tree/nvim-web-devicons'
   use 'kyazdani42/nvim-web-devicons'
+  use 'folke/zen-mode.nvim'
   use { 'nvim-telescope/telescope.nvim', tag = '0.1.0', requires = { 'nvim-lua/plenary.nvim' } }
   use { "windwp/nvim-autopairs", config = function() require("nvim-autopairs").setup {} end }
   use { 'nvim-lualine/lualine.nvim', requires = { 'kyazdani42/nvim-web-devicons', opt = true } }
