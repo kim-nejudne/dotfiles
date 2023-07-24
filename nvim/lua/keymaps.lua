@@ -60,3 +60,7 @@ vim.api.nvim_set_keymap('n', '<C-P>', '<cmd>lua require("telescope.builtin").fin
 vim.api.nvim_set_keymap('n', '<leader><space>', '<cmd>nohl<cr>', kbdOpts)
 vim.api.nvim_set_keymap('n', '<F4>', '!!date +"\\%c"<cr>', kbdOpts)
 vim.api.nvim_set_keymap('i', '<F4>', '<esc>!!date +"\\%c"<cr>', kbdOpts)
+vim.api.nvim_set_keymap('n', '<F5>', 'r✓', kbdOpts)
+vim.api.nvim_set_keymap('i', '<F5>', '✓', kbdOpts)
+vim.api.nvim_set_keymap('i', '<F8>', '<esc>:Goyo<cr>', kbdOpts)
+vim.api.nvim_set_keymap('n', '<F8>', ':Goyo<cr>', kbdOpts)
