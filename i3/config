@@ -249,8 +249,3 @@ bindsym $mod+Shift+minus exec pamixer -t && notify-send --expire-time=500 "Mute:
 # MONITOR ASSIGNMENT
 #############################
 workspace 10 output HDMI-1
-
-# lanch vpnui on workspace 10
-exec --no-startup-id i3-msg 'workspace 10; exec /usr/bin/teams'
-exec --no-startup-id i3-msg 'workspace 10; exec /usr/bin/slack'
-exec --no-startup-id i3-msg 'workspace 10; exec /usr/bin/vpnui'
