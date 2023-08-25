@@ -43,8 +43,8 @@ packer.init {
 
 packer.startup(function()
   use "wbthomason/packer.nvim" -- Have packer manage itself
-  use "nvim-lua/popup.nvim" -- An implementation of the Popup API from vim in Neovim
-  use "nvim-lua/plenary.nvim" -- Useful lua functions used ny lots of plugins
+  use "nvim-lua/popup.nvim"    -- An implementation of the Popup API from vim in Neovim
+  use "nvim-lua/plenary.nvim"  -- Useful lua functions used ny lots of plugins
   use { 'nvim-treesitter/nvim-treesitter', run = ':TSUpdate' }
   use 'williamboman/nvim-lsp-installer'
   use 'neovim/nvim-lspconfig'
@@ -85,8 +85,8 @@ packer.startup(function()
   use {
     'goolord/alpha-nvim',
     requires = { 'nvim-tree/nvim-web-devicons' },
-    config = function ()
-        require'alpha'.setup(require'alpha.themes.startify'.config)
+    config = function()
+      require 'alpha'.setup(require 'alpha.themes.startify'.config)
     end
   }
   use { 'mattn/emmet-vim',
