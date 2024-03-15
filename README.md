@@ -4,7 +4,7 @@
 
 ### install stuff
 
--`sudo pacman -S git zsh man alacritty gvim fzf ripgrep exa bat lxappearance pavucontrol arc-gtk-theme arc-icon-theme nvidia-settings neofetch nitrogen dunst pamixer flameshot`
+-`sudo pacman -S git zsh man alacritty gvim fzf ripgrep exa bat lxappearance pavucontrol arc-gtk-theme arc-icon-theme nvidia-settings neofetch nitrogen dunst pamixer flameshot dmenu i3 i3blocks`
 
 ### install yay
 
@@ -12,7 +12,7 @@
 
 ### install packages from yay
 
--`yay -S slack picom-jonaburg-git onefetch neofetch feh nordic-theme ttf-jetbrains-mono-nerd`
+-`yay -S picom-jonaburg-git onefetch neofetch feh nordic-theme ttf-jetbrains-mono-nerd`
 
 ### login to git
 

@@ -11,7 +11,8 @@ configs.setup {
 }
 
 configs.setup {
-  ensure_installed = { "html", "css", "prisma", "rust", "javascript", "typescript", "tsx", "bash", "vim", "help", "markdown", "yaml", "toml" },
+  ignore_install = { "help" },
+  ensure_installed = { "html", "css", "prisma", "rust", "javascript", "typescript", "tsx", "bash", "vim", "markdown", "yaml", "toml" },
   sync_install = false,
   auto_install = true,
   highlight = {
