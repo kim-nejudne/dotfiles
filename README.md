@@ -17,24 +17,31 @@
 ### login to git
 
 -`git config --global user.email "***REMOVED***"`
+
 -`git config --global user.name "kim-nejudne"`
 
 ### setup ssh
 
 -`ssh-keygen -t ed25519 -C "***REMOVED***"`
+
 -`eval "$(ssh-agent -s)"`
+
 -`ssh-add ~/.ssh/id_ed25519`
+
 -`cat ~/.ssh/id_ed25519.pub`
 
 ### oh-my-zsh
 
 -`sh -c "$(curl -fsSL https://raw.github.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"`
+
 -`git clone https://github.com/zsh-users/zsh-autosuggestions ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-autosuggestions`
+
 -`git clone https://github.com/zsh-users/zsh-syntax-highlighting.git ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting`
 
 ### nvm
 
 -`curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.1/install.sh | bash`
+
 -`nvm install -lts`
 
 ### yarn
