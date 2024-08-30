@@ -64,9 +64,6 @@ packer.startup(function()
   use 'hrsh7th/cmp-vsnip'
   use 'hrsh7th/vim-vsnip'
   use 'lukas-reineke/indent-blankline.nvim'
-  -- use 'morhetz/gruvbox'
-  -- use 'ful1e5/onedark.nvim'
-  -- use 'mhinz/vim-startify'
   use "olimorris/onedarkpro.nvim"
   use 'shaunsingh/nord.nvim'
   use 'vim-scripts/restore_view.vim'
@@ -75,10 +72,9 @@ packer.startup(function()
   use 'junegunn/fzf.vim'
   use 'airblade/vim-rooter'
   use 'nvim-tree/nvim-web-devicons'
-  use 'kyazdani42/nvim-web-devicons'
+  -- use 'kyazdani42/nvim-web-devicons'
   use 'junegunn/goyo.vim'
-  -- use 'Yggdroot/LeaderF'
-  -- use { 'nvim-telescope/telescope.nvim', tag = '0.1.0', requires = { 'nvim-lua/plenary.nvim' } }
+  use 'github/copilot.vim'
   use { "windwp/nvim-autopairs", config = function() require("nvim-autopairs").setup {} end }
   use { 'nvim-lualine/lualine.nvim', requires = { 'kyazdani42/nvim-web-devicons', opt = true } }
   use { 'akinsho/nvim-bufferline.lua', requires = 'kyazdani42/nvim-web-devicons' }

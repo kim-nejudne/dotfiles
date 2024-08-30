@@ -4,7 +4,7 @@
 
 ### install stuff
 
--`sudo pacman -S git zsh man alacritty gvim fzf ripgrep exa bat lxappearance pavucontrol arc-gtk-theme arc-icon-theme nvidia-settings neofetch nitrogen dunst pamixer flameshot dmenu i3 i3blocks`
+-`sudo pacman -S git zsh man alacritty gvim fzf ripgrep exa bat lxappearance pavucontrol arc-gtk-theme arc-icon-theme nvidia-settings neofetch nitrogen dunst pamixer flameshot dmenu i3 i3blocks lua-language-server`
 
 ### install yay
 
@@ -12,7 +12,7 @@
 
 ### install packages from yay
 
--`yay -S picom-jonaburg-git onefetch neofetch feh nordic-theme ttf-jetbrains-mono-nerd`
+-`yay -S picom-jonaburg-git onefetch feh nordic-theme ttf-jetbrains-mono-nerd`
 
 ### login to git
 
@@ -38,7 +38,7 @@
 
 -`git clone https://github.com/zsh-users/zsh-syntax-highlighting.git ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting`
 
-### nvm
+### nvm -- don't use this. install volta instead
 
 -`curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.1/install.sh | bash`
 
@@ -47,6 +47,10 @@
 ### yarn
 
 -`npm install --global yarn`
+
+### volta
+
+-`curl https://get.volta.sh | bash`
 
 ### copy dotfiles repo
 
