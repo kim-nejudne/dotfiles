@@ -71,21 +71,13 @@ packer.startup(function()
   use 'akinsho/toggleterm.nvim'
   use 'junegunn/fzf.vim'
   use 'airblade/vim-rooter'
-  use 'nvim-tree/nvim-web-devicons'
-  -- use 'kyazdani42/nvim-web-devicons'
+  use 'kyazdani42/nvim-web-devicons'
   use 'junegunn/goyo.vim'
   use 'github/copilot.vim'
   use { "windwp/nvim-autopairs", config = function() require("nvim-autopairs").setup {} end }
   use { 'nvim-lualine/lualine.nvim', requires = { 'kyazdani42/nvim-web-devicons', opt = true } }
   use { 'akinsho/nvim-bufferline.lua', requires = 'kyazdani42/nvim-web-devicons' }
   use { 'kyazdani42/nvim-tree.lua', requires = 'kyazdani42/nvim-web-devicons' }
-  use {
-    'goolord/alpha-nvim',
-    requires = { 'nvim-tree/nvim-web-devicons' },
-    config = function()
-      require 'alpha'.setup(require 'alpha.themes.startify'.config)
-    end
-  }
   use { 'mattn/emmet-vim',
     setup = function()
       vim.g.user_emmet_leader_key = ','
