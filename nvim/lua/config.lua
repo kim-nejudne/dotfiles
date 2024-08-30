@@ -20,7 +20,6 @@ vim.o.hidden = true
 vim.o.termguicolors = true
 vim.o.encoding = 'UTF-8'
 vim.o.updatetime = 50
-vim.o.t_Co = 256
 vim.o.scrolloff = 5
 vim.o.clipboard = 'unnamed'
 vim.o.bg = 'dark'
@@ -113,12 +112,6 @@ require("nvim-lsp-installer").setup({
     }
   }
 })
-
--- require("indent_blankline").setup {
---   space_char_blankline = " ",
---   show_current_context = true,
---   show_current_context_start = true,
--- }
 
 -- cmp
 local cmp = require('cmp')
