@@ -2,18 +2,6 @@
 
 ## Do the following in order
 
-### install stuff
-
--`sudo pacman -S git zsh man alacritty gvim fzf ripgrep exa bat lxappearance pavucontrol arc-gtk-theme arc-icon-theme nvidia-settings neofetch nitrogen dunst pamixer flameshot dmenu i3 i3blocks lua-language-server`
-
-### install yay
-
--`pacman -S --needed git base-devel && git clone https://aur.archlinux.org/yay.git && cd yay && makepkg -si`
-
-### install packages from yay
-
--`yay -S picom-jonaburg-git onefetch feh nordic-theme ttf-jetbrains-mono-nerd`
-
 ### login to git
 
 -`git config --global user.email "***REMOVED***"`
@@ -30,6 +18,19 @@
 
 -`cat ~/.ssh/id_ed25519.pub`
 
+### install stuff
+
+`sudo pacman -S zsh man alacritty neovim fzf ripgrep exa bat lxappearance pavucontrol arc-gtk-theme arc-icon-theme nvidia-settings neofetch nitrogen dunst pamixer flameshot dmenu i3 i3blocks lua-language-server`
+
+### install yay
+
+`pacman -S --needed git base-devel && git clone https://aur.archlinux.org/yay.git && cd yay && makepkg -si`
+
+### install packages from yay
+
+-`yay -S picom-jonaburg-git onefetch feh nordic-theme ttf-jetbrains-mono-nerd`
+
+
 ### oh-my-zsh
 
 -`sh -c "$(curl -fsSL https://raw.github.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"`
@@ -38,15 +39,6 @@
 
 -`git clone https://github.com/zsh-users/zsh-syntax-highlighting.git ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting`
 
-### nvm -- don't use this. install volta instead
-
--`curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.1/install.sh | bash`
-
--`nvm install -lts`
-
-### yarn
-
--`npm install --global yarn`
 
 ### volta
 
