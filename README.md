@@ -28,7 +28,7 @@
 
 ### install packages from yay
 
--`yay -S picom-jonaburg-git onefetch feh nordic-theme ttf-jetbrains-mono-nerd`
+-`yay -S picom onefetch feh nordic-theme ttf-jetbrains-mono-nerd`
 
 
 ### oh-my-zsh
