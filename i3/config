@@ -210,7 +210,7 @@ bar {
 }
 
 gaps inner 20
-gaps outer 10
+gaps outer 0
 
 #############################
 # EXEC
@@ -227,6 +227,7 @@ exec pulseaudio --start --exit-idle-time=-1 # fix firefox audio problems
 # KEY BINDS
 #############################
 bindsym $mod+b exec firefox
+bindsym $mod+m exec nemo
 
 # alt tab & alt shift tab
 bindsym $mod+Tab focus right
