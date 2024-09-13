@@ -33,7 +33,7 @@ vim.api.nvim_set_keymap('n', '<leader>e', '<cmd>lua vim.diagnostic.open_float()<
 vim.api.nvim_set_keymap('n', '[d', '<cmd>lua vim.diagnostic.goto_prev()<CR>', kbdOpts)
 vim.api.nvim_set_keymap('n', ']d', '<cmd>lua vim.diagnostic.goto_next()<CR>', kbdOpts)
 vim.api.nvim_set_keymap('n', '<leader>d', '<cmd>lua vim.diagnostic.setloclist()<CR>', kbdOpts)
-vim.api.nvim_set_keymap('n', '<leader>pp', '<cmd>EslintFixAll<CR>', kbdOpts)
+vim.api.nvim_set_keymap('n', '<leader>pp', '<cmd>Neoformat prettier<CR>', kbdOpts)
 
 -- vim.api.nvim_set_keymap('n', '<leader>f', '<cmd>Telescope live_grep<CR>', kbdOpts)
 

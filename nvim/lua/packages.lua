@@ -74,6 +74,11 @@ packer.startup(function()
   use 'kyazdani42/nvim-web-devicons'
   use 'junegunn/goyo.vim'
   use 'github/copilot.vim'
+  use { 'sbdchd/neoformat',
+    setup = function()
+      vim.g.neoformat_try_node_exe = 1
+    end
+  }
   use { "windwp/nvim-autopairs", config = function() require("nvim-autopairs").setup {} end }
   use { 'nvim-lualine/lualine.nvim', requires = { 'kyazdani42/nvim-web-devicons', opt = true } }
   use { 'akinsho/nvim-bufferline.lua', requires = 'kyazdani42/nvim-web-devicons' }
