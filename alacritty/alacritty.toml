@@ -31,4 +31,5 @@ white   = '#ffffff'
 size = 10.0
 
 [font.normal]
-family = "JetBrainsMono Nerd Font Mono"
+# family = "JetBrainsMono Nerd Font Mono"
+family = "Fira Code"
