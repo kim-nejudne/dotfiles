@@ -421,6 +421,15 @@ require('lazy').setup({
   },
   {
     'tpope/vim-fugitive',
+    opts = {},
+    config = true,
+    keys = {
+      {
+        '<leader>gs',
+        '<cmd>Git<cr>',
+        desc = 'Fugitive :Git',
+      },
+    },
   },
 
   require 'kickstart.plugins.debug',
