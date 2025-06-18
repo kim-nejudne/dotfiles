@@ -20,7 +20,7 @@
 
 ### install stuff
 
-`sudo pacman -S xclip luarocks zsh man alacritty neovim fzf ripgrep exa bat lxappearance pavucontrol arc-gtk-theme arc-icon-theme nvidia-settings neofetch nitrogen dunst pamixer flameshot dmenu i3 i3blocks lua-language-server`
+`sudo pacman -S xclip luarocks zsh man alacritty neovim fzf ripgrep exa bat lxappearance pavucontrol nvidia-settings nitrogen dunst pamixer flameshot dmenu i3 i3blocks lua-language-server`
 
 ### install yay
 
@@ -28,7 +28,7 @@
 
 ### install packages from yay
 
--`yay -S picom onefetch feh nordic-theme ttf-jetbrains-mono-nerd`
+-`yay -S picom onefetch feh nordic-theme ttf-jetbrains-mono-nerd neofetch arc-gtk-theme arc-icon-theme`
 
 
 ### oh-my-zsh
