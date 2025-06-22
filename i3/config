@@ -194,6 +194,7 @@ for_window [class="^.*"] border pixel 0
 # finds out, if available)
 bar {
   # status_command i3status
+  font pango:JetBrains Mono Nerd Font, Font Awesome 6 Free, Font Awesome 6 Brands 10
   status_command i3blocks
   tray_output primary
   separator_symbol "---"
