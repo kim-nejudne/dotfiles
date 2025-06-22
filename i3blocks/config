@@ -36,6 +36,32 @@ separator_block_width=10
 # [soundsource]
 # interval=once
 
+[cpu_usage]
+label=💻 
+color=#56b6c2
+command=top -bn1 | grep "Cpu(s)" | sed "s/.*, *\([0-9.]*\)%* id.*/\1/" | awk '{print 100 - $1"%"}'
+interval=5
+
+[memory]
+label=🧠 
+color=#61afef
+command=free -h | awk '/Mem:/ {print $3 "/" $2}'
+interval=5
+
+[network]
+label=🌐 
+color=#98c379
+command=ip -4 addr show enp42s0 | grep -oP '(?<=inet\s)\d+(\.\d+){3}' || echo "Offline"
+interval=5
+
+[root_disk]
+label=💾 
+color=#c678dd
+command=df -h / | awk 'NR==2 {print $4}'
+interval=60
+
 [time]
-command=date '+%A %Y-%m-%d %r'
+label=🕒 
+color=#e5c07b
+command=date '+%A %Y-%m-%d %H:%M'
 interval=5
