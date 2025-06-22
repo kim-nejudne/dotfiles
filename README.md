@@ -44,6 +44,10 @@
 
 -`curl https://get.volta.sh | bash`
 
+### node globals
+
+-`npm i -g markdownlint-cli typescript`
+
 ### copy dotfiles repo
 
 -`cd ~ && git clone git@github.com:kim-nejudne/dotfiles.git`

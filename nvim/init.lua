@@ -268,11 +268,30 @@ require('lazy').setup({
             },
           },
         },
+        ts_ls = {
+          capabilities = capabilities,
+          filetypes = { 'typescript', 'javascript', 'typescriptreact', 'javascriptreact' },
+          init_options = {
+            hostInfo = 'neovim',
+            plugins = {
+              {
+                name = '@emmetio/vscode-language-service',
+                enabled = true,
+                extensions = { '.tsx', '.jsx', '.ts', '.js' },
+              },
+            },
+          },
+        },
+        emmet_language_server = {
+          filetypes = { 'html', 'css', 'javascriptreact', 'typescriptreact', 'typescript', 'javascript' },
+        },
       }
       require('mason').setup()
       local ensure_installed = vim.tbl_keys(servers or {})
       vim.list_extend(ensure_installed, {
         'stylua',
+        'typescript-language-server',
+        'emmet-language-server',
       })
       require('mason-tool-installer').setup { ensure_installed = ensure_installed }
       require('mason-lspconfig').setup {
@@ -357,7 +376,7 @@ require('lazy').setup({
           ['<C-p>'] = cmp.mapping.select_prev_item(),
           ['<C-b>'] = cmp.mapping.scroll_docs(-4),
           ['<C-f>'] = cmp.mapping.scroll_docs(4),
-          ['<C-y>'] = cmp.mapping.confirm { select = true },
+          ['<C-e>'] = cmp.mapping.confirm { select = true },
           ['<C-Space>'] = cmp.mapping.complete {},
           ['<C-l>'] = cmp.mapping(function()
             if luasnip.expand_or_locally_jumpable() then
