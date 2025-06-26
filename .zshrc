@@ -143,6 +143,7 @@ alias ll="exa -lg"
 alias lt="exa -T -L 2"
 alias llt="exa -lgT -L 2"
 alias cat="bat"
+alias hubstaff="$HOME/Hubstaff/HubstaffClient.bin.x86_64"
 
 # set default microphone
 # pactl set-default-source 'alsa_input.pci-0000_2d_00.4.analog-stereo'
