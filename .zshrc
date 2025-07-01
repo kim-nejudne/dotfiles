@@ -5,6 +5,7 @@
 export ZSH="$HOME/.oh-my-zsh"
 export PATH="$PATH:$HOME/.yarn/bin"
 export PATH="$PATH:$HOME/Documents/my-scripts"
+export PATH="$PATH:$HOME/.local/bin/"
 export EDITOR="nvim"
 export GTK_THEME="Arc-Dark"
 
@@ -113,7 +114,7 @@ export NVM_DIR="$HOME/.nvm"
 alias i="sudo pacman -S"
 alias q="sudo pacman -Ss"
 alias u="sudo pacman -R"
-alias update="sudo pacman -Sy archlinux-keyring && sudo pacman -Su && yay -Syyu"
+alias update="yay -Syu"
 alias cleanup='sudo pacman -Rns $(pacman -Qtdq)'
 alias yi="yay -S"
 alias yq="yay -Ss"
@@ -136,6 +137,7 @@ alias tier1="cd $HOME/Documents/***REMOVED***/tier1-fl"
 alias api-packages="cd $HOME/Documents/***REMOVED***/api-packages"
 alias react-packages="cd $HOME/Documents/***REMOVED***/react-packages"
 alias vendor="yarn ***REMOVED***-react-scripts vendor"
+alias ***REMOVED***="cd $HOME/Documents/work/***REMOVED***/***REMOVED***-mono/"
 
 # CLI tool aliases
 alias ls="exa"
@@ -143,7 +145,6 @@ alias ll="exa -lg"
 alias lt="exa -T -L 2"
 alias llt="exa -lgT -L 2"
 alias cat="bat"
-alias hubstaff="$HOME/Hubstaff/HubstaffClient.bin.x86_64"
 
 # set default microphone
 # pactl set-default-source 'alsa_input.pci-0000_2d_00.4.analog-stereo'
