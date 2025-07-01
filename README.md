@@ -28,7 +28,7 @@
 
 ### install packages from yay
 
--`yay -S picom onefetch feh nordic-theme ttf-jetbrains-mono-nerd neofetch arc-gtk-theme arc-icon-theme`
+-`yay -S picom onefetch feh nordic-theme ttf-jetbrains-mono-nerd neofetch arc-gtk-theme arc-icon-theme figlet lolcat figlet-fonts-extra`
 
 
 ### oh-my-zsh
