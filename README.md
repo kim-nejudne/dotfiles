@@ -30,7 +30,6 @@
 
 -`yay -S picom onefetch feh nordic-theme ttf-jetbrains-mono-nerd neofetch arc-gtk-theme arc-icon-theme figlet lolcat figlet-fonts-extra`
 
-
 ### oh-my-zsh
 
 -`sh -c "$(curl -fsSL https://raw.github.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"`
@@ -38,7 +37,6 @@
 -`git clone https://github.com/zsh-users/zsh-autosuggestions ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-autosuggestions`
 
 -`git clone https://github.com/zsh-users/zsh-syntax-highlighting.git ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting`
-
 
 ### volta
 
@@ -54,9 +52,24 @@
 
 ### copy personal-notes repo
 
--`cd ~/Documents && git clone git@github.com:kim-nejudne/personal-notes.git`
+`cd ~/Documents && git clone git@github.com:kim-nejudne/personal-notes.git`
 
 ### copy scripts repo
 
--`cd ~/Documents && git clone git@github.com:kim-nejudne/my-scripts.git`
+`cd ~/Documents && git clone git@github.com:kim-nejudne/my-scripts.git`
 
+### Mouse settings
+
+`sudo nvim /etc/X11/xorg.conf.d/99-libinput-custom-config.conf`
+
+```sh
+Section "InputClass"
+    Identifier "Mouse Settings"
+    MatchDriver "libinput"
+    MatchProduct "Cestus 310 OpticalMouse"
+        # e.g., "Logitech USB Receiver" or "Glorious Model O"
+    Option "AccelSpeed" "-1" # Adjust this value between -1 and 1
+    Option "AccelProfile" "flat"
+        # Optional: to disable acceleration entirely (1:1 movement)
+EndSection
+```

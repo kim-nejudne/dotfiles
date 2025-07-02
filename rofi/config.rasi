@@ -43,15 +43,14 @@ configuration {
 @theme "/usr/share/rofi/themes/Arc-Dark.rasi"
 
 window {
-    border-radius: 0px;
-    padding: 15px;
+    padding: 8px;
 }
 
 inputbar {
-    padding: 10px;
-    border-radius: 0px;
+    padding: 8px;
 }
 
 listview {
-    padding: 5px;
+    padding: 4px;
+    spacing: 8px;
 }
