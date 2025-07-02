@@ -4,10 +4,18 @@
 # Path to your oh-my-zsh installation.
 export ZSH="$HOME/.oh-my-zsh"
 export PATH="$PATH:$HOME/.yarn/bin"
-export PATH="$PATH:$HOME/Documents/my-scripts"
-export PATH="$PATH:$HOME/.local/bin/"
 export EDITOR="nvim"
 export GTK_THEME="Arc-Dark"
+
+if [ -d "$HOME/Documents/my-scripts" ]; then
+	export PATH="$HOME/Documents/my-scripts:$PATH"
+fi
+
+# Add ~/.local/bin to PATH if it exists
+if [ -d "$HOME/.local/bin" ]; then
+	export PATH="$HOME/.local/bin:$PATH"
+fi
+
 
 # Set name of the theme to load --- if set to "random", it will
 # load a random theme each time oh-my-zsh is loaded, in which case,

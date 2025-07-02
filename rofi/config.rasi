@@ -1,0 +1,57 @@
+/* Rofi Configuration File - Sane Defaults */
+
+/* General Configuration Block */
+configuration {
+    modi: "drun,run,window,ssh"; /* Define the order and availability of modes */
+
+    /* General Appearance */
+    show-icons: true;           /* Display application icons */
+    font: "Fira Code 12";      /* Set a readable font and size */
+    display-drun: "Apps";       /* Custom prompt for the 'drun' (desktop applications) mode */
+    display-run: "Run";         /* Custom prompt for the 'run' (executables in PATH) mode */
+    display-window: "Windows";  /* Custom prompt for the 'window' (window switcher) mode */
+    display-ssh: "SSH";         /* Custom prompt for the 'ssh' mode */
+
+    /* Matching and Sorting */
+    matching: "fuzzy";          /* Use fuzzy matching for easier searching */
+    case-sensitive: false;      /* Make searches case-insensitive */
+    sort: true;                 /* Sort results (usually by relevance/frequency) */
+    levenshtein-sort: true;     /* Use Levenshtein distance for sorting fuzzy matches */
+
+    /* Layout and Behavior */
+    columns: 1;                 /* Display items in a single column (default for list) */
+    cycle: true;                /* Cycle through results when reaching end/beginning */
+    hide-scrollbar: true;       /* Hide the scrollbar for a cleaner look */
+    fullscreen: false;          /* Do not run in fullscreen */
+    fake-transparency: false;   /* Disable fake transparency (can be enabled if needed) */
+    click-to-exit: true;        /* Click outside the window to exit Rofi */
+    scroll-method: 0;           /* 0: Page scrolling, 1: Centered scrolling */
+    terminal: "alacritty";      /* Specify your preferred terminal emulator (e.g., alacritty, kitty, gnome-terminal, xterm) */
+
+    /* Keybindings (Defaults are usually good, but you can override here) */
+    kb-accept-entry: "Control+j,Control+m,Return,KP_Enter"; /* Accept selected entry */
+    kb-accept-custom: "Control+Return"; /* Accept entered text as a custom command */
+    kb-mode-next: "Shift+Right,Control+Tab"; /* Switch to next mode */
+    kb-mode-previous: "Shift+Left,Control+Shift+Tab"; /* Switch to previous mode */
+    kb-row-up: "Up,Control+p"; /* Move selection up */
+    kb-row-down: "Down,Control+n"; /* Move selection down */
+    kb-page-prev: "Page_Up"; /* Go to previous page */
+    kb-page-next: "Page_Down"; /* Go to next page */
+    kb-delete-entry: "Shift+Delete"; /* Delete entry from history */
+}
+
+@theme "/usr/share/rofi/themes/Arc-Dark.rasi"
+
+window {
+    border-radius: 0px;
+    padding: 15px;
+}
+
+inputbar {
+    padding: 10px;
+    border-radius: 0px;
+}
+
+listview {
+    padding: 5px;
+}
