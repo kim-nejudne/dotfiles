@@ -11,11 +11,16 @@ return {
   },
   cmd = 'Neotree',
   keys = {
-    { '\\', ':Neotree reveal<CR>', desc = 'NeoTree reveal', silent = true },
+    { '\\', ':Neotree toggle right<CR>', desc = 'NeoTree reveal', silent = true },
   },
   opts = {
     position = 'right',
     filesystem = {
+      filtered_items = {
+        visible = true,
+        hide_dotfiles = false,
+        hide_git_ignored = false,
+      },
       window = {
         mappings = {
           ['\\'] = 'close_window',
