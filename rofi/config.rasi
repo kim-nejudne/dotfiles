@@ -6,7 +6,7 @@ configuration {
 
     /* General Appearance */
     show-icons: true;           /* Display application icons */
-    font: "Fira Code 12";      /* Set a readable font and size */
+    font: "Fira Code Regular 12";      /* Set a readable font and size */
     display-drun: "Apps";       /* Custom prompt for the 'drun' (desktop applications) mode */
     display-run: "Run";         /* Custom prompt for the 'run' (executables in PATH) mode */
     display-window: "Windows";  /* Custom prompt for the 'window' (window switcher) mode */
