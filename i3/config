@@ -196,20 +196,21 @@ for_window [class="^.*"] border pixel 4
 # finds out, if available)
 bar {
   # status_command i3status
-  font pango:JetBrains Mono Nerd Font, Font Awesome 6 Free, Font Awesome 6 Brands 10
+  # font pango:JetBrains Mono Nerd Font, Font Awesome 6 Free, Font Awesome 6 Brands 10
+  font pango:Fira Code Regular 10
   status_command i3blocks
   tray_output primary
   separator_symbol "---"
   position top
-	colors {
+  colors {
     background $inactive-bg-color
     focused_background $inactive-bg-color
     separator $selector
-		#                  border             background         text
-		focused_workspace  $bg-color          $bg-color          $text-color
-		inactive_workspace $inactive-bg-color  $inactive-bg-color          $inactive-text-color
-		urgent_workspace   $urgent-bg-color   $urgent-bg-color   $text-color
-	}
+    #                  border             background         text
+    focused_workspace  $bg-color          $bg-color          $text-color
+    inactive_workspace $inactive-bg-color  $inactive-bg-color          $inactive-text-color
+    urgent_workspace   $urgent-bg-color   $urgent-bg-color   $text-color
+  }
 }
 
 gaps inner 20
