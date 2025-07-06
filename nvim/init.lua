@@ -460,30 +460,6 @@ require('lazy').setup({
       indent = { enable = true, disable = { 'ruby' } },
     },
   },
-  {
-    'tpope/vim-fugitive',
-    opts = {},
-    config = true,
-    keys = {
-      {
-        '<leader>gs',
-        '<cmd>Git<cr>',
-        desc = 'Fugitive :Git',
-      },
-    },
-  },
-  {
-    'rmagatti/auto-session',
-    lazy = false,
-
-    ---enables autocomplete for opts
-    ---@module "auto-session"
-    ---@type AutoSession.Config
-    opts = {
-      suppressed_dirs = { '~/', '~/Projects', '~/Downloads', '/' },
-      -- log_level = 'debug',
-    },
-  },
 
   require 'kickstart.plugins.debug',
   require 'kickstart.plugins.indent_line',
