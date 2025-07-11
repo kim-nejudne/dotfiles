@@ -8,6 +8,35 @@ return {
     'hrsh7th/cmp-nvim-lsp',
   },
   config = function()
+    vim.diagnostic.config {
+      virtual_text = true,
+      signs = true,
+      underline = true,
+      update_in_insert = false,
+      severity_sort = true,
+      float = {
+        focusable = false, -- Recommended: popup won't steal keyboard focus
+        style = 'minimal', -- Minimal style for the popup
+        border = 'single', -- Add a border (can be "none", "single", "double", "rounded")
+        -- You can also add `source = "always"` if you want to always see the source
+        -- of the diagnostic in the popup, even if there's only one.
+      },
+    }
+
+    -- >>> ADD THIS AUTOCOMMAND FOR AUTOMATIC POPUPS ON CURSOR HOLD <<<
+    -- This creates a global autocommand, not tied to a specific buffer initially.
+    -- It will trigger `vim.diagnostic.open_float` whenever your cursor stops moving.
+    -- vim.api.nvim_create_autocmd('CursorHold', {
+    --   callback = function()
+    -- Only open the float if the buffer has diagnostics at the current cursor position
+    -- 'scope = "cursor"' ensures it only shows for the line under the cursor
+    -- vim.diagnostic.open_float { scope = 'cursor', focusable = false }
+    --   end,
+    --   desc = 'Show diagnostics on CursorHold',
+    -- })
+
+    vim.keymap.set('n', '<leader>df', vim.diagnostic.open_float, { desc = 'Open [D]iagnostic [F]loat' })
+
     vim.api.nvim_create_autocmd('LspAttach', {
       group = vim.api.nvim_create_augroup('kickstart-lsp-attach', { clear = true }),
       callback = function(event)
