@@ -36,6 +36,12 @@ separator_block_width=10
 # [soundsource]
 # interval=once
 
+[network]
+label=󱚻 
+command=$HOME/.config/i3blocks/scripts/net_speed.sh enp42s0
+interval=5
+color=#98c379
+
 [cpu_usage]
 label= 
 color=#56b6c2
@@ -48,11 +54,6 @@ color=#61afef
 command=free -h | awk '/Mem:/ {print $3 "/" $2}'
 interval=5
 
-[network]
-label=󱚻 
-color=#98c379
-command=ip -4 addr show enp42s0 | grep -oP '(?<=inet\s)\d+(\.\d+){3}' || echo "Offline"
-interval=5
 
 [root_disk]
 label=󰨣 
