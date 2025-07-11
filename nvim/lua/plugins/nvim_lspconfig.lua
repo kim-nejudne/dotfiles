@@ -18,6 +18,8 @@ return {
         focusable = false, -- Recommended: popup won't steal keyboard focus
         style = 'minimal', -- Minimal style for the popup
         border = 'single', -- Add a border (can be "none", "single", "double", "rounded")
+        max_width = 120, -- Limit the width of the diagnostic popup
+        wrap = true, -- Enable text wrapping in the popup
         -- You can also add `source = "always"` if you want to always see the source
         -- of the diagnostic in the popup, even if there's only one.
       },

@@ -152,7 +152,7 @@ alias ls="exa"
 alias ll="exa -lg"
 alias lt="exa -T -L 2"
 alias llt="exa -lgT -L 2"
-alias cat="bat"
+alias cat="bat --theme TwoDark"
 
 # set default microphone
 # pactl set-default-source 'alsa_input.pci-0000_2d_00.4.analog-stereo'
