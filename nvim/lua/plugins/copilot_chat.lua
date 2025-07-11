@@ -9,4 +9,11 @@ return {
     -- See Configuration section for options
   },
   -- See Commands section for default commands if you want to lazy load on them
+  keys = {
+    { '<leader>cc', '<cmd>CopilotChat<cr>', mode = 'n', desc = '[C]opilot [C]hat' },
+    { '<leader>cc', '<cmd>CopilotChat<cr>', mode = 'v', desc = '[C]opilot [C]hat' },
+    { '<leader>ce', '<cmd>CopilotChatExplain<cr>', mode = 'v', desc = '[C]opilot [E]xplain' },
+    { '<leader>cr', '<cmd>CopilotChatReview<cr>', mode = 'v', desc = '[C]opilot [R]eview' },
+    { '<leader>cf', '<cmd>CopilotChatFix<cr>', mode = 'v', desc = '[C]opilot [F]ix' },
+  },
 }
