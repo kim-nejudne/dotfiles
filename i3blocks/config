@@ -40,29 +40,29 @@ separator_block_width=10
 label=󱚻 
 command=$HOME/.config/i3blocks/scripts/net_speed.sh enp42s0
 interval=5
-color=#98c379
+color=#A9DC76
 
 [cpu_usage]
 label= 
-color=#56b6c2
 command=top -bn1 | grep "Cpu(s)" | sed "s/.*, *\([0-9.]*\)%* id.*/\1/" | awk '{print 100 - $1"%"}'
 interval=5
+color=#FF6188
 
 [memory]
 label= 
-color=#61afef
+color=#78DCE8
 command=free -h | awk '/Mem:/ {print $3 "/" $2}'
 interval=5
 
 
 [root_disk]
 label=󰨣 
-color=#c678dd
+color=#AB9DF2
 command=df -h / | awk 'NR==2 {print $4}'
 interval=60
 
 [time]
 label=󰥔 
-color=#e5c07b
+color=#FFD866
 command=date '+%A %Y-%m-%d %H:%M'
 interval=5
