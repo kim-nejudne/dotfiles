@@ -30,39 +30,33 @@ markup=pango
 separator=false
 separator_block_width=10
 
-# [cpu]
-# interval=2
-
-# [soundsource]
-# interval=once
-
 [network]
 label=󱚻 
+color=#9ECE6A
 command=$HOME/.config/i3blocks/scripts/net_speed.sh enp42s0
 interval=5
-color=#A9DC76
 
 [cpu_usage]
 label= 
+color=#F7768E
 command=top -bn1 | grep "Cpu(s)" | sed "s/.*, *\([0-9.]*\)%* id.*/\1/" | awk '{print 100 - $1"%"}'
 interval=5
-color=#FF6188
 
 [memory]
 label= 
-color=#78DCE8
+color=#7AA2F7
 command=free -h | awk '/Mem:/ {print $3 "/" $2}'
 interval=5
 
 
 [root_disk]
 label=󰨣 
-color=#AB9DF2
+color=#BB9AF7
 command=df -h / | awk 'NR==2 {print $4}'
 interval=60
 
 [time]
 label=󰥔 
-color=#FFD866
+color=#E0AF68
 command=date '+%A %Y-%m-%d %H:%M'
 interval=5
