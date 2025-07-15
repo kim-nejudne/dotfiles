@@ -32,31 +32,31 @@ separator_block_width=10
 
 [network]
 label=󱚻 
-color=#9ECE6A
+color=#9ece6a
 command=$HOME/.config/i3blocks/scripts/net_speed.sh enp42s0
 interval=5
 
 [cpu_usage]
 label= 
-color=#F7768E
+color=#bb9af7
 command=top -bn1 | grep "Cpu(s)" | sed "s/.*, *\([0-9.]*\)%* id.*/\1/" | awk '{print 100 - $1"%"}'
 interval=5
 
 [memory]
 label= 
-color=#7AA2F7
+color=#7aa2f7
 command=free -h | awk '/Mem:/ {print $3 "/" $2}'
 interval=5
 
 
 [root_disk]
 label=󰨣 
-color=#BB9AF7
+color=#ff899d
 command=df -h / | awk 'NR==2 {print $4}'
 interval=60
 
 [time]
 label=󰥔 
-color=#E0AF68
+color=#e0af68
 command=date '+%A %Y-%m-%d %H:%M'
 interval=5
