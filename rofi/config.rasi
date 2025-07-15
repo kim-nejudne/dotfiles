@@ -40,7 +40,7 @@ configuration {
     kb-delete-entry: "Shift+Delete"; /* Delete entry from history */
 }
 
-@theme "/usr/share/rofi/themes/Arc-Dark.rasi"
+@theme "/usr/share/rofi/themes/tokyonight_big1.rasi"
 
 window {
     padding: 8px;
