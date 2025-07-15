@@ -24,7 +24,7 @@ vim.opt.termguicolors = true
 vim.schedule(function()
   vim.opt.clipboard = 'unnamedplus'
 end)
-vim.opt.foldcolumn = "1"
+vim.opt.foldcolumn = '1'
 vim.opt.tabstop = 2
 vim.opt.shiftwidth = 2
 vim.opt.expandtab = true
