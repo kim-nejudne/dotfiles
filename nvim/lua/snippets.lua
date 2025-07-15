@@ -10,7 +10,7 @@ local function cl1()
     i(1, 'variable'),
     t "', ",
     rep(1),
-    t ')',
+    t ');',
   })
 end
 
@@ -35,6 +35,11 @@ ls.add_snippets('markdown', {
     t('# ' .. os.date '%Y %B %d'),
   }),
   s('h2', {
-    t('## ' .. os.date '%H:%M'),
+    ls.function_node(function()
+      return '## ' .. os.date '%H:%M'
+    end),
   }),
+  -- s('h2', {
+  --   t('## ' .. os.date '%H:%M'),
+  -- }),
 })

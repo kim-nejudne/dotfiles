@@ -121,6 +121,8 @@ return {
       'stylua',
       'typescript-language-server',
       'emmet-language-server',
+      'lua-language-server',
+      'pyright',
     })
     require('mason-tool-installer').setup { ensure_installed = ensure_installed }
     require('mason-lspconfig').setup {

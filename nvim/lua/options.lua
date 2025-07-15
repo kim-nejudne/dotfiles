@@ -24,3 +24,19 @@ vim.opt.termguicolors = true
 vim.schedule(function()
   vim.opt.clipboard = 'unnamedplus'
 end)
+vim.opt.foldcolumn = "1"
+vim.opt.tabstop = 2
+vim.opt.shiftwidth = 2
+vim.opt.expandtab = true
+vim.opt.autoindent = true
+vim.opt.hlsearch = true
+vim.opt.completeopt = { 'menuone', 'noselect' }
+vim.opt.swapfile = false
+vim.opt.backup = false
+vim.opt.writebackup = false
+vim.opt.laststatus = 3
+vim.opt.pumheight = 10
+vim.opt.showtabline = 2
+vim.opt.cmdheight = 1
+vim.opt.conceallevel = 2
+vim.opt.shortmess:append 'c'
