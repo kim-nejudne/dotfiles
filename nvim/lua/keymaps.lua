@@ -6,7 +6,43 @@ vim.keymap.set('n', '<left>', '<cmd>echo "Use h to move!!"<CR>')
 vim.keymap.set('n', '<right>', '<cmd>echo "Use l to move!!"<CR>')
 vim.keymap.set('n', '<up>', '<cmd>echo "Use k to move!!"<CR>')
 vim.keymap.set('n', '<down>', '<cmd>echo "Use j to move!!"<CR>')
-vim.keymap.set('n', '<leader>gs', '<cmd>Neogit<CR>', { desc = 'Launch [G]it [S]tatus (Neogit)' })
+
+vim.keymap.set('n', '<leader>gs', function()
+  vim.cmd 'Neogit'
+end, { desc = 'Launch [G]it [S]tatus (Neogit)' })
+
+vim.keymap.set('n', '<leader>cd', function()
+  vim.cmd 'Copilot disable'
+end, { desc = '[C]opilot [D]isable' })
+
+vim.keymap.set('n', '<leader>cc', function()
+  vim.cmd 'CopilotChat'
+end, { desc = '[C]opilot [C]hat' })
+
+vim.keymap.set('v', '<leader>cc', function()
+  vim.cmd 'CopilotChat'
+end, { desc = '[C]opilot [C]hat' })
+
+vim.keymap.set('n', '<leader>ct', function()
+  vim.cmd 'CopilotChatToggle'
+end, { desc = '[C]opilot [T]oggle' })
+
+vim.keymap.set('v', '<leader>ct', function()
+  vim.cmd 'CopilotChatToggle'
+end, { desc = '[C]opilot [T]oggle' })
+
+vim.keymap.set('v', '<leader>ce', function()
+  vim.cmd 'CopilotChatExplain'
+end, { desc = '[C]opilot [E]xplain' })
+
+vim.keymap.set('v', '<leader>cr', function()
+  vim.cmd 'CopilotChatReview'
+end, { desc = '[C]opilot [R]eview' })
+
+vim.keymap.set('v', '<leader>cf', function()
+  vim.cmd 'CopilotChatFix'
+end, { desc = '[C]opilot [F]ix' })
+
 -- vim.keymap.set('n', '<C-h>', '<C-w><C-h>', { desc = 'Move focus to the left window' })
 -- vim.keymap.set('n', '<C-l>', '<C-w><C-l>', { desc = 'Move focus to the right window' })
 -- vim.keymap.set('n', '<C-j>', '<C-w><C-j>', { desc = 'Move focus to the lower window' })
