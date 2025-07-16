@@ -38,6 +38,8 @@ return {
           local copilot_keys = vim.fn['copilot#Accept']()
           if copilot_keys ~= '' then
             vim.api.nvim_feedkeys(copilot_keys, 'i', true)
+          elseif require('luasnip').expand_or_jumpable() then
+            require('luasnip').expand_or_jump()
           else
             fallback()
           end
