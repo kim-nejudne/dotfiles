@@ -11,8 +11,8 @@ return {
   },
   cmd = 'Neotree',
   keys = {
-    { '\\', ':Neotree toggle right<CR>', desc = 'NeoTree reveal', silent = true },
-    { '<C-\\>', ':Neotree reveal right<CR>', desc = 'NeoTree reveal', silent = true },
+    { '<F3>', ':Neotree toggle right<CR>', desc = 'NeoTree toggle', silent = true },
+    { '<F4>', ':Neotree reveal right<CR>', desc = 'NeoTree reveal', silent = true },
   },
   opts = {
     position = 'right',
