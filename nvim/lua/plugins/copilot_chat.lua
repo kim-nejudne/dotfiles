@@ -12,8 +12,10 @@ return {
   keys = {
     { '<leader>cc', '<cmd>CopilotChat<cr>', mode = 'n', desc = '[C]opilot [C]hat' },
     { '<leader>cc', '<cmd>CopilotChat<cr>', mode = 'v', desc = '[C]opilot [C]hat' },
-    { '<leader>ce', '<cmd>CopilotChatExplain<cr>', mode = 'v', desc = '[C]opilot [E]xplain' },
-    { '<leader>cr', '<cmd>CopilotChatReview<cr>', mode = 'v', desc = '[C]opilot [R]eview' },
-    { '<leader>cf', '<cmd>CopilotChatFix<cr>', mode = 'v', desc = '[C]opilot [F]ix' },
+    { '<leader>ce', '<cmd>CopilotChatExplain<cr>', mode = 'v', desc = '[C]opilot Chat [E]xplain' },
+    { '<leader>cr', '<cmd>CopilotChatReview<cr>', mode = 'v', desc = '[C]opilot Chat [R]eview' },
+    { '<leader>cf', '<cmd>CopilotChatFix<cr>', mode = 'v', desc = '[C]opilot Chat [F]ix' },
+    { '<leader>ct', '<cmd>CopilotChatToggle<cr>', mode = 'n', desc = '[C]opilot Chat [T]oggle' },
+    { '<leader>ct', '<cmd>CopilotChatToggle<cr>', mode = 'v', desc = '[C]opilot Chat [T]oggle' },
   },
 }

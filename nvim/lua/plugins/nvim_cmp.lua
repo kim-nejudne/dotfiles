@@ -33,7 +33,15 @@ return {
         ['<C-p>'] = cmp.mapping.select_prev_item(),
         ['<C-b>'] = cmp.mapping.scroll_docs(-4),
         ['<C-f>'] = cmp.mapping.scroll_docs(4),
-        ['<C-e>'] = cmp.mapping.confirm { select = true },
+        ['<C-e>'] = cmp.mapping(function(fallback)
+          cmp.mapping.abort()
+          local copilot_keys = vim.fn['copilot#Accept']()
+          if copilot_keys ~= '' then
+            vim.api.nvim_feedkeys(copilot_keys, 'i', true)
+          else
+            fallback()
+          end
+        end),
         ['<C-Space>'] = cmp.mapping.complete {},
         ['<C-l>'] = cmp.mapping(function()
           if luasnip.expand_or_locally_jumpable() then
