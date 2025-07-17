@@ -33,23 +33,34 @@ return {
         ['<C-p>'] = cmp.mapping.select_prev_item(),
         ['<C-b>'] = cmp.mapping.scroll_docs(-4),
         ['<C-f>'] = cmp.mapping.scroll_docs(4),
+        ['<C-Space>'] = cmp.mapping.complete {},
         ['<C-e>'] = cmp.mapping(function(fallback)
-          cmp.mapping.abort()
           local copilot_keys = vim.fn['copilot#Accept']()
-          if require('luasnip').expand_or_jumpable() then
-            require('luasnip').expand_or_jump()
+          if luasnip.expand_or_locally_jumpable() then
+            luasnip.expand_or_jump()
           elseif copilot_keys ~= '' then
             vim.api.nvim_feedkeys(copilot_keys, 'i', true)
           else
+            cmp.confirm { select = true }
             fallback()
           end
         end),
-        ['<C-Space>'] = cmp.mapping.complete {},
-        ['<C-l>'] = cmp.mapping(function()
-          if luasnip.expand_or_locally_jumpable() then
-            luasnip.expand_or_jump()
-          end
-        end, { 'i', 's' }),
+        -- ['<C-e>'] = cmp.mapping(function(fallback)
+        --   cmp.mapping.abort()
+        --   local copilot_keys = vim.fn['copilot#Accept']()
+        --   if require('luasnip').expand_or_jumpable() then
+        --     require('luasnip').expand_or_jump()
+        --   elseif copilot_keys ~= '' then
+        --     vim.api.nvim_feedkeys(copilot_keys, 'i', true)
+        --   else
+        --     fallback()
+        --   end
+        -- end),
+        -- ['<C-l>'] = cmp.mapping(function()
+        --   if luasnip.expand_or_locally_jumpable() then
+        --     luasnip.expand_or_jump()
+        --   end
+        -- end, { 'i', 's' }),
         ['<C-h>'] = cmp.mapping(function()
           if luasnip.locally_jumpable(-1) then
             luasnip.jump(-1)
