@@ -36,10 +36,10 @@ return {
         ['<C-e>'] = cmp.mapping(function(fallback)
           cmp.mapping.abort()
           local copilot_keys = vim.fn['copilot#Accept']()
-          if copilot_keys ~= '' then
-            vim.api.nvim_feedkeys(copilot_keys, 'i', true)
-          elseif require('luasnip').expand_or_jumpable() then
+          if require('luasnip').expand_or_jumpable() then
             require('luasnip').expand_or_jump()
+          elseif copilot_keys ~= '' then
+            vim.api.nvim_feedkeys(copilot_keys, 'i', true)
           else
             fallback()
           end
