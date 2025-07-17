@@ -7,6 +7,11 @@ return {
   build = 'make tiktoken', -- Only on MacOS or Linux
   opts = {
     -- See Configuration section for options
+    mappings = {
+      complete = {
+        insert = '<C-e>',
+      },
+    },
   },
   -- See Commands section for default commands if you want to lazy load on them
 }

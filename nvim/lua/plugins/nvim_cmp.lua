@@ -40,8 +40,9 @@ return {
             luasnip.expand_or_jump()
           elseif copilot_keys ~= '' then
             vim.api.nvim_feedkeys(copilot_keys, 'i', true)
-          else
+          elseif cmp.visible() then
             cmp.confirm { select = true }
+          else
             fallback()
           end
         end),
