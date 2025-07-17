@@ -20,7 +20,7 @@
 
 ### install stuff
 
-`sudo pacman -S xclip luarocks zsh man alacritty neovim fzf ripgrep exa bat lxappearance pavucontrol nvidia-settings nitrogen dunst pamixer flameshot rofi i3 i3blocks lua-language-server`
+`sudo pacman -S xclip luarocks zsh man alacritty neovim fzf ripgrep exa bat lxappearance pavucontrol nvidia-settings nitrogen dunst pamixer flameshot rofi i3 i3blocks lua-language-server pcmanfm`
 
 ### install yay
 
@@ -28,7 +28,7 @@
 
 ### install packages from yay
 
--`yay -S picom onefetch feh nordic-theme ttf-jetbrains-mono-nerd neofetch arc-gtk-theme arc-icon-theme figlet lolcat figlet-fonts-extra`
+-`yay -S picom onefetch feh nordic-theme ttf-jetbrains-mono-nerd neofetch arc-gtk-theme arc-icon-theme figlet lolcat figlet-fonts-extra vimix-gtk-themes vimix-icon-theme vimix-cursors gtk-engine-murrine`
 
 ### oh-my-zsh
 

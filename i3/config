@@ -247,7 +247,8 @@ exec pulseaudio --start --exit-idle-time=-1 # fix firefox audio problems
 # KEY BINDS
 #############################
 bindsym $mod+b exec google-chrome-stable
-bindsym $mod+m exec nautilus
+# bindsym $mod+m exec nautilus
+bindsym $mod+m exec pcmanfm
 
 # alt tab & alt shift tab
 bindsym $mod+Tab focus right
