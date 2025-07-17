@@ -154,5 +154,7 @@ alias lt="exa -T -L 2"
 alias llt="exa -lgT -L 2"
 alias cat="bat --theme TwoDark"
 
+alias tarot="evince $HOME/Downloads/rainymoons_tarot.pdf"
+
 # set default microphone
 # pactl set-default-source 'alsa_input.pci-0000_2d_00.4.analog-stereo'
