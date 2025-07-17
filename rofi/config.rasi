@@ -6,7 +6,7 @@ configuration {
 
     /* General Appearance */
     show-icons: true;           /* Display application icons */
-    font: "Fira Code Regular 12";      /* Set a readable font and size */
+    font: "Fira Code 10";      /* Set a readable font and size */
     display-drun: "Apps";       /* Custom prompt for the 'drun' (desktop applications) mode */
     display-run: "Run";         /* Custom prompt for the 'run' (executables in PATH) mode */
     display-window: "Windows";  /* Custom prompt for the 'window' (window switcher) mode */
@@ -40,18 +40,5 @@ configuration {
     kb-delete-entry: "Shift+Delete"; /* Delete entry from history */
 }
 
-@theme "/usr/share/rofi/themes/tokyonight_big1.rasi"
+@theme "./tokyonight_big1.rasi"
 
-window {
-    padding: 8px;
-    border-radius: 8px;
-}
-
-inputbar {
-    padding: 8px;
-}
-
-listview {
-    padding: 4px;
-    spacing: 8px;
-}
