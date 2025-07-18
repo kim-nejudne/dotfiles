@@ -48,15 +48,22 @@ color=#7aa2f7
 command=free -h | awk '/Mem:/ {print $3 "/" $2}'
 interval=5
 
-
 [root_disk]
 label=󰨣 
 color=#ff899d
 command=df -h / | awk 'NR==2 {print $4}'
 interval=60
 
+[volume]
+label= 
+color=#73daca
+command=pactl get-sink-mute @DEFAULT_SINK@ | grep -q 'yes' && echo "Muted" || echo "$(pactl get-sink-volume @DEFAULT_SINK@ | awk '/Volume:/ {print $5}')"
+interval=2
+
 [time]
 label=󰥔 
 color=#e0af68
 command=date '+%A %Y-%m-%d %H:%M'
 interval=5
+
+
