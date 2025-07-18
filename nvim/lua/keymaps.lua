@@ -36,11 +36,11 @@ vim.keymap.set('v', '<leader>cf', function()
 end, { desc = '[C]opilot [F]ix' })
 
 vim.keymap.set({ 'n', 'v' }, '<leader>ee', function()
-  vim.cmd 'Neotree toggle right'
+  vim.cmd 'Neotree toggle'
 end, { desc = '[E]xplore (Neotree)', silent = true })
 
 vim.keymap.set({ 'n', 'v' }, '<leader>er', function()
-  vim.cmd 'Neotree reveal right'
+  vim.cmd 'Neotree reveal'
 end, { desc = '[R]eveal (Neotree)', silent = true })
 
 -- vim.keymap.set('n', '<C-h>', '<C-w><C-h>', { desc = 'Move focus to the left window' })

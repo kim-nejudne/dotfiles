@@ -11,7 +11,6 @@ return {
   },
   cmd = 'Neotree',
   opts = {
-    position = 'right',
     filesystem = {
       filtered_items = {
         visible = true,
@@ -19,8 +18,9 @@ return {
         hide_git_ignored = false,
       },
       window = {
+        position = 'right',
         mappings = {
-          ['/'] = nil,
+          ['/'] = 'noop',
         },
       },
     },
