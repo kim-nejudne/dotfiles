@@ -84,7 +84,7 @@ COMPLETION_WAITING_DOTS="true"
 # Custom plugins may be added to $ZSH_CUSTOM/plugins/
 # Example format: plugins=(rails git textmate ruby lighthouse)
 # Add wisely, as too many plugins slow down shell startup.
-plugins=(git zsh-autosuggestions colorize colored-man-pages vi-mode zsh-syntax-highlighting history)
+plugins=(git zsh-autosuggestions colorize colored-man-pages zsh-vi-mode zsh-syntax-highlighting history)
 
 source $ZSH/oh-my-zsh.sh
 
@@ -155,6 +155,7 @@ alias llt="exa -lgT -L 2"
 alias cat="bat --theme TwoDark"
 
 alias tarot="evince $HOME/Downloads/rainymoons_tarot.pdf"
+alias cups="firefox http://localhost:631"
 
 # set default microphone
 # pactl set-default-source 'alsa_input.pci-0000_2d_00.4.analog-stereo'
