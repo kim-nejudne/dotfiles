@@ -39,11 +39,6 @@ vim.keymap.set({ 'n', 'v' }, '<leader>er', function()
   vim.cmd 'Neotree reveal'
 end, { desc = '[R]eveal (Neotree)', silent = true })
 
--- vim.keymap.set('n', '<C-h>', '<C-w><C-h>', { desc = 'Move focus to the left window' })
--- vim.keymap.set('n', '<C-l>', '<C-w><C-l>', { desc = 'Move focus to the right window' })
--- vim.keymap.set('n', '<C-j>', '<C-w><C-j>', { desc = 'Move focus to the lower window' })
--- vim.keymap.set('n', '<C-k>', '<C-w><C-k>', { desc = 'Move focus to the upper window' })
-
 -- Buffer Keymaps
 vim.keymap.set('n', '<leader>bd', function()
   vim.cmd 'bd'
@@ -56,3 +51,8 @@ end, { desc = '[B]uffer Delete [A]all' })
 vim.keymap.set('n', '<leader>bo', function()
   vim.cmd '%bd|e#|bd#'
 end, { desc = '[B]uffer Delete [O]thers' })
+
+vim.keymap.set('n', '<C-h>', '<C-w><C-h>', { desc = 'Move focus to the left window' })
+vim.keymap.set('n', '<C-l>', '<C-w><C-l>', { desc = 'Move focus to the right window' })
+vim.keymap.set('n', '<C-j>', '<C-w><C-j>', { desc = 'Move focus to the lower window' })
+vim.keymap.set('n', '<C-k>', '<C-w><C-k>', { desc = 'Move focus to the upper window' })
