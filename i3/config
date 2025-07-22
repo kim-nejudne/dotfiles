@@ -211,7 +211,7 @@ client.focused_inactive	$inactive-bg-color	$inactive-bg-color	$inactive-text-col
 client.urgent 		$urgent-bg-color 	$urgent-bg-color 	$text-color 		$bg-color
 
 # full screen windows will not have borders
-hide_edge_borders smart
+hide_edge_borders none
 smart_gaps off
 
 for_window [class="^.*"] border pixel 4
