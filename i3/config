@@ -251,13 +251,15 @@ exec_always --no-startup-id i3-autolayout autolayout
 # exec xset s off #disable screen blank
 # exec xset -dpms #disable screen blank
 exec pulseaudio --start --exit-idle-time=-1 # fix firefox audio problems
+exec --no-startup-id xfsettingsd &
 
 #############################
 # KEY BINDS
 #############################
 bindsym $mod+b exec google-chrome-stable
 # bindsym $mod+m exec nautilus
-bindsym $mod+m exec pcmanfm
+# bindsym $mod+m exec pcmanfm
+bindsym $mod+m exec thunar
 
 # alt tab & alt shift tab
 bindsym $mod+Tab focus right
