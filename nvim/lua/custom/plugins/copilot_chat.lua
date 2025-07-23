@@ -7,9 +7,15 @@ return {
   build = 'make tiktoken', -- Only on MacOS or Linux
   opts = {
     -- See Configuration section for options
+    model = 'claude-3.7-sonnet',
+    sticky = '#buffer:visible',
     mappings = {
       complete = {
         insert = '<C-e>',
+      },
+      reset = {
+        normal = '<C-r>',
+        insert = '<C-r>',
       },
     },
   },

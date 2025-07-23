@@ -16,8 +16,8 @@ vim.keymap.set('n', '<leader>cd', function()
 end, { desc = '[C]opilot [D]isable' })
 
 vim.keymap.set({ 'n', 'v' }, '<leader>cc', function()
-  vim.cmd 'CopilotChatToggle'
-end, { desc = '[C]opilot [C]hat Toggle' })
+  vim.cmd 'CopilotChat'
+end, { desc = '[C]opilot [C]hat' })
 
 vim.keymap.set('v', '<leader>ce', function()
   vim.cmd 'CopilotChatExplain'
