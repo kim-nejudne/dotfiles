@@ -57,7 +57,7 @@ interval=60
 [volume]
 label= 
 color=#73daca
-command=pactl get-sink-mute @DEFAULT_SINK@ | grep -q 'yes' && echo "Muted" || echo "$(pactl get-sink-volume @DEFAULT_SINK@ | awk '/Volume:/ {print $5}')"
+command=$HOME/.config/i3blocks/scripts/volume.sh
 interval=2
 
 [time]
@@ -65,5 +65,3 @@ label=󰥔
 color=#e0af68
 command=date '+%A %Y-%m-%d %H:%M'
 interval=5
-
-
