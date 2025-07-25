@@ -52,6 +52,26 @@ vim.keymap.set('n', '<leader>bo', function()
   vim.cmd '%bd|e#|bd#'
 end, { desc = '[B]uffer Delete [O]thers' })
 
+vim.keymap.set('n', '[[', function()
+  vim.cmd 'bprevious'
+end, { desc = 'Go to previous buffer' })
+
+vim.keymap.set('n', ']]', function()
+  vim.cmd 'bnext'
+end, { desc = 'Go to next buffer' })
+
+vim.keymap.set('n', '<leader>wv', function()
+  vim.cmd 'vsplit'
+end, { desc = 'Split [W]indow [V]ertical' })
+
+vim.keymap.set('n', '<leader>wh', function()
+  vim.cmd 'split'
+end, { desc = 'Split [W]indow [H]orizontal' })
+
+vim.keymap.set('n', '<leader>wc', function()
+  vim.cmd 'close'
+end, { desc = 'Split [W]indow [C]lose' })
+
 -- vim.keymap.set('n', '<C-h>', '<C-w><C-h>', { desc = 'Move focus to the left window' })
 -- vim.keymap.set('n', '<C-l>', '<C-w><C-l>', { desc = 'Move focus to the right window' })
 -- vim.keymap.set('n', '<C-j>', '<C-w><C-j>', { desc = 'Move focus to the lower window' })
