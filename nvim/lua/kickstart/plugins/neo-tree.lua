@@ -21,6 +21,7 @@ return {
         position = 'right',
         mappings = {
           ['/'] = 'noop',
+          ['z'] = 'noop',
         },
       },
     },
