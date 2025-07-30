@@ -238,8 +238,8 @@ bar {
   }
 }
 
-gaps inner 20
-gaps outer 0
+gaps inner 24
+gaps outer 48
 
 #############################
 # EXEC
