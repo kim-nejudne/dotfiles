@@ -16,6 +16,22 @@ if [ -d "$HOME/.local/bin" ]; then
 	export PATH="$HOME/.local/bin:$PATH"
 fi
 
+## fancy Ctrl+Z
+fancy-ctrl-z () {
+  if [[ $#BUFFER -eq 0 ]]; then
+    # If the command line is empty, bring the last job to the foreground
+    BUFFER="fg"
+    zle accept-line -w
+  else
+    # If there's something on the command line, suspend the current process
+    # (this is the default Ctrl+Z behavior, but we explicitly re-enable it for the shell)
+    zle push-input -w
+    zle clear-screen -w
+  fi
+}
+zle -N fancy-ctrl-z
+bindkey '^Z' fancy-ctrl-z
+
 
 # Set name of the theme to load --- if set to "random", it will
 # load a random theme each time oh-my-zsh is loaded, in which case,
