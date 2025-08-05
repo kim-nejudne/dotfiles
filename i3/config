@@ -214,8 +214,8 @@ client.urgent 		$urgent-bg-color 	$urgent-bg-color 	$text-color 		$bg-color
 hide_edge_borders none
 smart_gaps off
 
-# for_window [class="^.*"] border pixel 4
-for_window [class="^.*"] border none
+for_window [class="^.*"] border pixel 2
+# for_window [class="^.*"] border none
 for_window [class="smile"] floating enable border none
 
 # Start i3bar to display a workspace bar (plus the system information i3status
@@ -240,7 +240,7 @@ bar {
 }
 
 gaps inner 24
-gaps outer 48
+gaps outer 0
 
 #############################
 # EXEC
