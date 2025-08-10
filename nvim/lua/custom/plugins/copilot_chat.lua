@@ -8,6 +8,7 @@ return {
   opts = {
     -- See Configuration section for options
     sticky = '#buffer:visible',
+    model = 'gpt-5', -- Set the model to GPT-5
     mappings = {
       complete = {
         insert = '<C-e>',

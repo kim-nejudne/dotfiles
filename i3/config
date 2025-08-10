@@ -216,7 +216,7 @@ smart_gaps off
 
 for_window [class="^.*"] border pixel 2
 # for_window [class="^.*"] border none
-for_window [class="smile"] floating enable border none
+for_window [class="smile|ksnip"] floating enable border none
 
 # Start i3bar to display a workspace bar (plus the system information i3status
 # finds out, if available)
@@ -267,9 +267,9 @@ bindsym $mod+Tab focus right
 bindsym $mod+Shift+Tab focus left
 
 # screenshot
-bindsym --release $mod+p exec flameshot gui
-bindsym --release $mod+Shift+p exec flameshot screen
-bindsym Print exec flameshot full
+bindsym --release $mod+p exec ksnip -r
+# bindsym --release $mod+Shift+p exec flameshot screen
+# bindsym Print exec flameshot full
 
 # volume control with pamixer
 bindsym $mod+plus exec pamixer --allow-boost -i 5 && notify-send --expire-time=500 "Volume: $(pamixer --get-volume)%"
@@ -281,3 +281,5 @@ bindsym $mod+Shift+minus exec pamixer -t && notify-send --expire-time=500 "Mute:
 # MONITOR ASSIGNMENT
 #############################
 workspace 10 output HDMI-1
+
+exec_always --no-startup-id nvidia-settings --assign "CurrentMetaMode=DPY-2: 1920x1080_144 @1920x1080 +0+840 {ViewPortIn=1920x1080, ViewPortOut=1920x1080+0+0}, DPY-5: 1920x1080_75 @1080x1920 +1920+0 {ViewPortIn=1080x1920, ViewPortOut=1080x1920+0+0, Rotation=90}"

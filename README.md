@@ -20,7 +20,7 @@
 
 ### install stuff
 
-`sudo pacman -S xclip luarocks zsh man alacritty neovim fzf ripgrep exa bat lxappearance pavucontrol nvidia-settings nitrogen dunst pamixer flameshot rofi i3 i3blocks lua-language-server pcmanfm`
+`sudo pacman -S xclip luarocks zsh man alacritty neovim fzf ripgrep exa bat lxappearance pavucontrol nvidia-settings nitrogen dunst pamixer ksnip rofi i3 i3blocks lua-language-server pcmanfm`
 
 ### install yay
 
