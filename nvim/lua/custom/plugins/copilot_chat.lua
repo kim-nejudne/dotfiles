@@ -7,8 +7,7 @@ return {
   build = 'make tiktoken', -- Only on MacOS or Linux
   opts = {
     -- See Configuration section for options
-    sticky = '#buffer:visible',
-    model = 'gpt-5', -- Set the model to GPT-5
+    -- sticky = '#buffer:visible',
     mappings = {
       complete = {
         insert = '<C-e>',
