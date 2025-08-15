@@ -161,7 +161,8 @@ alias tier1="cd $HOME/Documents/***REMOVED***/tier1-fl"
 alias api-packages="cd $HOME/Documents/***REMOVED***/api-packages"
 alias react-packages="cd $HOME/Documents/***REMOVED***/react-packages"
 alias vendor="yarn ***REMOVED***-react-scripts vendor"
-alias prot="cd $HOME/Documents/work/***REMOVED***/***REMOVED***-mono/"
+alias mono="cd $HOME/Documents/work/***REMOVED***/***REMOVED***-mono/"
+alias api="cd $HOME/Documents/work/***REMOVED***/***REMOVED***-api/"
 
 # CLI tool aliases
 alias ls="exa"
