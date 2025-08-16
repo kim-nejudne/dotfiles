@@ -97,20 +97,6 @@ return {
           },
         },
       },
-      ts_ls = {
-        capabilities = capabilities,
-        filetypes = { 'typescript', 'javascript', 'typescriptreact', 'javascriptreact' },
-        init_options = {
-          hostInfo = 'neovim',
-          plugins = {
-            {
-              name = '@emmetio/vscode-language-service',
-              enabled = true,
-              extensions = { '.tsx', '.jsx', '.ts', '.js' },
-            },
-          },
-        },
-      },
       emmet_language_server = {
         filetypes = { 'html', 'css', 'javascriptreact', 'typescriptreact', 'typescript', 'javascript' },
       },
