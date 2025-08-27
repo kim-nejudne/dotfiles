@@ -100,7 +100,7 @@ COMPLETION_WAITING_DOTS="true"
 # Custom plugins may be added to $ZSH_CUSTOM/plugins/
 # Example format: plugins=(rails git textmate ruby lighthouse)
 # Add wisely, as too many plugins slow down shell startup.
-plugins=(git zsh-autosuggestions colorize colored-man-pages zsh-vi-mode zsh-syntax-highlighting history)
+plugins=(git zsh-autosuggestions colorize colored-man-pages zsh-syntax-highlighting history)
 
 source $ZSH/oh-my-zsh.sh
 
@@ -177,3 +177,4 @@ alias watch="yarn turbo watch dev --filter @***REMOVED***-group/proposals"
 
 # set default microphone
 # pactl set-default-source 'alsa_input.pci-0000_2d_00.4.analog-stereo'
+alias fixmonitor="/usr/local/bin/setup-monitors.sh"

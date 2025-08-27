@@ -1,28 +1,39 @@
-#!/bin/sh
+#!/bin/bash
 
-HOMEDOTS=(".vimrc" ".zshrc" ".vsnip" ".Xresources")
-CONFIGDOTS=("picom.conf" "alacritty" "i3" "i3blocks" "dunst" "nvim")
-CONFIGDIR="$HOME/.config"
-DOTFILEDIR="$HOME/Documents/dotfiles"
+HOMEDOTS=(".vimrc" ".zshrc" ".vsnip" ".tmux.conf")
+CONFIGDOTS=("picom.conf" "alacritty" "i3" "i3blocks" "dunst" "nvim" "rofi")
+CONFIGDIR="${HOME}/.config"
+DOTFILEDIR="${DOTFILEDIR:-${HOME}/Documents/dotfiles}"
 
-for DOT in ${HOMEDOTS[@]}
+if [[ ! -d "$DOTFILEDIR" ]]; then
+  echo "Dotfiles directory '$DOTFILEDIR' does not exist." >&2
+  exit 1
+fi
+
+for DOT in "${HOMEDOTS[@]}"
 do
-  echo "create symlink for $DOT"
-  if [[  -d "$HOME/$DOT" || -f "$HOME/$DOT" ]]; then
-    rm -rfi "$HOME/$DOT" && echo "deleted $HOME/$DOT"
+  TARGET="${HOME}/${DOT}"
+  SOURCE="${DOTFILEDIR}/${DOT}"
+  echo "Creating symlink for ${DOT}..."
+
+  if [[ -L "$TARGET" || -d "$TARGET" || -f "$TARGET" ]]; then
+    rm -rf "$TARGET" && echo "Deleted existing $TARGET"
   fi
 
-  ln -s $DOTFILEDIR/$DOT $HOME/$DOT && echo "successfully created symlink for $DOT"
-  echo -e
+  ln -s "$SOURCE" "$TARGET" && echo "Symlinked $SOURCE -> $TARGET"
+  echo
 done
 
-for DOT in ${CONFIGDOTS[@]}
+for DOT in "${CONFIGDOTS[@]}"
 do
-  echo "create symlink for $DOT"
-  if [[  -d "$CONFIGDIR/$DOT" || -f "$CONFIGDIR/$DOT" ]]; then
-    rm -rfi "$CONFIGDIR/$DOT" && echo "deleted $CONFIGDIR/$DOT"
+  TARGET="${CONFIGDIR}/${DOT}"
+  SOURCE="${DOTFILEDIR}/${DOT}"
+  echo "Creating symlink for ${DOT}..."
+
+  if [[ -L "$TARGET" || -d "$TARGET" || -f "$TARGET" ]]; then
+    rm -rf "$TARGET" && echo "Deleted existing $TARGET"
   fi
 
-  ln -s $DOTFILEDIR/$DOT $CONFIGDIR/$DOT && echo "successfully created symlink for $DOT"
-  echo -e
+  ln -s "$SOURCE" "$TARGET" && echo "Symlinked $SOURCE -> $TARGET"
+  echo
 done
