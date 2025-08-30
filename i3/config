@@ -247,8 +247,8 @@ gaps outer 0
 #############################
 exec_always --no-startup-id picom -b
 exec_always --no-startup-id dunst
-exec_always --no-startup-id nitrogen --restore
-exec_always --no-startup-id i3-autolayout autolayout
+exec_always --no-startup-id feh --bg-fill /home/kim/Pictures/wallpapers/green-grass-3840x2160-5k-4k-wallpaper-macro-5175.jpg
+# exec_always --no-startup-id i3-autolayout autolayout
 # exec xset s off #disable screen blank
 # exec xset -dpms #disable screen blank
 exec pulseaudio --start --exit-idle-time=-1 # fix firefox audio problems
@@ -267,7 +267,7 @@ bindsym $mod+Tab focus right
 bindsym $mod+Shift+Tab focus left
 
 # screenshot
-bindsym --release $mod+p exec ksnip -r
+bindsym --release $mod+p exec flameshot gui
 # bindsym --release $mod+Shift+p exec flameshot screen
 # bindsym Print exec flameshot full
 

@@ -19,14 +19,14 @@ fi
 
 if [[ ! -f "${HOME}/.ssh/id_ed25519" ]]
 then
-  ssh-keygen -t ed25519 -C "***REMOVED***"
-  eval "$(ssh-agent -s)"
-  ssh-add "${HOME}"/.ssh/id_ed25519
-  cat "${HOME}"/.ssh/id_ed25519.pub
-  input -p "Add the above SSH key to your GitHub account before proceeding. (Press Enter to continue)"
+    ssh-keygen -t ed25519 -C "***REMOVED***"
+    eval "$(ssh-agent -s)"
+    ssh-add "${HOME}"/.ssh/id_ed25519
+    cat "${HOME}"/.ssh/id_ed25519.pub
+    input -p "Add the above SSH key to your GitHub account before proceeding. (Press Enter to continue)"
 fi
 
-yay -S picom onefetch feh nordic-theme ttf-jetbrains-mono-nerd neofetch arc-gtk-theme arc-icon-theme figlet lolcat figlet-fonts-extra vimix-gtk-themes vimix-icon-theme vimix-cursors gtk-engine-murrine xclip luarocks zsh man alacritty neovim fzf ripgrep exa bat lxappearance pavucontrol nvidia-settings nitrogen dunst pamixer ksnip rofi i3 i3blocks lua-language-server pcmanfm
+yay -S volta google-chrome flameshot picom onefetch feh nordic-theme ttf-jetbrains-mono-nerd ttf-fira-code woff-fira-code neofetch arc-gtk-theme arc-icon-theme figlet lolcat figlet-fonts-extra vimix-gtk-themes vimix-icon-theme vimix-cursors gtk-engine-murrine xclip luarocks zsh man alacritty neovim fzf ripgrep exa bat lxappearance pavucontrol nvidia-settings nitrogen dunst pamixer rofi i3 i3blocks lua-language-server tmux
 
 sh -c "$(curl -fsSL https://raw.github.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
 
@@ -37,8 +37,6 @@ fi
 if [[ ! -d "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting" ]]; then
     git clone https://github.com/zsh-users/zsh-syntax-highlighting.git "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting"
 fi
-
-curl https://get.volta.sh | bash
 
 volta install node@lts npm@latest yarn@latest
 
