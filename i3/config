@@ -281,5 +281,3 @@ bindsym $mod+Shift+minus exec pamixer -t && notify-send --expire-time=500 "Mute:
 # MONITOR ASSIGNMENT
 #############################
 workspace 10 output HDMI-1
-
-exec --no-startup-id "/usr/local/bin/setup-monitors.sh"

@@ -177,4 +177,4 @@ alias watch="yarn turbo watch dev --filter @***REMOVED***-group/proposals"
 
 # set default microphone
 # pactl set-default-source 'alsa_input.pci-0000_2d_00.4.analog-stereo'
-alias fixmonitor="/usr/local/bin/setup-monitors.sh"
+# alias fixmonitor="/usr/local/bin/setup-monitors.sh"
