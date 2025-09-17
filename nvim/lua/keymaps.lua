@@ -52,6 +52,10 @@ vim.keymap.set('n', '<leader>bo', function()
   vim.cmd '%bd|e#|bd#'
 end, { desc = '[B]uffer Delete [O]thers' })
 
+vim.keymap.set('n', '<leader>bp', function()
+  vim.cmd 'b#'
+end, { desc = '[B]uffer [P]revious' })
+
 vim.keymap.set('n', '<leader>gb', function()
   vim.cmd 'Git blame'
 end, { desc = '[G]it [B]lame' })

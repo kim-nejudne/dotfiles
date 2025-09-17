@@ -156,7 +156,7 @@ alias ls="exa"
 alias ll="exa -lg"
 alias lt="exa -T -L 2"
 alias llt="exa -lgT -L 2"
-alias cat="bat --theme TwoDark"
+alias cat="bat"
 
 alias tarot="evince $HOME/Downloads/rainymoons_tarot.pdf"
 alias cups="firefox http://localhost:631"

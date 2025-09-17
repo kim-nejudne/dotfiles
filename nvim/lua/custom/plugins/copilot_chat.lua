@@ -7,7 +7,8 @@ return {
   build = 'make tiktoken', -- Only on MacOS or Linux
   opts = {
     -- See Configuration section for options
-    -- sticky = '#buffer:visible',
+    -- model = 'gpt-5-mini', -- AI model to use
+    sticky = '#buffer:visible',
     mappings = {
       complete = {
         insert = '<C-e>',

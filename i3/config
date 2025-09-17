@@ -80,6 +80,7 @@ bindsym $mod+Shift+q kill
 # bindsym $mod+d exec dmenu_run -i -l 100 -fn "JetBrains Mono Nerd Font:pixelsize=14" -nb "$inactive-bg-color" -sb "$bg-color" -sf "$text-color" -p "run:"
 
 bindsym $mod+d exec rofi -show drun
+bindsym $mod+Shift+d exec rofi -show run
 
 # There also is the (new) i3-dmenu-desktop which only displays applications
 # shipping a .desktop file. It is a wrapper around dmenu, so you need that
@@ -173,8 +174,8 @@ bindsym $mod+Shift+c reload
 # restart i3 inplace (preserves your layout/session, can be used to upgrade i3)
 bindsym $mod+Shift+r restart
 # exit i3 (logs you out of your X session)
-bindsym $mod+Shift+e exec "i3-nagbar -t warning -m 'You pressed the exit shortcut. Do you really want to exit i3? This will end your X session.' -b 'Yes, exit i3' 'i3-msg exit'"
-# bindsym $mod+Shift+e exit
+# bindsym $mod+Shift+e exec "i3-nagbar --monitor DP-0 -t warning -m 'You pressed the exit shortcut. Do you really want to exit i3? This will end your X session.' -b 'Yes, exit i3' 'i3-msg exit'"
+bindsym $mod+Shift+x exit
 
 # resize window (you can also use the mouse for that)
 mode "resize" {
@@ -214,7 +215,7 @@ client.urgent 		$urgent-bg-color 	$urgent-bg-color 	$text-color 		$bg-color
 hide_edge_borders none
 smart_gaps off
 
-for_window [class="^.*"] border pixel 2
+for_window [class="^.*"] border pixel 4
 # for_window [class="^.*"] border none
 for_window [class="smile|ksnip"] floating enable border none
 
@@ -247,10 +248,8 @@ gaps outer 0
 #############################
 exec_always --no-startup-id picom -b
 exec_always --no-startup-id dunst
-exec_always --no-startup-id feh --bg-fill /home/kim/Pictures/wallpapers/green-grass-3840x2160-5k-4k-wallpaper-macro-5175.jpg
-# exec_always --no-startup-id i3-autolayout autolayout
-# exec xset s off #disable screen blank
-# exec xset -dpms #disable screen blank
+exec --no-startup-id sleep 1 && /home/kim/.screenlayout/layout1.sh
+exec --no-startup-id sleep 1 && nitrogen --restore
 exec pulseaudio --start --exit-idle-time=-1 # fix firefox audio problems
 exec --no-startup-id xfsettingsd &
 
@@ -280,4 +279,4 @@ bindsym $mod+Shift+minus exec pamixer -t && notify-send --expire-time=500 "Mute:
 #############################
 # MONITOR ASSIGNMENT
 #############################
-workspace 10 output HDMI-1
+workspace 10 output HDMI-0
