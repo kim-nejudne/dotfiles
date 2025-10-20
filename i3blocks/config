@@ -65,3 +65,9 @@ label=󰥔
 color=#e0af68
 command=date '+%A %Y-%m-%d %H:%M'
 interval=5
+
+[time_uk]
+label=󰥔 UK 
+color=#e0af68
+command=TZ=Europe/London date '+%A %Y-%m-%d %H:%M'
+interval=5

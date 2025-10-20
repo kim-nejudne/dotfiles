@@ -271,13 +271,13 @@ bindsym --release $mod+p exec flameshot gui
 # bindsym Print exec flameshot full
 
 # volume control with pamixer
-bindsym $mod+plus exec pamixer --allow-boost -i 5 && notify-send --expire-time=500 "Volume: $(pamixer --get-volume)%"
-bindsym $mod+minus exec pamixer --allow-boost -d 5 && notify-send --expire-time=500 "Volume: $(pamixer --get-volume)%"
+bindsym $mod+plus exec pamixer --allow-boost -i 2 && notify-send --expire-time=500 "Volume: $(pamixer --get-volume)%"
+bindsym $mod+minus exec pamixer --allow-boost -d 2 && notify-send --expire-time=500 "Volume: $(pamixer --get-volume)%"
 bindsym $mod+Shift+plus exec pamixer --set-volume 100 && notify-send --expire-time=500 "Volume: $(pamixer --get-volume)%"
 bindsym $mod+Shift+minus exec pamixer -t && notify-send --expire-time=500 "Mute: $(pamixer --get-mute)"
 
-bindsym XF86AudioRaiseVolume exec pamixer --allow-boost -i 5 && notify-send --expire-time=500 "Volume: $(pamixer --get-volume)%"
-bindsym XF86AudioLowerVolume exec pamixer --allow-boost -d 5 && notify-send --expire-time=500 "Volume: $(pamixer --get-volume)%"
+bindsym XF86AudioRaiseVolume exec pamixer --allow-boost -i 2 && notify-send --expire-time=500 "Volume: $(pamixer --get-volume)%"
+bindsym XF86AudioLowerVolume exec pamixer --allow-boost -d 2 && notify-send --expire-time=500 "Volume: $(pamixer --get-volume)%"
 
 #############################
 # MONITOR ASSIGNMENT
