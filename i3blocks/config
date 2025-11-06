@@ -60,14 +60,14 @@ color=#73daca
 command=$HOME/.config/i3blocks/scripts/volume.sh
 interval=2
 
-[time]
-label=󰥔 
-color=#e0af68
-command=date '+%A %Y-%m-%d %H:%M'
-interval=5
-
 [time_uk]
 label=󰥔 UK 
 color=#e0af68
 command=TZ=Europe/London date '+%A %Y-%m-%d %H:%M'
+interval=5
+
+[time]
+label=󰥔 
+color=#e0af68
+command=date '+%A %Y-%m-%d %H:%M'
 interval=5

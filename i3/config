@@ -122,8 +122,8 @@ bindsym $mod+f fullscreen toggle
 
 # change container layout (stacked, tabbed, toggle split)
 # bindsym $mod+s layout stacking
-# bindsym $mod+w layout tabbed
-# bindsym $mod+e layout toggle split
+bindsym $mod+w layout tabbed
+bindsym $mod+e layout toggle split
 
 # toggle tiling / floating
 bindsym $mod+Shift+space floating toggle
@@ -217,7 +217,7 @@ smart_gaps off
 
 for_window [class="^.*"] border pixel 4
 # for_window [class="^.*"] border none
-for_window [class="smile|ksnip"] floating enable border none
+for_window [class="smile|feh"] floating enable border none
 
 # Start i3bar to display a workspace bar (plus the system information i3status
 # finds out, if available)
@@ -249,7 +249,8 @@ gaps outer 0
 exec_always --no-startup-id picom -b
 exec_always --no-startup-id dunst
 exec --no-startup-id sleep 1 && /home/kim/.screenlayout/layout1.sh
-exec --no-startup-id sleep 1 && nitrogen --restore
+# exec --no-startup-id sleep 1 && nitrogen --restore
+exec --no-startup-id sleep 1 && feh --bg-fill /home/kim/Pictures/wallpapers/aishot-3263.jpg
 exec pulseaudio --start --exit-idle-time=-1 # fix firefox audio problems
 exec --no-startup-id xfsettingsd &
 
@@ -257,9 +258,9 @@ exec --no-startup-id xfsettingsd &
 # KEY BINDS
 #############################
 bindsym $mod+b exec google-chrome-stable
-# bindsym $mod+m exec nautilus
+bindsym $mod+m exec nautilus
 # bindsym $mod+m exec pcmanfm
-bindsym $mod+m exec thunar
+# bindsym $mod+m exec thunar
 
 # alt tab & alt shift tab
 bindsym $mod+Tab focus right
@@ -267,6 +268,7 @@ bindsym $mod+Shift+Tab focus left
 
 # screenshot
 bindsym --release $mod+p exec flameshot gui
+bindsym --release $mod+Shift+p exec flameshot gui --last-region
 # bindsym --release $mod+Shift+p exec flameshot screen
 # bindsym Print exec flameshot full
 
@@ -283,3 +285,7 @@ bindsym XF86AudioLowerVolume exec pamixer --allow-boost -d 2 && notify-send --ex
 # MONITOR ASSIGNMENT
 #############################
 workspace 10 output HDMI-0
+
+exec --no-startup-id i3-msg 'workspace 1; exec google-chrome-stable'
+exec --no-startup-id i3-msg 'workspace 2; exec alacritty'
+exec --no-startup-id i3-msg 'workspace 10; exec slack'

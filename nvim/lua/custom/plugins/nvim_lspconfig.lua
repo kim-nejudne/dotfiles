@@ -100,6 +100,16 @@ return {
       emmet_language_server = {
         filetypes = { 'html', 'css', 'javascriptreact', 'typescriptreact', 'typescript', 'javascript' },
       },
+      ts_ls = {
+        settings = {
+          javascript = {
+            format = { enable = false },
+          },
+          typescript = {
+            format = { enable = false },
+          },
+        },
+      },
     }
     require('mason').setup()
     local ensure_installed = vim.tbl_keys(servers or {})
@@ -109,6 +119,7 @@ return {
       'emmet-language-server',
       'lua-language-server',
       'pyright',
+      'prettierd',
     })
     require('mason-tool-installer').setup { ensure_installed = ensure_installed }
     require('mason-lspconfig').setup {
