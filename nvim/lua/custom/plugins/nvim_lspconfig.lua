@@ -110,11 +110,13 @@ return {
           },
         },
       },
+      bashls = {},
     }
     require('mason').setup()
     local ensure_installed = vim.tbl_keys(servers or {})
     vim.list_extend(ensure_installed, {
       'stylua',
+      'bash-language-server',
       'typescript-language-server',
       'emmet-language-server',
       'lua-language-server',

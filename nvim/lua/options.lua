@@ -27,6 +27,7 @@ end)
 vim.opt.foldcolumn = '1'
 vim.opt.tabstop = 2
 vim.opt.shiftwidth = 2
+vim.opt.softtabstop = 2
 vim.opt.expandtab = true
 vim.opt.autoindent = true
 vim.opt.hlsearch = true
@@ -40,3 +41,13 @@ vim.opt.showtabline = 2
 vim.opt.cmdheight = 1
 vim.opt.conceallevel = 2
 vim.opt.shortmess:append 'c'
+
+-- special tab rules for markdown files
+vim.api.nvim_create_autocmd('FileType', {
+  pattern = 'markdown',
+  callback = function()
+    vim.opt_local.tabstop = 2
+    vim.opt_local.shiftwidth = 2
+    vim.opt_local.softtabstop = 2
+  end,
+})

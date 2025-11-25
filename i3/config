@@ -248,9 +248,9 @@ gaps outer 0
 #############################
 exec_always --no-startup-id picom -b
 exec_always --no-startup-id dunst
-exec --no-startup-id sleep 1 && /home/kim/.screenlayout/layout1.sh
-# exec --no-startup-id sleep 1 && nitrogen --restore
-exec --no-startup-id sleep 1 && feh --bg-fill /home/kim/Pictures/wallpapers/aishot-3263.jpg
+exec --no-startup-id sleep 1 && /home/kim/.screenlayout/dual_monitor_setup.sh
+exec --no-startup-id sleep 1 && nitrogen --restore
+# exec --no-startup-id sleep 1 && feh --bg-fill /home/kim/Pictures/wallpapers/aishot-3263.jpg
 exec pulseaudio --start --exit-idle-time=-1 # fix firefox audio problems
 exec --no-startup-id xfsettingsd &
 

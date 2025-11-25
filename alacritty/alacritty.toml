@@ -50,7 +50,7 @@ yellow = '#e0af68'
 blue = '#7aa2f7'
 magenta = '#bb9af7'
 cyan = '#7dcfff'
-white = '#a9b1d6'
+white = '#efefef'
 
 # Bright colors
 [colors.bright]
@@ -71,6 +71,12 @@ color = '#ff9e64'
 [[colors.indexed_colors]]
 index = 17
 color = '#db4b4b'
+
+
+# [general]
+# import = [
+#     "~/.config/alacritty/themes/themes/tokyo_night_storm.toml"
+# ]
 
 [font]
 size = 14.0

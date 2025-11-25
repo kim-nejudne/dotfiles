@@ -37,6 +37,7 @@ return {
       html = { 'prettierd' },
       json = { 'prettierd' },
       yaml = { 'prettierd' },
+      sh = { 'shellcheck' },
     },
   },
 }

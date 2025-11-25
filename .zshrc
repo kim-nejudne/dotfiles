@@ -20,6 +20,10 @@ if [ -e /usr/bin/volta ]; then
   export PATH="$HOME/.volta/bin:$PATH"
 fi
 
+if [ -e "$HOME/.volta/bin/bash-language-server" ]; then
+  export PATH="$HOME/.volta/bin/bash-language-server:$PATH"
+fi
+
 # Set name of the theme to load --- if set to "random", it will
 # load a random theme each time oh-my-zsh is loaded, in which case,
 # to know which specific one was loaded, run: echo $RANDOM_THEME
@@ -136,9 +140,10 @@ alias zshrc="nvim $HOME/.zshrc; source $HOME/.zshrc"
 alias vimrc="vim $HOME/.vimrc"
 alias nvimrc="nvim $HOME/.config/nvim/"
 alias config="cd $HOME/.config"
-alias dotfiles="cd $HOME/Documents/dotfiles"
+alias dotfiles="nvim $HOME/Documents/dotfiles"
 alias journal="cd $HOME/Documents/personal-notes/JOURNAL"
 alias i3conf="nvim $HOME/.config/i3/config"
+alias learn="cd $HOME/Documents/learn"
 
 # work shortcuts
 alias ***REMOVED***="cd $HOME/Documents/***REMOVED***"
