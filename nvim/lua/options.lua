@@ -42,12 +42,6 @@ vim.opt.cmdheight = 1
 vim.opt.conceallevel = 2
 vim.opt.shortmess:append 'c'
 
--- special tab rules for markdown files
-vim.api.nvim_create_autocmd('FileType', {
-  pattern = 'markdown',
-  callback = function()
-    vim.opt_local.tabstop = 2
-    vim.opt_local.shiftwidth = 2
-    vim.opt_local.softtabstop = 2
-  end,
-})
+-- Copilot settings
+vim.g.copilot_no_tab_map = true
+vim.keymap.set('i', '<S-Tab>', 'copilot#Accept("\\<S-Tab>")', { expr = true, replace_keycodes = false })

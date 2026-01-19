@@ -185,10 +185,10 @@ mode "resize" {
         # Pressing right will grow the window’s width.
         # Pressing up will shrink the window’s height.
         # Pressing down will grow the window’s height.
-        bindsym h resize shrink width 10 px or 10 ppt
-        bindsym j resize grow height 10 px or 10 ppt
-        bindsym k resize shrink height 10 px or 10 ppt
-        bindsym l resize grow width 10 px or 10 ppt
+        bindsym h resize shrink width 20 px or 20 ppt
+        bindsym j resize grow height 20 px or 20 ppt
+        bindsym k resize shrink height 20 px or 20 ppt
+        bindsym l resize grow width 20 px or 20 ppt
 
         # same bindings, but for the arrow keys
         bindsym Left resize shrink width 10 px or 10 ppt
@@ -212,8 +212,8 @@ client.focused_inactive	$inactive-bg-color	$inactive-bg-color	$inactive-text-col
 client.urgent 		$urgent-bg-color 	$urgent-bg-color 	$text-color 		$bg-color
 
 # full screen windows will not have borders
-hide_edge_borders none
-smart_gaps off
+hide_edge_borders both
+# smart_gaps on
 
 for_window [class="^.*"] border pixel 4
 # for_window [class="^.*"] border none
@@ -241,7 +241,9 @@ bar {
 }
 
 gaps inner 24
-gaps outer 0
+gaps outer 12
+# gaps inner 0
+# gaps outer 0
 
 #############################
 # EXEC
@@ -284,8 +286,4 @@ bindsym XF86AudioLowerVolume exec pamixer --allow-boost -d 2 && notify-send --ex
 #############################
 # MONITOR ASSIGNMENT
 #############################
-workspace 10 output HDMI-0
-
-exec --no-startup-id i3-msg 'workspace 1; exec google-chrome-stable'
-exec --no-startup-id i3-msg 'workspace 2; exec alacritty'
-exec --no-startup-id i3-msg 'workspace 10; exec slack'
+workspace 10 output DP-2
