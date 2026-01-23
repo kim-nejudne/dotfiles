@@ -6,16 +6,21 @@ return {
   },
   build = 'make tiktoken', -- Only on MacOS or Linux
   opts = {
-    -- See Configuration section for options
-    -- model = 'gpt-5.2', -- AI model to use
-    model = 'gpt-5.1', -- AI model to use
+
+    model = 'gpt-5.2',
+    settings = {
+      reasoning_effort = 'xhigh', -- Options: minimal, low, medium, high, xhigh
+      proxy = nil, -- (Optional)
+      temperature = 0.1, -- Keep low for deterministic bug hunting
+    },
     sticky = '#buffer:visible',
     mappings = {
-      complete = {
-        insert = '<C-e>',
+      submit_prompt = {
+        normal = '<CR>',
+        insert = '<CR>',
       },
-      accept_diff = false, -- fully disable the accept_diff mapping (<C-y>)
+      complete = { insert = '<C-e>' },
+      accept_diff = { normal = '<C-a>', insert = '<C-a>' },
     },
   },
-  -- See Commands section for default commands if you want to lazy load on them
 }

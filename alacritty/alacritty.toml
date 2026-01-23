@@ -79,8 +79,13 @@ color = '#db4b4b'
 # ]
 
 [font]
-size = 12.0
+size = 10.0
 
 [font.normal]
 # family = "JetBrainsMono Nerd Font Mono"
 family = "Fira Code"
+
+# [font.offset]
+# x = 0      # horizontal glyph offset
+# y = 4      # vertical offset; increase for more line spacing
+
