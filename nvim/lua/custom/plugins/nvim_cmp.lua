@@ -15,6 +15,7 @@ return {
     'saadparwaiz1/cmp_luasnip',
     'hrsh7th/cmp-nvim-lsp',
     'hrsh7th/cmp-path',
+    'zbirenbaum/copilot-cmp',
   },
   config = function()
     local cmp = require 'cmp'
@@ -35,33 +36,23 @@ return {
         ['<C-f>'] = cmp.mapping.scroll_docs(4),
         ['<C-Space>'] = cmp.mapping.complete {},
         ['<C-e>'] = cmp.mapping(function(fallback)
-          local copilot_keys = vim.fn['copilot#Accept']()
+          -- Use copilot.lua API (zbirenbaum/copilot.lua) if available
+          local ok, suggestion = pcall(require, 'copilot.suggestion')
+          if ok and suggestion and type(suggestion.accept) == 'function' then
+            local accepted_ok, accepted = pcall(suggestion.accept)
+            if accepted_ok and accepted then
+              return
+            end
+          end
+
           if luasnip.expand_or_locally_jumpable() then
             luasnip.expand_or_jump()
-          elseif copilot_keys ~= '' then
-            vim.api.nvim_feedkeys(copilot_keys, 'i', true)
           elseif cmp.visible() then
             cmp.confirm { select = true }
           else
             fallback()
           end
-        end),
-        -- ['<C-e>'] = cmp.mapping(function(fallback)
-        --   cmp.mapping.abort()
-        --   local copilot_keys = vim.fn['copilot#Accept']()
-        --   if require('luasnip').expand_or_jumpable() then
-        --     require('luasnip').expand_or_jump()
-        --   elseif copilot_keys ~= '' then
-        --     vim.api.nvim_feedkeys(copilot_keys, 'i', true)
-        --   else
-        --     fallback()
-        --   end
-        -- end),
-        -- ['<C-l>'] = cmp.mapping(function()
-        --   if luasnip.expand_or_locally_jumpable() then
-        --     luasnip.expand_or_jump()
-        --   end
-        -- end, { 'i', 's' }),
+        end, { 'i', 's' }),
         ['<C-h>'] = cmp.mapping(function()
           if luasnip.locally_jumpable(-1) then
             luasnip.jump(-1)
@@ -69,10 +60,8 @@ return {
         end, { 'i', 's' }),
       },
       sources = {
-        {
-          name = 'lazydev',
-          group_index = 0,
-        },
+        { name = 'copilot', group_index = 2 },
+        { name = 'lazydev', group_index = 0 },
         { name = 'nvim_lsp' },
         { name = 'luasnip' },
         { name = 'path' },

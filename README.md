@@ -20,7 +20,7 @@
 
 ### install stuff
 
-`sudo pacman -S xclip luarocks zsh man alacritty neovim fzf ripgrep exa bat lxappearance pavucontrol nvidia-settings nitrogen dunst pamixer ksnip rofi i3 i3blocks lua-language-server pcmanfm`
+`sudo pacman -S xclip luarocks zsh man alacritty neovim fzf ripgrep exa bat lxappearance pavucontrol nvidia-settings nitrogen dunst pamixer ksnip rofi i3 i3blocks lua-language-server pcmanfm fd cargo`
 
 ### install yay
 
@@ -44,7 +44,7 @@
 
 ### node globals
 
--`npm i -g markdownlint-cli typescript`
+-`npm i -g markdownlint-cli typescript neovim eslint eslint_d`
 
 ### copy dotfiles repo
 

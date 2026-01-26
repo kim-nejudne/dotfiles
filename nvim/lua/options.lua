@@ -1,47 +1,49 @@
 -- [[ Setting options ]]
 vim.g.have_nerd_font = true
-vim.opt.number = true
-vim.opt.relativenumber = true
-vim.opt.mouse = 'a'
-vim.opt.showmode = false
-vim.opt.breakindent = true
-vim.opt.undofile = true
-vim.opt.ignorecase = true
-vim.opt.smartcase = true
-vim.opt.smartindent = true
-vim.opt.signcolumn = 'yes'
-vim.opt.updatetime = 250
-vim.opt.timeoutlen = 500
-vim.opt.splitright = true
-vim.opt.splitbelow = true
-vim.opt.wrap = false
-vim.opt.list = true
-vim.opt.listchars = { tab = '» ', trail = '·', nbsp = '␣' }
-vim.opt.inccommand = 'split'
-vim.opt.cursorline = true
-vim.opt.scrolloff = 10
-vim.opt.termguicolors = true
-vim.schedule(function()
-  vim.opt.clipboard = 'unnamedplus'
-end)
-vim.opt.foldcolumn = '1'
-vim.opt.tabstop = 2
-vim.opt.shiftwidth = 2
-vim.opt.softtabstop = 2
-vim.opt.expandtab = true
-vim.opt.autoindent = true
-vim.opt.hlsearch = true
-vim.opt.completeopt = { 'menuone', 'noselect' }
-vim.opt.swapfile = false
-vim.opt.backup = false
-vim.opt.writebackup = false
-vim.opt.laststatus = 3
-vim.opt.pumheight = 10
-vim.opt.showtabline = 2
-vim.opt.cmdheight = 1
-vim.opt.conceallevel = 2
-vim.opt.shortmess:append 'c'
 
--- Copilot settings
-vim.g.copilot_no_tab_map = true
-vim.keymap.set('i', '<S-Tab>', 'copilot#Accept("\\<S-Tab>")', { expr = true, replace_keycodes = false })
+local o = vim.opt
+
+o.number = true
+o.relativenumber = true
+o.mouse = 'a'
+o.showmode = false
+o.breakindent = true
+o.undofile = true
+o.ignorecase = true
+o.smartcase = true
+o.smartindent = true
+o.signcolumn = 'yes'
+o.updatetime = 250
+o.timeoutlen = 500
+o.splitright = true
+o.splitbelow = true
+o.wrap = false
+o.list = true
+o.listchars = { tab = '» ', trail = '·', nbsp = '␣' }
+o.inccommand = 'split'
+o.cursorline = true
+o.scrolloff = 10
+o.termguicolors = true
+o.clipboard = 'unnamedplus'
+o.foldcolumn = '1'
+o.tabstop = 2
+o.shiftwidth = 2
+o.softtabstop = 2
+o.expandtab = true
+o.autoindent = true
+o.hlsearch = true
+o.completeopt = { 'menuone', 'noselect' }
+o.swapfile = false
+o.backup = false
+o.writebackup = false
+o.laststatus = 3
+o.pumheight = 10
+o.showtabline = 2
+o.cmdheight = 1
+o.conceallevel = 2
+o.shortmess:append 'c'
+vim.o.sessionoptions = 'blank,buffers,curdir,folds,help,tabpages,winsize,winpos,terminal,localoptions'
+
+-- Copilot settings (example Lua-ready lines, keep commented if you don't want them enabled)
+-- vim.g.copilot_no_tab_map = true
+-- vim.keymap.set('i', '<S-Tab>', 'copilot#Accept("\\<S-Tab>")', { expr = true, replace_keycodes = false })
