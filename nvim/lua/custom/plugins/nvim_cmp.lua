@@ -39,9 +39,15 @@ return {
           -- Use copilot.lua API (zbirenbaum/copilot.lua) if available
           local ok, suggestion = pcall(require, 'copilot.suggestion')
           if ok and suggestion and type(suggestion.accept) == 'function' then
-            local accepted_ok, accepted = pcall(suggestion.accept)
-            if accepted_ok and accepted then
-              return
+            -- Only accept if a Copilot suggestion is visible; avoid swallowing the key when none.
+            if type(suggestion.is_visible) == 'function' then
+              local vis_ok, visible = pcall(suggestion.is_visible)
+              if vis_ok and visible then
+                pcall(function()
+                  suggestion.accept()
+                end)
+                return
+              end
             end
           end
 

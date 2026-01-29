@@ -1,0 +1,13 @@
+# First, unbind the default actions for these keys to prevent collisions
+next_img
+prev_img
+scroll_left
+scroll_right
+
+# Now, map new keys
+next_img l Right space
+prev_img h Left BackSpace
+scroll_down j Down
+scroll_up k Up
+zoom_in equal
+zoom_out minus

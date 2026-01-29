@@ -176,6 +176,9 @@ alias cat="bat"
 alias tarot="evince $HOME/Downloads/rainymoons_tarot.pdf"
 alias cups="firefox http://localhost:631"
 alias watch="yarn turbo watch dev --filter @***REMOVED***-group/proposals"
+alias prop="yarn turbo dev --filter @***REMOVED***-group/proposals"
+alias proj="yarn turbo dev --filter @***REMOVED***-group/projects"
+alias sca="yarn turbo dev --filter @***REMOVED***-group/scaffold"
 
 # set default microphone
 # pactl set-default-source 'alsa_input.pci-0000_2d_00.4.analog-stereo'

@@ -40,13 +40,42 @@ vim.keymap.set({ 'n', 'v' }, '<leader>er', function()
 end, { desc = '[R]eveal (Neotree)', silent = true })
 
 -- Buffer Keymaps
+
+vim.keymap.set('n', '<leader>bw', function()
+  vim.cmd 'bw'
+end, { desc = '[B]uffer [W]ipeout Current' })
+
+vim.keymap.set('n', '<leader>bs', function()
+  local bufs = {}
+  for _, b in ipairs(vim.api.nvim_list_bufs()) do
+    if vim.fn.bufloaded(b) == 1 and vim.fn.buflisted(b) == 1 then
+      local name = vim.api.nvim_buf_get_name(b)
+      name = name ~= '' and name or '[No Name]'
+      table.insert(bufs, { bufnr = b, text = string.format('%d: %s', b, name) })
+    end
+  end
+  if #bufs == 0 then
+    vim.notify('No listed buffers to wipeout', vim.log.levels.INFO)
+    return
+  end
+  local items = {}
+  for _, v in ipairs(bufs) do
+    table.insert(items, v.text)
+  end
+  vim.ui.select(items, { prompt = 'Wipeout buffer:' }, function(choice, idx)
+    if choice and idx then
+      vim.cmd(('bw %d'):format(bufs[idx].bufnr))
+    end
+  end)
+end, { desc = '[B]uffer Wipeout ([S]elect)' })
+
 vim.keymap.set('n', '<leader>bd', function()
   vim.cmd 'bd'
 end, { desc = '[B]uffer [D]elete Current' })
 
 vim.keymap.set('n', '<leader>ba', function()
   vim.cmd '%bd'
-end, { desc = '[B]uffer Delete [A]all' })
+end, { desc = '[B]uffer Delete [A]ll' })
 
 vim.keymap.set('n', '<leader>bo', function()
   vim.cmd '%bd|e#|bd#'

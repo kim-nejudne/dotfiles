@@ -42,7 +42,12 @@ o.showtabline = 2
 o.cmdheight = 1
 o.conceallevel = 2
 o.shortmess:append 'c'
+o.splitright = true
+o.splitbelow = true
+o.equalalways = true
+o.wrap = false
 vim.o.sessionoptions = 'blank,buffers,curdir,folds,help,tabpages,winsize,winpos,terminal,localoptions'
+vim.o.exrc = true
 
 -- Copilot settings (example Lua-ready lines, keep commented if you don't want them enabled)
 -- vim.g.copilot_no_tab_map = true

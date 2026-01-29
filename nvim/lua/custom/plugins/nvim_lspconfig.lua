@@ -91,6 +91,12 @@ return {
       lua_ls = {
         settings = {
           Lua = {
+            workspace = {
+              ignoreDir = { 'node_modules', 'services/frontend/node_modules', '.git', 'dist', 'build' },
+              maxPreload = 2000,
+              preloadFileSize = 200,
+            },
+            telemetry = { enable = false },
             completion = {
               callSnippet = 'Replace',
             },
