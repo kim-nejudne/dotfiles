@@ -117,6 +117,30 @@ return {
         },
       },
       bashls = {},
+      -- Go / gopls configuration
+      gopls = {
+        settings = {
+          gopls = {
+            usePlaceholders = true,
+            gofumpt = true,
+            analyses = {
+              unusedparams = true,
+              nilness = true,
+              shadow = true,
+              unusedwrite = true,
+            },
+            staticcheck = true,
+            hints = {
+              assignVariableTypes = true,
+              compositeLiteralFields = true,
+              compositeLiteralTypes = true,
+              constantValues = true,
+              parameterNames = true,
+              rangeVariableTypes = true,
+            },
+          },
+        },
+      },
     }
     require('mason').setup()
     local ensure_installed = vim.tbl_keys(servers or {})
@@ -128,6 +152,11 @@ return {
       'lua-language-server',
       'pyright',
       'prettierd',
+      -- Go tools / language server
+      'gopls',
+      'gofumpt',
+      'golangci-lint',
+      'delve',
     })
     require('mason-tool-installer').setup { ensure_installed = ensure_installed }
     require('mason-lspconfig').setup {
