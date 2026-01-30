@@ -38,7 +38,7 @@ if proj_conf then
 end
 
 vim.api.nvim_create_autocmd('BufEnter', {
-  pattern = '/home/kim/Documents/work/***REMOVED***/***REMOVED***-api/*',
+  pattern = '/home/kim/Documents/work/***REMOVED***/***REMOVED***-api/services/frontend/*',
   callback = function()
     local proj = '/home/kim/Documents/work/***REMOVED***/***REMOVED***-api/services/frontend/.nvim.lua'
     if vim.fn.filereadable(proj) == 1 then
