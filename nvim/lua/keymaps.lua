@@ -1,11 +1,30 @@
 -- [[ Basic Keymaps ]]
-vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
+vim.keymap.set('n', '<Esc>', function()
+  vim.cmd 'nohlsearch'
+end, { desc = 'Clear search highlight' })
+
 vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist, { desc = 'Open diagnostic [Q]uickfix list' })
-vim.keymap.set('t', '<Esc><Esc>', '<C-\\><C-n>', { desc = 'Exit terminal mode' })
-vim.keymap.set('n', '<left>', '<cmd>echo "Use h to move!!"<CR>')
-vim.keymap.set('n', '<right>', '<cmd>echo "Use l to move!!"<CR>')
-vim.keymap.set('n', '<up>', '<cmd>echo "Use k to move!!"<CR>')
-vim.keymap.set('n', '<down>', '<cmd>echo "Use j to move!!"<CR>')
+
+vim.keymap.set('t', '<Esc><Esc>', function()
+  local seq = vim.api.nvim_replace_termcodes('<C-\\><C-n>', true, false, true)
+  vim.api.nvim_feedkeys(seq, 'n', true)
+end, { desc = 'Exit terminal mode' })
+
+vim.keymap.set('n', '<left>', function()
+  vim.cmd 'echo "Use h to move!!"'
+end, { desc = 'Warn to use h' })
+
+vim.keymap.set('n', '<right>', function()
+  vim.cmd 'echo "Use l to move!!"'
+end, { desc = 'Warn to use l' })
+
+vim.keymap.set('n', '<up>', function()
+  vim.cmd 'echo "Use k to move!!"'
+end, { desc = 'Warn to use k' })
+
+vim.keymap.set('n', '<down>', function()
+  vim.cmd 'echo "Use j to move!!"'
+end, { desc = 'Warn to use j' })
 
 vim.keymap.set('n', '<leader>gs', function()
   vim.cmd 'Neogit'
@@ -33,11 +52,11 @@ end, { desc = '[C]opilot [F]ix' })
 
 vim.keymap.set({ 'n', 'v' }, '<leader>ee', function()
   vim.cmd 'Neotree toggle'
-end, { desc = '[E]xplore (Neotree)', silent = true })
+end, { desc = '[E]xplore (Neotree)' })
 
 vim.keymap.set({ 'n', 'v' }, '<leader>er', function()
   vim.cmd 'Neotree reveal'
-end, { desc = '[R]eveal (Neotree)', silent = true })
+end, { desc = '[R]eveal (Neotree)' })
 
 -- Buffer Keymaps
 
@@ -81,9 +100,33 @@ vim.keymap.set('n', '<leader>bo', function()
   vim.cmd '%bd|e#|bd#'
 end, { desc = '[B]uffer Delete [O]thers' })
 
+vim.keymap.set('n', '<Tab>', function()
+  vim.cmd 'BufferNext'
+end, { desc = 'Next buffer' })
+
+vim.keymap.set('n', '<S-Tab>', function()
+  vim.cmd 'BufferPrevious'
+end, { desc = 'Previous buffer' })
+
+vim.keymap.set('n', '<leader>bc', function()
+  vim.cmd 'BufferClose'
+end, { desc = '[B]uffer [C]lose' })
+
 vim.keymap.set('n', '<leader>bp', function()
-  vim.cmd 'b#'
-end, { desc = '[B]uffer [P]revious' })
+  vim.cmd 'BufferPin'
+end, { desc = '[B]uffer [P]in' })
+
+vim.keymap.set('n', '<leader>bb', function()
+  vim.cmd 'BufferOrderByBufferNumber'
+end, { desc = '[B]uffer Order by [B]uffer [N]umber' })
+
+vim.keymap.set('n', '<leader><', function()
+  vim.cmd 'BufferMovePrevious'
+end, { desc = 'Buffer move previous' })
+
+vim.keymap.set('n', '<leader>>', function()
+  vim.cmd 'BufferMoveNext'
+end, { desc = 'Buffer move next' })
 
 vim.keymap.set('n', '<leader>gb', function()
   vim.cmd 'Git blame'
