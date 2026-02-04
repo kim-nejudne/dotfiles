@@ -50,11 +50,7 @@ vim.keymap.set('v', '<leader>cf', function()
   vim.cmd 'CopilotChatFix'
 end, { desc = '[C]opilot [F]ix' })
 
-vim.keymap.set({ 'n', 'v' }, '<leader>ee', function()
-  vim.cmd 'Neotree toggle'
-end, { desc = '[E]xplore (Neotree)' })
-
-vim.keymap.set({ 'n', 'v' }, '<leader>er', function()
+vim.keymap.set({ 'n', 'v', 'i' }, '`', function()
   vim.cmd 'Neotree reveal'
 end, { desc = '[R]eveal (Neotree)' })
 
