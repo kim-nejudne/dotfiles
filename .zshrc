@@ -28,10 +28,6 @@ if [ -e "$HOME/.local/bin" ]; then
   source "$HOME/.local/bin"
 fi
 
-if [ -e "$HOME/go/bin" ]; then
-  export PATH="$HOME/go/bin:$PATH"
-fi
-
 # Set name of the theme to load --- if set to "random", it will
 # load a random theme each time oh-my-zsh is loaded, in which case,
 # to know which specific one was loaded, run: echo $RANDOM_THEME
@@ -148,11 +144,11 @@ alias yq="yay -Ss"
 alias vim="nvim"
 alias zshrc="nvim $HOME/.zshrc; source $HOME/.zshrc"
 alias vimrc="vim $HOME/.vimrc"
-alias nvimrc="nvim $HOME/.config/nvim/"
+alias nvimrc="cd $HOME/.config/nvim/"
 alias config="cd $HOME/.config"
-alias dotfiles="nvim $HOME/Documents/dotfiles"
-alias journal="nvim $HOME/Documents/personal-notes/JOURNAL"
-alias i3conf="nvim $HOME/.config/i3/config"
+alias dotfiles="cd $HOME/Documents/dotfiles"
+alias journal="cd $HOME/Documents/personal-notes/JOURNAL"
+alias i3conf="cd $HOME/.config/i3"
 alias learn="cd $HOME/Documents/learn"
 
 # work shortcuts
@@ -171,7 +167,7 @@ alias ls="exa"
 alias ll="exa -lg"
 alias lt="exa -T -L 2"
 alias llt="exa -lgT -L 2"
-alias cat="bat"
+alias cat="bat --theme OneHalfDark"
 
 alias tarot="evince $HOME/Downloads/rainymoons_tarot.pdf"
 alias cups="firefox http://localhost:631"
@@ -183,3 +179,10 @@ alias sca="yarn turbo dev --filter @***REMOVED***-group/scaffold"
 # set default microphone
 # pactl set-default-source 'alsa_input.pci-0000_2d_00.4.analog-stereo'
 # alias fixmonitor="/usr/local/bin/setup-monitors.sh"
+
+# bun completions
+[ -s "/home/kim/.bun/_bun" ] && source "/home/kim/.bun/_bun"
+
+# bun
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$PATH"
