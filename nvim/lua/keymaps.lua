@@ -85,7 +85,7 @@ vim.keymap.set('n', '<leader>bs', function()
 end, { desc = '[B]uffer Wipeout ([S]elect)' })
 
 vim.keymap.set('n', '<leader>bd', function()
-  vim.cmd 'bd'
+  vim.cmd 'bp | bd#'
 end, { desc = '[B]uffer [D]elete Current' })
 
 vim.keymap.set('n', '<leader>ba', function()
