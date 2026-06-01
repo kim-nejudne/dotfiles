@@ -47,6 +47,21 @@ return {
       vim.api.nvim_create_autocmd({ 'BufEnter', 'BufWritePost', 'InsertLeave' }, {
         group = lint_augroup,
         callback = function()
+          -- markdownlint reads its config (.markdownlint.json etc.) from the
+          -- process cwd, not the edited file's directory. nvim-lint pipes the
+          -- buffer via `--stdin`, so point the linter at the project root that
+          -- holds the config; fall back to the git root, else default cwd.
+          local md = lint.linters.markdownlint
+          if md then
+            md.cwd = vim.fs.root(0, {
+              '.markdownlint.json',
+              '.markdownlint.jsonc',
+              '.markdownlint.yaml',
+              '.markdownlint.yml',
+              '.markdownlint.cjs',
+              '.markdownlintrc',
+            }) or vim.fs.root(0, '.git')
+          end
           lint.try_lint()
         end,
       })

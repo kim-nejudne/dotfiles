@@ -30,26 +30,6 @@ vim.keymap.set('n', '<leader>gs', function()
   vim.cmd 'Neogit'
 end, { desc = '[G]it [S]tatus (Neogit)' })
 
-vim.keymap.set('n', '<leader>cd', function()
-  vim.cmd 'Copilot disable'
-end, { desc = '[C]opilot [D]isable' })
-
-vim.keymap.set({ 'n', 'v' }, '<leader>cc', function()
-  vim.cmd 'CopilotChat'
-end, { desc = '[C]opilot [C]hat' })
-
-vim.keymap.set('v', '<leader>ce', function()
-  vim.cmd 'CopilotChatExplain'
-end, { desc = '[C]opilot [E]xplain' })
-
-vim.keymap.set('v', '<leader>cr', function()
-  vim.cmd 'CopilotChatReview'
-end, { desc = '[C]opilot [R]eview' })
-
-vim.keymap.set('v', '<leader>cf', function()
-  vim.cmd 'CopilotChatFix'
-end, { desc = '[C]opilot [F]ix' })
-
 vim.keymap.set({ 'n', 'v', 'i' }, '`', function()
   vim.cmd 'Neotree reveal'
 end, { desc = '[R]eveal (Neotree)' })
