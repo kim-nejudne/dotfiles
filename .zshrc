@@ -161,6 +161,7 @@ alias react-packages="cd $HOME/Documents/***REMOVED***/react-packages"
 alias vendor="yarn ***REMOVED***-react-scripts vendor"
 alias mono="cd $HOME/Documents/work/***REMOVED***/***REMOVED***-mono/"
 alias api="cd $HOME/Documents/work/***REMOVED***/***REMOVED***-api/"
+alias poke="cd $HOME/Documents/personal-projects/poke-project/"
 
 # CLI tool aliases
 alias ls="exa"
@@ -175,6 +176,7 @@ alias watch="yarn turbo watch dev --filter @***REMOVED***-group/proposals"
 alias prop="yarn turbo dev --filter @***REMOVED***-group/proposals"
 alias proj="yarn turbo dev --filter @***REMOVED***-group/projects"
 alias sca="yarn turbo dev --filter @***REMOVED***-group/scaffold"
+alias ***REMOVED***="cd $HOME/Documents/work/***REMOVED***/"
 
 # set default microphone
 # pactl set-default-source 'alsa_input.pci-0000_2d_00.4.analog-stereo'
