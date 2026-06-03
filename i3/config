@@ -215,7 +215,7 @@ client.urgent 		$urgent-bg-color 	$urgent-bg-color 	$text-color 		$bg-color
 hide_edge_borders both
 # smart_gaps on
 
-for_window [class="^.*"] border pixel 4
+for_window [class="^.*"] border pixel 8
 # for_window [class="^.*"] border none
 # for_window [class="smile|feh"] floating enable border none
 
