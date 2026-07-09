@@ -179,6 +179,7 @@ alias sca="yarn turbo dev --filter @***REMOVED***-group/scaffold"
 alias ***REMOVED***="cd $HOME/Documents/work/***REMOVED***/"
 alias main="cd $HOME/Documents/work/***REMOVED***/***REMOVED***-main"
 alias admin="cd $HOME/Documents/work/***REMOVED***/***REMOVED***-adminpanel-main"
+alias ***REMOVED***="cd $HOME/Documents/work/***REMOVED***/"
 
 # set default microphone
 # pactl set-default-source 'alsa_input.pci-0000_2d_00.4.analog-stereo'
@@ -190,3 +191,6 @@ alias admin="cd $HOME/Documents/work/***REMOVED***/***REMOVED***-adminpanel-main
 # bun
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
+
+# Resume the ***REMOVED*** Buyers Guide v3 Claude Code session
+alias bg-v3='cd ~/Documents/work/***REMOVED***/***REMOVED***-main && claude --resume 8efb88e7-9a9b-4309-9fc6-3ae26f61c370'
