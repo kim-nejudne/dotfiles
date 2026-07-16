@@ -194,3 +194,5 @@ export PATH="$BUN_INSTALL/bin:$PATH"
 
 # Resume the ***REMOVED*** Buyers Guide v3 Claude Code session
 alias bg-v3='cd ~/Documents/work/***REMOVED***/***REMOVED***-main && claude --resume 8efb88e7-9a9b-4309-9fc6-3ae26f61c370'
+export SUPABASE_ACCESS_TOKEN=sbp_xxx
+export SUPABASE_ACCESS_TOKEN=sbp_xxx
