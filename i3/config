@@ -261,16 +261,13 @@ exec --no-startup-id sleep 1 && /home/kim/.screenlayout/dual_monitor_setup.sh
 exec --no-startup-id sleep 1 && nitrogen --restore
 # exec --no-startup-id sleep 1 && feh --bg-fill /home/kim/Pictures/wallpapers/aishot-3263.jpg
 exec pulseaudio --start --exit-idle-time=-1 # fix firefox audio problems
-exec --no-startup-id xfsettingsd &
 
 #############################
 # KEY BINDS
 #############################
 bindsym $mod+b exec --no-startup-id google-chrome-stable
-bindsym $mod+m exec --no-startup-id caja
+bindsym $mod+m exec --no-startup-id alacritty -e yazi
 # bindsym $mod+m exec nautilus
-# bindsym $mod+m exec pcmanfm
-# bindsym $mod+m exec thunar
 
 # alt tab & alt shift tab
 bindsym $mod+Tab focus right
@@ -296,4 +293,4 @@ bindsym XF86AudioLowerVolume exec --no-startup-id pamixer --allow-boost -d 2 && 
 #############################
 workspace 10 output DP-2
 
-exec --no-startup-id /usr/lib/mate-polkit/polkit-mate-authentication-agent-1
+exec --no-startup-id /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1
