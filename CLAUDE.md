@@ -17,6 +17,16 @@ Two scripts, run from the repo root:
 
 Because configs are symlinked, most edits are live immediately. Exceptions that need a reload: i3 (`$mod+Shift+r` restart), zsh (`source ~/.zshrc`), and anything read only at process start.
 
+## Verifying changes
+
+There is no test suite, but most configs have a syntax check. Run these after editing — a broken i3 config in particular can leave the session unusable:
+
+- `i3 -C -c i3/config` — validate the i3 config without applying it. Exit 0 and no output means clean.
+- `shellcheck create-dotfiles-symlinks.sh setup.sh i3blocks/scripts/*` — the shell scripts (`shellcheck` is installed).
+- `zsh -n .zshrc` — parse-check zsh without sourcing it.
+- Individual i3blocks blocks are just executables: run `i3blocks/scripts/<name>` directly to see what the bar will render.
+- For anything under `nvim/`, use the checks in `nvim/CLAUDE.md` (`stylua --check .`, `nvim --headless "+Lazy! sync" +qa`).
+
 ## Layout
 
 Each top-level directory maps to one tool's config; the name matches its `~/.config/<name>` (or `~/.<name>`) destination. Notable ones:
@@ -24,9 +34,11 @@ Each top-level directory maps to one tool's config; the name matches its `~/.con
 - **`nvim/`** — a full Neovim config (kickstart.nvim fork) that is its own subtree with **its own `nvim/CLAUDE.md`**. Read that before touching anything under `nvim/`. It has real tooling (`stylua`, `:Lazy`, a committed `lazy-lock.json`).
 - **`i3/config`** — window manager. `$mod` is Mod4 (Super). Color scheme is Tokyo Night, defined as `set $var` at the top. The i3-config-wizard header says "auto-generated / will not be overwritten" — ignore it, this file is hand-edited.
 - **`i3blocks/`** — status bar. `config` defines blocks; `scripts/` holds the per-block commands (block command defaults to `scripts/$BLOCK_NAME`). Network block is hardcoded to interface `enp42s0`.
-- **`alacritty/`** — terminal. `alacritty/themes/` is a **separate nested git repo** (upstream themes), not part of this repo's history; don't try to commit inside it.
+- **`alacritty/`** — terminal. `alacritty/themes/` is a **git submodule** (upstream themes, tracked here only as a gitlink). Don't edit or commit inside it; changing the theme means pointing `alacritty.toml`'s import at a different file under `themes/`.
 - **`rofi/`, `dunst/`, `picom.conf`, `feh/`, `autokey/`** — launcher, notifications, compositor, image viewer, text expansion. `autokey/data/` holds user phrases/scripts.
 - **`.vsnip/`** — vim-vsnip snippets (`javascript.json`, `typescript.json`, `markdown.json`).
+- **`.vimrc`** — a standalone ~360-line Vim config, **unrelated to `nvim/`**. It's still deployed to `$HOME`, but Neovim reads `nvim/`, not this. Editing one does not affect the other.
+- Loose files at the root: `99-libinput-custom-config.conf` is copied by `setup.sh` to `/etc/X11/xorg.conf.d/` (mouse accel; not symlinked, so edits here need a re-copy + X restart). `groupThing.sh` is an unused one-off.
 
 ## Conventions
 
@@ -36,6 +48,13 @@ Each top-level directory maps to one tool's config; the name matches its `~/.con
 
 ## Gotchas
 
-- **`.zshrc` currently has committed secrets** (a real-looking `GEMINI_API_KEY`, `SUPABASE_ACCESS_TOKEN` lines). This is a public-ish dotfiles repo — flag/scrub secrets rather than adding more; never commit new API keys here.
+- **Committed plaintext credentials.** This is a public-ish dotfiles repo. Two places currently hold real secrets:
+  - `.zshrc:128` — a real-looking `GEMINI_API_KEY`. (The two `SUPABASE_ACCESS_TOKEN` lines at the end are the placeholder `sbp_xxx`, and are also duplicated — harmless, but the dupe is probably unintended.)
+  - `autokey/data/expansions/` — `rootpassword.txt` and `***REMOVED***-password.txt` are **plaintext passwords in git history**, matching autokey abbreviations. Easy to miss because they look like ordinary phrase files.
+
+  Flag these rather than adding more; never commit new keys or passwords here. Note that scrubbing any of them means rewriting history, not just deleting the line.
 - `.zshrc` aliases assume sibling repos exist under `~/Documents/` (`***REMOVED***`, `***REMOVED***`, `***REMOVED***`, etc.). They're personal shortcuts, not part of this repo.
 - `.gitignore` excludes `nvim/plugin/*` (generated plugin output).
+- **`setup.sh` is broken at line 26**: it calls `input -p "..."` where it means `read -p`. `input` is not a command, so the "add your SSH key to GitHub" pause fails and the script barrels on to `yay -S` before the key is registered. Fix it before recommending anyone run `setup.sh` end-to-end.
+- `setup.sh` and `README.md` install overlapping but **non-identical** package sets (setup.sh adds volta/chrome/flameshot/tmux/fonts; README adds ksnip/pcmanfm/fd/cargo). Neither is the canonical list — check both when adding a dependency.
+- `alacritty/alacritty.toml.a9e8e17c.bak` and `autokey/autokey.json~` are stray committed backups, not live config.
