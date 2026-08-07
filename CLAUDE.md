@@ -22,7 +22,7 @@ Because configs are symlinked, most edits are live immediately. Exceptions that 
 There is no test suite, but most configs have a syntax check. Run these after editing — a broken i3 config in particular can leave the session unusable:
 
 - `i3 -C -c i3/config` — validate the i3 config without applying it. Exit 0 and no output means clean.
-- `shellcheck create-dotfiles-symlinks.sh setup.sh i3blocks/scripts/*` — the shell scripts (`shellcheck` is installed).
+- `shellcheck create-dotfiles-symlinks.sh setup.sh i3blocks/scripts/* i3/scripts/*` — the shell scripts (`shellcheck` is installed).
 - `zsh -n .zshrc` — parse-check zsh without sourcing it.
 - Individual i3blocks blocks are just executables: run `i3blocks/scripts/<name>` directly to see what the bar will render.
 - For anything under `nvim/`, use the checks in `nvim/CLAUDE.md` (`stylua --check .`, `nvim --headless "+Lazy! sync" +qa`).
@@ -32,7 +32,7 @@ There is no test suite, but most configs have a syntax check. Run these after ed
 Each top-level directory maps to one tool's config; the name matches its `~/.config/<name>` (or `~/.<name>`) destination. Notable ones:
 
 - **`nvim/`** — a full Neovim config (kickstart.nvim fork) that is its own subtree with **its own `nvim/CLAUDE.md`**. Read that before touching anything under `nvim/`. It has real tooling (`stylua`, `:Lazy`, a committed `lazy-lock.json`).
-- **`i3/config`** — window manager. `$mod` is Mod4 (Super). Color scheme is Tokyo Night, defined as `set $var` at the top. The i3-config-wizard header says "auto-generated / will not be overwritten" — ignore it, this file is hand-edited.
+- **`i3/config`** — window manager. `$mod` is Mod4 (Super). Color scheme is Tokyo Night, defined as `set $var` at the top. The i3-config-wizard header says "auto-generated / will not be overwritten" — ignore it, this file is hand-edited. `i3/scripts/` holds helper scripts invoked by keybindings (currently `volume-osd`); it needs no entry in `create-dotfiles-symlinks.sh` because `i3/` is symlinked wholesale.
 - **`i3blocks/`** — status bar. `config` defines blocks; `scripts/` holds the per-block commands (block command defaults to `scripts/$BLOCK_NAME`). Network block is hardcoded to interface `enp42s0`.
 - **`alacritty/`** — terminal. `alacritty/themes/` is a **git submodule** (upstream themes, tracked here only as a gitlink). Don't edit or commit inside it; changing the theme means pointing `alacritty.toml`'s import at a different file under `themes/`.
 - **`rofi/`, `dunst/`, `picom.conf`, `feh/`, `autokey/`** — launcher, notifications, compositor, image viewer, text expansion. `autokey/data/` holds user phrases/scripts.

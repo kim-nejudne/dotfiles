@@ -1,0 +1,64 @@
+#!/bin/bash
+# volume-osd — change the default sink volume and show exactly ONE dunst OSD
+# that replaces itself in place, then refresh the i3blocks volume block.
+#
+# Usage: volume-osd up | down | mute | set <percent>
+#
+# Paired config:
+#   dunst/dunstrc    [volume-osd] rule matches APPNAME (styling + history_ignore)
+#   i3blocks/config  [volume] must carry `signal=10` for BAR_SIGNAL to work
+
+set -euo pipefail
+
+readonly STEP=2
+readonly APPNAME="volume-osd"   # must match `appname` in the dunstrc rule
+readonly STACK_TAG="volume"     # dunst replaces on same tag + same app id
+readonly OSD_TIMEOUT=1200       # milliseconds
+readonly BAR_SIGNAL=10          # must match `signal=` of [volume] in i3blocks/config
+
+usage() {
+    printf 'usage: %s up|down|mute|set <percent>\n' "${0##*/}" >&2
+    exit 2
+}
+
+case "${1-}" in
+    up)   pamixer --allow-boost --increase "$STEP" ;;
+    down) pamixer --allow-boost --decrease "$STEP" ;;
+    mute) pamixer --toggle-mute ;;
+    set)
+        [[ ${2-} =~ ^[0-9]+$ ]] || usage
+        pamixer --allow-boost --set-volume "$2"
+        ;;
+    *) usage ;;
+esac
+
+vol=$(pamixer --get-volume)
+
+# pamixer --get-mute prints true/false and exits 0 either way; compare the
+# string, never the exit code (this script runs under set -e).
+if [[ $(pamixer --get-mute) == "true" ]]; then
+    icon="󰝟"
+    label="Muted"
+    value=0
+else
+    if   (( vol == 0 )); then icon="󰝟"
+    elif (( vol < 34 )); then icon="󰕿"
+    elif (( vol < 67 )); then icon="󰖀"
+    else                      icon="󰕾"
+    fi
+    label="${vol}%"
+    # --allow-boost can exceed 100; dunst only clamps at draw time. Clamp here
+    # so bar and number never disagree. Text still shows the true value.
+    value=$(( vol > 100 ? 100 : vol ))
+fi
+
+dunstify \
+    --app-name="$APPNAME" \
+    --expire-time="$OSD_TIMEOUT" \
+    --hint=string:x-dunst-stack-tag:"$STACK_TAG" \
+    --hint=int:value:"$value" \
+    "$icon  $label"
+
+# pkill exits 1 when nothing matched; don't let that abort the script when
+# i3blocks isn't running (e.g. testing from a shell).
+pkill --signal "RTMIN+${BAR_SIGNAL}" -x i3blocks || true

@@ -182,7 +182,12 @@ bindsym $mod+Shift+c reload
 bindsym $mod+Shift+r restart
 # exit i3 (logs you out of your X session)
 # bindsym $mod+Shift+e exec "i3-nagbar --monitor DP-0 -t warning -m 'You pressed the exit shortcut. Do you really want to exit i3? This will end your X session.' -b 'Yes, exit i3' 'i3-msg exit'"
-bindsym $mod+Shift+x exec "i3-nagbar -t warning -m 'Exit i3? This will end your X session.' -b 'Yes, exit i3' 'i3-msg exit'"
+mode "exit: [y]es, [n]o" {
+        bindsym y exec i3-msg exit
+        bindsym n mode "default"
+        bindsym Escape mode "default"
+}
+bindsym $mod+Shift+x mode "exit: [y]es, [n]o"
 
 # resize window (you can also use the mouse for that)
 mode "resize" {
@@ -255,8 +260,9 @@ gaps outer 4
 #############################
 # EXEC
 #############################
-# exec_always --no-startup-id picom -b
+exec_always --no-startup-id picom -b
 exec_always --no-startup-id dunst
+exec_always --no-startup-id /home/kim/.local/bin/mouse-tweak --apply
 exec --no-startup-id sleep 1 && /home/kim/.screenlayout/dual_monitor_setup.sh
 exec --no-startup-id sleep 1 && nitrogen --restore
 # exec --no-startup-id sleep 1 && feh --bg-fill /home/kim/Pictures/wallpapers/aishot-3263.jpg
@@ -279,14 +285,21 @@ bindsym --release $mod+Shift+p exec flameshot gui --last-region
 # bindsym --release $mod+Shift+p exec flameshot screen
 # bindsym Print exec flameshot full
 
-# volume control with pamixer
-bindsym $mod+equal exec --no-startup-id pamixer --allow-boost -i 2 && notify-send --expire-time=500 "Volume: $(pamixer --get-volume)%"
-bindsym $mod+minus exec --no-startup-id pamixer --allow-boost -d 2 && notify-send --expire-time=500 "Volume: $(pamixer --get-volume)%"
-bindsym $mod+Shift+equal exec --no-startup-id pamixer --set-volume 100 && notify-send --expire-time=500 "Volume: $(pamixer --get-volume)%"
-bindsym $mod+Shift+minus exec --no-startup-id pamixer -t && notify-send --expire-time=500 "Mute: $(pamixer --get-mute)"
+# volume control — single self-replacing dunst OSD, see i3/scripts/volume-osd
+bindsym XF86AudioRaiseVolume exec --no-startup-id ~/.config/i3/scripts/volume-osd up
+bindsym XF86AudioLowerVolume exec --no-startup-id ~/.config/i3/scripts/volume-osd down
+bindsym XF86AudioMute        exec --no-startup-id ~/.config/i3/scripts/volume-osd mute
 
-bindsym XF86AudioRaiseVolume exec --no-startup-id pamixer --allow-boost -i 2 && notify-send --expire-time=500 "Volume: $(pamixer --get-volume)%"
-bindsym XF86AudioLowerVolume exec --no-startup-id pamixer --allow-boost -d 2 && notify-send --expire-time=500 "Volume: $(pamixer --get-volume)%"
+bindsym $mod+equal           exec --no-startup-id ~/.config/i3/scripts/volume-osd up
+bindsym $mod+minus           exec --no-startup-id ~/.config/i3/scripts/volume-osd down
+bindsym $mod+Shift+equal     exec --no-startup-id ~/.config/i3/scripts/volume-osd set 100
+bindsym $mod+Shift+minus     exec --no-startup-id ~/.config/i3/scripts/volume-osd mute
+
+# notifications (dunst)
+bindsym $mod+c exec --no-startup-id dunstctl close
+bindsym $mod+Ctrl+c exec --no-startup-id dunstctl close-all
+bindsym $mod+Shift+grave exec --no-startup-id dunstctl history-pop
+bindsym $mod+Ctrl+grave exec --no-startup-id dunstctl context
 
 #############################
 # MONITOR ASSIGNMENT
