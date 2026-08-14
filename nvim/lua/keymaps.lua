@@ -31,8 +31,57 @@ vim.keymap.set('n', '<leader>gs', function()
 end, { desc = '[G]it [S]tatus (Neogit)' })
 
 vim.keymap.set({ 'n', 'v', 'i' }, '`', function()
-  vim.cmd 'Neotree reveal'
-end, { desc = '[R]eveal (Neotree)' })
+  local open = false
+  for _, win in ipairs(vim.api.nvim_list_wins()) do
+    local buf = vim.api.nvim_win_get_buf(win)
+    if vim.bo[buf].filetype == 'neo-tree' then
+      open = true
+      break
+    end
+  end
+  if open then
+    vim.cmd 'Neotree close'
+  else
+    vim.cmd 'Neotree reveal'
+  end
+end, { desc = '[R]eveal/toggle (Neotree)' })
+
+vim.keymap.set('n', '<leader>nn', function()
+  local state, dir
+  if vim.bo.filetype == 'neo-tree' then
+    local ok, tree_state = pcall(function()
+      return require('neo-tree.sources.manager').get_state 'filesystem'
+    end)
+    if ok and tree_state and tree_state.tree then
+      state = tree_state
+      local node = state.tree:get_node()
+      if node then
+        dir = node.type == 'directory' and node:get_id() or node:get_parent_id()
+      end
+    end
+  end
+  if not dir then
+    local buf_dir = vim.fn.expand '%:p:h'
+    dir = buf_dir ~= '' and buf_dir or vim.uv.cwd()
+  end
+
+  local path = dir .. '/' .. os.date '%Y-%m-%d' .. '.md'
+  if vim.fn.filereadable(path) == 0 then
+    vim.fn.writefile({}, path)
+  end
+
+  if state then
+    -- same refresh path neo-tree's own `add` command uses: expand the folder and reveal the new node
+    pcall(function()
+      require('neo-tree.sources.filesystem').show_new_children(state, path)
+    end)
+    vim.schedule(function()
+      require('neo-tree.utils').open_file(state, path)
+    end)
+  else
+    vim.cmd.edit(vim.fn.fnameescape(path))
+  end
+end, { desc = '[N]ote for today (markdown)' })
 
 -- Buffer Keymaps
 

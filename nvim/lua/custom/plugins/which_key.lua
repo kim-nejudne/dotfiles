@@ -44,6 +44,7 @@ return {
       { '<leader>d', group = '[D]ocument' },
       { '<leader>e', group = '[E]xplore' },
       { '<leader>g', group = '[G]it' },
+      { '<leader>n', group = '[N]ote' },
       { '<leader>r', group = '[R]ename' },
       { '<leader>s', group = '[S]earch' },
       { '<leader>w', group = '[W]orkspace' },

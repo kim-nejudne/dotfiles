@@ -53,6 +53,9 @@ return {
           -- holds the config; fall back to the git root, else default cwd.
           local md = lint.linters.markdownlint
           if md then
+            -- Nearest ancestor with a project config wins; otherwise fall back
+            -- to $HOME, which holds the global ~/.markdownlint.json so the rules
+            -- apply everywhere (including files outside any project tree).
             md.cwd = vim.fs.root(0, {
               '.markdownlint.json',
               '.markdownlint.jsonc',
@@ -60,7 +63,7 @@ return {
               '.markdownlint.yml',
               '.markdownlint.cjs',
               '.markdownlintrc',
-            }) or vim.fs.root(0, '.git')
+            }) or vim.fn.expand '~'
           end
           lint.try_lint()
         end,
