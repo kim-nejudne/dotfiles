@@ -16,3 +16,6 @@ sof-firmware
 
 # Monitor profiles when docking
 autorandr
+
+# Touchpad gestures (three-finger swipe switches workspace)
+libinput-gestures

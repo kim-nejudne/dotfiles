@@ -37,6 +37,7 @@ LINKS=(
   "flameshot|${CONFIGDIR}/flameshot"
   "yazi|${CONFIGDIR}/yazi"
   "mouse-tweak|${CONFIGDIR}/mouse-tweak"
+  "libinput-gestures/libinput-gestures.conf|${CONFIGDIR}/libinput-gestures.conf"
 
   # GTK theme and cursor
   "gtk/.gtkrc-2.0|${HOME}/.gtkrc-2.0"

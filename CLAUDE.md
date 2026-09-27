@@ -56,7 +56,7 @@ Each app directory maps to one tool's config, named after its `~/.config/<name>`
   - It ends with `include ~/.config/i3/hosts/\`uname -n\`.conf`.
 - **`i3/hosts/<host>.conf`** holds the machine-specific i3 bits, with `<host>.screenlayout.sh` beside each:
   - desktop: xrandr layout, `mouse-tweak`, workspace-to-output assignment
-  - laptop: autorandr, brightness keys, nm-applet, xss-lock + i3lock
+  - laptop: autorandr, brightness keys, nm-applet, xss-lock + i3lock, libinput-gestures (three-finger swipe switches workspace; config in `libinput-gestures/`)
 
   `i3/hosts/archlinux.conf` is an untracked local alias kept only until the desktop is renamed; it is excluded via `.git/info/exclude`.
 - **`i3/scripts/`**: helpers bound to keys. `volume-osd` and `brightness-osd` are self-replacing dunst OSDs; each has a matching `[…-osd]` rule in `dunst/dunstrc`.
