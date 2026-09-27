@@ -4,57 +4,95 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Personal dotfiles for an Arch Linux + i3 (X11) desktop. Everything is configuration — there is no application, build step, or test suite. Changes take effect by being symlinked into place, so editing a file here changes the live config directly (see Deployment).
+Personal dotfiles for Arch Linux + i3 (X11), kept identical across two machines: **kim-desktop** (AMD CPU, NVIDIA GPU, one 3440x1440 monitor on DP-0) and **kim-laptop** (AMD integrated graphics, battery, Wi-Fi via NetworkManager). Everything is configuration: there is no application, build step or test suite. Config files are symlinked into place, so editing a file here changes the live config directly.
 
-Target environment: Arch Linux, i3 window manager, Alacritty terminal, zsh (oh-my-zsh), Neovim. Package managers are `pacman` and `yay` (AUR). NVIDIA GPU, dual monitor.
+Tools: i3, i3blocks, Alacritty, zsh (oh-my-zsh), Neovim, GDM as the display manager. Package managers are `pacman` and `yay` (AUR).
 
-## Deployment (how config reaches the system)
+**Per-machine differences are keyed on `uname -n`, not `hostname`**: the `hostname` binary comes from `inetutils`, which isn't installed on either machine. A machine named `<host>` needs `packages/<host>.txt` and `i3/hosts/<host>.conf`, and can have `system/<host>/` and `x11/<host>.Xresources`. Prefer making things detect the hardware over adding per-host files (the i3blocks network and battery blocks do this).
 
-Two scripts, run from the repo root:
+## Deployment
 
-- **`create-dotfiles-symlinks.sh`** — the normal deploy. Symlinks `$HOME`-level dotfiles (`.vimrc`, `.zshrc`, `.vsnip`, `.tmux.conf`) into `$HOME`, and app configs (`picom.conf`, `alacritty`, `i3`, `i3blocks`, `dunst`, `nvim`, `rofi`) into `$HOME/.config/`. **It `rm -rf`s any existing target first** — running it clobbers whatever is currently at those paths. To add a new dotfile to the deploy, append its name to the `HOMEDOTS` or `CONFIGDOTS` array. Reads `$DOTFILEDIR` (defaults to `~/Documents/dotfiles`).
-- **`setup.sh`** — one-time bootstrap of a fresh machine: installs git/yay, generates an SSH key, `yay -S`s the full package set, installs oh-my-zsh + plugins + Volta + node globals, clones sibling repos. `README.md` is the manual version of the same steps, with the exact package lists and mouse (`libinput`) config.
+- **`setup.sh`** brings a machine in line with the repo, and is safe to re-run: every step checks first and only changes what differs. `./setup.sh --dry-run` prints what it would do and runs no sudo. Steps, in order:
+  1. `pacman.conf` tweaks
+  2. yay bootstrap
+  3. `yay -S --needed` from `packages/common.txt` + `packages/<host>.txt`, then marks every listed package as explicitly installed
+  4. `/etc` files from `system/common/` + `system/<host>/`
+  5. services and groups
+  6. zsh login shell and the hBlock `/etc/hosts` blocklist
+  7. the symlink script
+  8. oh-my-zsh, tmux plugins, Volta (`packages/volta.txt`), and the claude and bun installers
+  9. repo clones from `repos.txt`
 
-Because configs are symlinked, most edits are live immediately. Exceptions that need a reload: i3 (`$mod+Shift+r` restart), zsh (`source ~/.zshrc`), and anything read only at process start.
+  Service lists are at the top of the script.
+- **`create-dotfiles-symlinks.sh`** symlinks config into place from its `LINKS` table (`"repo path|target"`; to deploy a new file, add a line). A real file or directory at a target is **moved aside to `<target>.pre-dotfiles`, never deleted**. `--check` reports links that are missing or were replaced by an app saving over them (LXAppearance, `xdg-mime` and flameshot do this).
+- **`bin/pkg-drift`** (linked to `~/.local/bin`) compares `pacman -Qqe` with this host's package lists. No output means they agree.
+- `system/` files are **copied** into `/etc`, not symlinked, so edits there need `./setup.sh` (and usually an X restart).
+
+Because configs are symlinked, most edits are live immediately. Exceptions that need a reload: i3 (`$mod+Shift+r` restart), zsh (new shell), X resources and `.xprofile` (log out and back in).
 
 ## Verifying changes
 
-There is no test suite, but most configs have a syntax check. Run these after editing — a broken i3 config in particular can leave the session unusable:
+There is no test suite, but most configs have a syntax check. Run these after editing. A broken i3 config in particular can leave the session unusable.
 
-- `i3 -C -c i3/config` — validate the i3 config without applying it. Exit 0 and no output means clean.
-- `shellcheck create-dotfiles-symlinks.sh setup.sh i3blocks/scripts/* i3/scripts/*` — the shell scripts (`shellcheck` is installed).
-- `zsh -n .zshrc` — parse-check zsh without sourcing it.
+- `i3 -C -c i3/config`: validate the i3 config without applying it; exit 0 and no output means clean.
+  - It does report errors inside included files, but **a missing include file passes silently**.
+  - The host include uses `uname -n`, so on the desktop it only checks the desktop's host file. To check another host's file, validate a copy of `i3/config` whose include line names that file directly.
+  - Also note that `bindsym` commands are only parsed when the key is pressed, so `-C` won't catch a typo in one.
+- `shellcheck setup.sh create-dotfiles-symlinks.sh bin/pkg-drift i3/scripts/* i3/hosts/*.sh i3blocks/scripts/*`
+- `zsh -n .zshrc`: parse-check zsh without sourcing it.
+- `./setup.sh --dry-run`, `pkg-drift` and `./create-dotfiles-symlinks.sh --check`: does the machine match the repo?
 - Individual i3blocks blocks are just executables: run `i3blocks/scripts/<name>` directly to see what the bar will render.
 - For anything under `nvim/`, use the checks in `nvim/CLAUDE.md` (`stylua --check .`, `nvim --headless "+Lazy! sync" +qa`).
 
 ## Layout
 
-Each top-level directory maps to one tool's config; the name matches its `~/.config/<name>` (or `~/.<name>`) destination. Notable ones:
+Each app directory maps to one tool's config, named after its `~/.config/<name>` (or `~/.<name>`) destination. Notable parts:
 
-- **`nvim/`** — a full Neovim config (kickstart.nvim fork) that is its own subtree with **its own `nvim/CLAUDE.md`**. Read that before touching anything under `nvim/`. It has real tooling (`stylua`, `:Lazy`, a committed `lazy-lock.json`).
-- **`i3/config`** — window manager. `$mod` is Mod4 (Super). Color scheme is Tokyo Night, defined as `set $var` at the top. The i3-config-wizard header says "auto-generated / will not be overwritten" — ignore it, this file is hand-edited. `i3/scripts/` holds helper scripts invoked by keybindings (currently `volume-osd`); it needs no entry in `create-dotfiles-symlinks.sh` because `i3/` is symlinked wholesale.
-- **`i3blocks/`** — status bar. `config` defines blocks; `scripts/` holds the per-block commands (block command defaults to `scripts/$BLOCK_NAME`). Network block is hardcoded to interface `enp42s0`.
-- **`alacritty/`** — terminal. `alacritty/themes/` is a **git submodule** (upstream themes, tracked here only as a gitlink). Don't edit or commit inside it; changing the theme means pointing `alacritty.toml`'s import at a different file under `themes/`.
-- **`rofi/`, `dunst/`, `picom.conf`, `feh/`, `autokey/`** — launcher, notifications, compositor, image viewer, text expansion. `autokey/data/` holds user phrases/scripts.
-- **`.vsnip/`** — vim-vsnip snippets (`javascript.json`, `typescript.json`, `markdown.json`).
-- **`.vimrc`** — a standalone ~360-line Vim config, **unrelated to `nvim/`**. It's still deployed to `$HOME`, but Neovim reads `nvim/`, not this. Editing one does not affect the other.
-- Loose files at the root: `99-libinput-custom-config.conf` is copied by `setup.sh` to `/etc/X11/xorg.conf.d/` (mouse accel; not symlinked, so edits here need a re-copy + X restart). `groupThing.sh` is an unused one-off.
+- **`nvim/`**: a full Neovim config (kickstart.nvim fork) that is its own subtree with **its own `nvim/CLAUDE.md`**. Read that before touching anything under `nvim/`. It has real tooling (`stylua`, `:Lazy`, a committed `lazy-lock.json`).
+- **`i3/config`**: the window manager config shared by both machines.
+  - `$mod` is Mod4 (Super). Colours are Tokyo Night, defined as `set $var` at the top.
+  - The i3-config-wizard header says "auto-generated / will not be overwritten". Ignore it: this file is hand-edited.
+  - It ends with `include ~/.config/i3/hosts/\`uname -n\`.conf`.
+- **`i3/hosts/<host>.conf`** holds the machine-specific i3 bits, with `<host>.screenlayout.sh` beside each:
+  - desktop: xrandr layout, `mouse-tweak`, workspace-to-output assignment
+  - laptop: autorandr, brightness keys, nm-applet, xss-lock + i3lock
+
+  `i3/hosts/archlinux.conf` is an untracked local alias kept only until the desktop is renamed; it is excluded via `.git/info/exclude`.
+- **`i3/scripts/`**: helpers bound to keys. `volume-osd` and `brightness-osd` are self-replacing dunst OSDs; each has a matching `[…-osd]` rule in `dunst/dunstrc`.
+- **`i3blocks/`**: the status bar. `config` defines the blocks; `scripts/` holds the per-block commands.
+  - The default command is `scripts/$BLOCK_NAME`.
+  - `net_speed.sh` uses the interface that holds the default route.
+  - `battery` prints nothing, which hides the block, on machines without a battery.
+- **`packages/`**: `common.txt`, `kim-desktop.txt`, `kim-laptop.txt` (repo and AUR mixed; `#` comments allowed), and `volta.txt` (`volta install` arguments, in order; the last node or yarn listed becomes the default).
+- **`system/`**: files for `/etc`, as `system/<common|host>/etc/...`. Includes the libinput mouse config (matches the UGREEN mouse) and the laptop touchpad config.
+- **Other linked config**:
+  - `x11/` (`.xprofile`, `.Xresources`; `.xprofile` also merges `x11/<host>.Xresources`)
+  - `gtk/` (GTK 2/3/4 theme and cursor: Vimix jade, Vimix-black cursor at 128)
+  - `xdg/` (`mimeapps.list`, `user-dirs.dirs`)
+  - `git/` (`.gitconfig`, global ignore)
+  - `flameshot/`, `yazi/`
+  - `mouse-tweak/` (settings for `bin/mouse-tweak`, which rewrites the GTK, Xresources and cursor files in place, through the symlinks)
+  - `dbus/` (makes `bin/yazi-filemanager1` the FileManager1 handler)
+  - `claude/` (`CLAUDE.md`, `RTK.md` for `~/.claude`; a `settings.json` placed here is copied, not linked, by `setup.sh`)
+- **`alacritty/`**: the terminal. Colours are inline in `alacritty.toml`; there's no theme import or submodule. The font is FiraCode Nerd Font Mono (`ttf-firacode-nerd`).
+- **`repos.txt`**: personal repos only, cloned by `setup.sh`. **Client engagement repos must never be added**: they're cloned by hand per engagement with that engagement's own credentials.
+- **`.vimrc`**: a standalone ~360-line Vim config, **unrelated to `nvim/`**. It's still deployed to `$HOME`, but Neovim reads `nvim/`, not this. Editing one does not affect the other.
+- `groupThing.sh` is an unused one-off.
 
 ## Conventions
 
-- **Theme is Tokyo Night** across i3, i3blocks, and rofi. When adding UI color, reuse the existing palette (`#7aa2f7` blue, `#9ece6a` green, `#f7768e`/`#ff899d` red, `#e0af68` yellow, `#bb9af7` purple, `#1f2335` bg, `#c0caf5` fg) rather than introducing new colors.
-- **Icons** in i3blocks/i3 are Nerd Font glyphs — they require a Nerd Font (Fira Code / JetBrains Mono Nerd) and will render as tofu without one.
-- Commits: short, lowercase, often scoped (`i3: ...`, `nvim: ...`). Some messages are in Cebuano — not meaningful English, don't pattern-match on them.
+- **Theme is Tokyo Night** across i3, i3blocks, dunst and rofi. When adding UI colour, reuse the existing palette (`#7aa2f7` blue, `#9ece6a` green, `#f7768e`/`#ff899d` red, `#e0af68` yellow, `#bb9af7` purple, `#1f2335` bg, `#c0caf5` fg) rather than introducing new colours.
+- **Icons** in i3blocks and i3 scripts are Nerd Font glyphs. The OSDs and battery block use Material Design code points (`U+F0xxx`, e.g. volume-high `U+F057E`). They require a Nerd Font and render as boxes without one.
+- Commits: short, lowercase, often scoped (`i3: ...`, `nvim: ...`). Some messages are in Cebuano: they aren't meaningful English, so don't pattern-match on them.
 
 ## Gotchas
 
-- **Committed plaintext credentials.** This is a public-ish dotfiles repo. Two places currently hold real secrets:
-  - `.zshrc:128` — a real-looking `GEMINI_API_KEY`. (The two `SUPABASE_ACCESS_TOKEN` lines at the end are the placeholder `sbp_xxx`, and are also duplicated — harmless, but the dupe is probably unintended.)
-  - `autokey/data/expansions/` — `rootpassword.txt` and `***REMOVED***-password.txt` are **plaintext passwords in git history**, matching autokey abbreviations. Easy to miss because they look like ordinary phrase files.
-
-  Flag these rather than adding more; never commit new keys or passwords here. Note that scrubbing any of them means rewriting history, not just deleting the line.
-- `.zshrc` aliases assume sibling repos exist under `~/Documents/` (`***REMOVED***`, `***REMOVED***`, `***REMOVED***`, etc.). They're personal shortcuts, not part of this repo.
+- **Secrets never go in this repo.**
+  - API keys and tokens live in `~/.config/zsh/secrets.zsh` (mode 600, per machine, template in `secrets.zsh.example`), which `.zshrc` sources.
+  - Git history still holds a real `GEMINI_API_KEY` (old `.zshrc:128`), which must be treated as leaked and rotated.
+  - `autokey/` is dead config (autokey isn't installed or linked). Its `data/expansions/` includes plaintext passwords and a home address. Removing the folder doesn't remove them from history; scrubbing history means `git filter-repo` plus a force-push.
+- `.zshrc` aliases assume sibling repos exist under `~/Documents/`. They're personal shortcuts, not part of this repo.
+- Removing `lightdm` used to take `xorg-server` with it (lightdm was its only dependent). `xorg-server` is now listed in `packages/common.txt`, and `setup.sh` marks listed packages explicit.
+- `pacman.conf` holds `IgnorePkg = flameshot` (the desktop stays on 13.x). A hold only blocks upgrades: a fresh install still gets the current version.
 - `.gitignore` excludes `nvim/plugin/*` (generated plugin output).
-- **`setup.sh` is broken at line 26**: it calls `input -p "..."` where it means `read -p`. `input` is not a command, so the "add your SSH key to GitHub" pause fails and the script barrels on to `yay -S` before the key is registered. Fix it before recommending anyone run `setup.sh` end-to-end.
-- `setup.sh` and `README.md` install overlapping but **non-identical** package sets (setup.sh adds volta/chrome/flameshot/tmux/fonts; README adds ksnip/pcmanfm/fd/cargo). Neither is the canonical list — check both when adding a dependency.
-- `alacritty/alacritty.toml.a9e8e17c.bak` and `autokey/autokey.json~` are stray committed backups, not live config.
+- `alacritty/alacritty.toml.a9e8e17c.bak` and `i3/config.bak` are stray committed backups, not live config.

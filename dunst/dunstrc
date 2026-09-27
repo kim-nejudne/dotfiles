@@ -453,4 +453,15 @@
     # Keep volume spam out of dunstctl history-pop ($mod+Shift+grave).
     history_ignore = true
 
+# Brightness OSD (i3/scripts/brightness-osd, laptop only). Same styling as the
+# volume OSD above.
+[brightness-osd]
+    appname = "brightness-osd"
+    format = "<b>%s</b>"
+    alignment = center
+    background = "#1f2335"
+    foreground = "#c0caf5"
+    highlight = "#7aa2f7"
+    history_ignore = true
+
 # vim: ft=cfg

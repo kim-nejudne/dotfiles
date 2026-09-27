@@ -1,0 +1,19 @@
+# Node toolchain, installed with `volta install <entry>` in this order.
+# The last node/yarn listed becomes the default. Entries without a version
+# install the latest release.
+
+node@22
+node@24
+npm@11
+yarn@4
+yarn@1
+
+@google/gemini-cli
+bash-language-server
+clerk
+eslint
+eslint_d
+firebase-tools
+live-server
+neovim
+vercel

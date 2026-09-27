@@ -33,7 +33,7 @@ separator_block_width=10
 [network]
 label=󱚻 
 color=#9ece6a
-command=$HOME/.config/i3blocks/scripts/net_speed.sh enp42s0
+command=$HOME/.config/i3blocks/scripts/net_speed.sh
 interval=5
 
 [cpu_usage]
@@ -60,6 +60,11 @@ color=#73daca
 command=$HOME/.config/i3blocks/scripts/volume.sh
 interval=2
 signal=10
+
+# Hidden on machines without a battery (the script prints nothing)
+[battery]
+color=#e0af68
+interval=30
 
 [time]
 label=󰥔 

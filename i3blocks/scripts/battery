@@ -1,0 +1,27 @@
+#!/bin/bash
+# i3blocks [battery] block. Prints nothing, which hides the block, on machines
+# without a battery, so one i3blocks/config serves both desktop and laptop.
+
+shopt -s nullglob
+batteries=(/sys/class/power_supply/BAT*)
+(( ${#batteries[@]} )) || exit 0
+
+bat=${batteries[0]}
+capacity=$(<"$bat/capacity")
+status=$(<"$bat/status")
+
+if [[ $status == Charging ]]; then icon="󰂄"
+elif (( capacity >= 90 )); then icon="󰁹"
+elif (( capacity >= 70 )); then icon="󰂀"
+elif (( capacity >= 50 )); then icon="󰁾"
+elif (( capacity >= 30 )); then icon="󰁼"
+elif (( capacity >= 15 )); then icon="󰁻"
+else                            icon="󰂃"
+fi
+
+echo "$icon $capacity%"   # full_text
+echo "$icon $capacity%"   # short_text
+# color: red when low and not on the charger (overrides the block's color=)
+if (( capacity < 15 )) && [[ $status != Charging ]]; then
+    echo "#f7768e"
+fi

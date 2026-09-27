@@ -125,7 +125,9 @@ source $ZSH/oh-my-zsh.sh
 # alias zshconfig="mate ~/.zshrc"
 # alias ohmyzsh="mate ~/.oh-my-zsh"
 
-export GEMINI_API_KEY="***REMOVED***"
+# Secrets (API keys, tokens) live outside git, one file per machine.
+# Template: ~/Documents/dotfiles/secrets.zsh.example
+[[ -r "$HOME/.config/zsh/secrets.zsh" ]] && source "$HOME/.config/zsh/secrets.zsh"
 
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
@@ -180,19 +182,47 @@ alias ***REMOVED***="cd $HOME/Documents/work/***REMOVED***/"
 alias main="cd $HOME/Documents/work/***REMOVED***/***REMOVED***-main"
 alias admin="cd $HOME/Documents/work/***REMOVED***/***REMOVED***-adminpanel-main"
 alias ***REMOVED***="cd $HOME/Documents/work/***REMOVED***/"
+alias vpu="cd $HOME/Documents/work/***REMOVED***-***REMOVED***-***REMOVED***/"
+alias portfolio="cd $HOME/Documents/personal-projects/kimnejudne.dev/"
 
 # set default microphone
 # pactl set-default-source 'alsa_input.pci-0000_2d_00.4.analog-stereo'
 # alias fixmonitor="/usr/local/bin/setup-monitors.sh"
 
 # bun completions
-[ -s "/home/kim/.bun/_bun" ] && source "/home/kim/.bun/_bun"
+[ -s "$HOME/.bun/_bun" ] && source "$HOME/.bun/_bun"
 
 # bun
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
 
-# Resume the ***REMOVED*** Buyers Guide v3 Claude Code session
-alias bg-v3='cd ~/Documents/work/***REMOVED***/***REMOVED***-main && claude --resume 8efb88e7-9a9b-4309-9fc6-3ae26f61c370'
-export SUPABASE_ACCESS_TOKEN=sbp_xxx
-export SUPABASE_ACCESS_TOKEN=sbp_xxx
+# Added by Antigravity CLI installer
+export PATH="$HOME/.local/bin:$PATH"
+
+# surfshark wireguard tunnels (configs in /etc/wireguard/)
+vpn() {
+  local active
+  case "$1" in
+    up)
+      active="$(sudo wg show interfaces)"
+      [[ -n "$active" ]] && { echo "already up: $active"; return 1; }
+      sudo wg-quick up "${2:-us-sfo}"
+      ;;
+    down)
+      active="$(sudo wg show interfaces)"
+      [[ -z "$active" ]] && { echo "no tunnel is up"; return 1; }
+      sudo wg-quick down "$active"
+      ;;
+    status)
+      active="$(sudo wg show interfaces)"
+      if [[ -z "$active" ]]; then echo "no tunnel is up"; else sudo wg show; fi
+      curl -s --max-time 10 https://ipinfo.io/json
+      ;;
+    list)
+      sudo find /etc/wireguard -maxdepth 1 -name '*.conf' -printf '%f\n' | sed 's/\.conf$//'
+      ;;
+    *)
+      echo "usage: vpn {up [server]|down|status|list}"
+      ;;
+  esac
+}

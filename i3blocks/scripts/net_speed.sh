@@ -1,13 +1,18 @@
 #!/bin/bash
+# i3blocks [network] block: receive/transmit rate of the interface that holds
+# the default route, so the same block works on wired and Wi-Fi machines.
+# An interface can still be forced: net_speed.sh <iface>
 
-set -x
-
-IFACE="${1:-enp42s0}"
+IFACE="${1:-$(ip route show default 2>/dev/null | awk '{print $5; exit}')}"
+if [[ -z $IFACE ]]; then
+    echo "offline"
+    exit 0
+fi
 RX_PREV_FILE="/tmp/i3blocks_rx_$IFACE"
 TX_PREV_FILE="/tmp/i3blocks_tx_$IFACE"
 
 get_bytes() {
-    cat /sys/class/net/$IFACE/statistics/$1 2>/dev/null || echo 0
+    cat "/sys/class/net/$IFACE/statistics/$1" 2>/dev/null || echo 0
 }
 
 RX_NOW=$(get_bytes rx_bytes)

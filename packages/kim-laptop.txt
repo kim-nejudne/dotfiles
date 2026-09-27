@@ -1,0 +1,18 @@
+# Packages only for kim-laptop (AMD integrated graphics).
+# One package per line, repo and AUR mixed (setup.sh installs with yay --needed).
+# Keep sorted where there's no section. `pkg-drift` compares this with the machine.
+
+# GPU
+vulkan-radeon
+
+# Networking (NetworkManager instead of the desktop's systemd-networkd)
+networkmanager
+network-manager-applet
+
+# Power, backlight, audio firmware
+power-profiles-daemon
+brightnessctl
+sof-firmware
+
+# Monitor profiles when docking
+autorandr

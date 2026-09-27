@@ -262,11 +262,10 @@ gaps outer 4
 #############################
 exec_always --no-startup-id picom -b
 exec_always --no-startup-id dunst
-exec_always --no-startup-id /home/kim/.local/bin/mouse-tweak --apply
-exec --no-startup-id sleep 1 && /home/kim/.screenlayout/dual_monitor_setup.sh
-exec --no-startup-id sleep 1 && nitrogen --restore
-# exec --no-startup-id sleep 1 && feh --bg-fill /home/kim/Pictures/wallpapers/aishot-3263.jpg
-exec pulseaudio --start --exit-idle-time=-1 # fix firefox audio problems
+# Wallpaper from the ArchPapers clone (repos.txt). --bg-max fits the whole image,
+# letterboxed in #171718, on any number of monitors.
+exec --no-startup-id sleep 1 && feh --no-fehbg --bg-max --image-bg '#171718' ~/Pictures/ArchPapers/img/5.png
+# Monitor layout and mouse settings are per machine: see i3/hosts/
 
 #############################
 # KEY BINDS
@@ -301,9 +300,13 @@ bindsym $mod+Ctrl+c exec --no-startup-id dunstctl close-all
 bindsym $mod+Shift+grave exec --no-startup-id dunstctl history-pop
 bindsym $mod+Ctrl+grave exec --no-startup-id dunstctl context
 
-#############################
-# MONITOR ASSIGNMENT
-#############################
-workspace 10 output DP-2
-
 exec --no-startup-id /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1
+
+#############################
+# PER-MACHINE
+#############################
+# Monitors, input devices, laptop keys and workspace-to-output assignments live
+# in i3/hosts/<uname -n>.conf. Every machine needs its own file: a missing one
+# is reported as a config error. (`uname -n`, not `hostname`: the hostname
+# binary comes from inetutils, which a base Arch install doesn't have.)
+include ~/.config/i3/hosts/`uname -n`.conf

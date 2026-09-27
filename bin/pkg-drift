@@ -1,0 +1,32 @@
+#!/bin/bash
+# pkg-drift — compare this machine's packages with the dotfiles package lists
+# (packages/common.txt + packages/<uname -n>.txt).
+#
+# Prints packages that are explicitly installed but in no list (add them to the
+# right list, or uninstall them) and packages that are listed but not installed
+# (run ./setup.sh). No output and exit 0 means the lists match the machine.
+
+set -euo pipefail
+
+dotfiles="${DOTFILEDIR:-$(dirname "$(dirname "$(readlink -f "$0")")")}"
+host="$(uname -n)"
+lists=("$dotfiles/packages/common.txt" "$dotfiles/packages/$host.txt")
+
+for list in "${lists[@]}"; do
+    [[ -f $list ]] || { echo "pkg-drift: no such list: $list" >&2; exit 2; }
+done
+
+wanted=$(sed -e 's/#.*//' -e 's/[[:space:]]//g' -e '/^$/d' "${lists[@]}" | sort -u)
+mapfile -t unlisted < <(comm -23 <(pacman -Qqe | sort) <(printf '%s\n' "$wanted"))
+mapfile -t missing < <(comm -13 <(pacman -Qq | sort) <(printf '%s\n' "$wanted"))
+
+if (( ${#unlisted[@]} )); then
+    echo "Installed explicitly but not in packages/common.txt or packages/$host.txt:"
+    printf '  %s\n' "${unlisted[@]}"
+fi
+if (( ${#missing[@]} )); then
+    echo "Listed but not installed (run ./setup.sh):"
+    printf '  %s\n' "${missing[@]}"
+fi
+
+(( ${#unlisted[@]} == 0 && ${#missing[@]} == 0 ))

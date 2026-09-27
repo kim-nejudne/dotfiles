@@ -1,0 +1,10 @@
+export XDG_SESSION_TYPE=x11
+export EDITOR=nvim
+
+# Per-host X resources (e.g. Xft.dpi for the laptop panel) live next to this
+# file as x11/<uname -n>.Xresources. GDM merges ~/.Xresources *after* sourcing
+# this file, so a key set in both places ends up with the ~/.Xresources value:
+# keep host files to keys that ~/.Xresources doesn't set.
+host_xresources="$(dirname "$(readlink -f "$HOME/.xprofile")")/$(uname -n).Xresources"
+[ -r "$host_xresources" ] && xrdb -nocpp -merge "$host_xresources"
+unset host_xresources

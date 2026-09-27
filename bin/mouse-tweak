@@ -1,0 +1,607 @@
+#!/usr/bin/env python3
+"""mouse-tweak — adjust pointer speed and cursor theme/size on X11.
+
+Two modes:
+    mouse-tweak            open the GTK3 GUI
+    mouse-tweak --apply    re-assert saved settings headlessly, then exit
+
+The --apply mode is what makes settings survive a reboot without touching the
+root-owned /etc/X11/xorg.conf.d config. It is wired into i3's exec_always.
+"""
+
+import configparser
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+HOME = Path.home()
+CONFIG_FILE = HOME / ".config" / "mouse-tweak" / "settings.ini"
+
+XRESOURCES = HOME / ".Xresources"
+GTK3_INI = HOME / ".config" / "gtk-3.0" / "settings.ini"
+GTK4_INI = HOME / ".config" / "gtk-4.0" / "settings.ini"
+ICONS_DEFAULT = HOME / ".icons" / "default" / "index.theme"
+
+ICON_DIRS = [
+    Path("/usr/share/icons"),
+    HOME / ".icons",
+    HOME / ".local/share/icons",
+]
+
+P_SPEED = "libinput Accel Speed"
+P_SPEED_DEF = "libinput Accel Speed Default"
+P_PROFILE = "libinput Accel Profile Enabled"
+P_PROFILE_DEF = "libinput Accel Profile Enabled Default"
+
+# libinput's profile property is a 3-slot mask: adaptive, flat, custom.
+PROFILE_MASKS = {"adaptive": ("1", "0", "0"), "flat": ("0", "1", "0")}
+
+CURSOR_SIZES = [16, 24, 32, 40, 48, 64, 72, 96, 128]
+
+
+# --------------------------------------------------------------------------
+# xinput
+# --------------------------------------------------------------------------
+
+PROP_RE = re.compile(r"^\s*(.+?)\s+\((\d+)\):\s*(.*)$")
+
+
+def run(cmd):
+    """Run a command, returning stdout. Returns None on failure."""
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return r.stdout if r.returncode == 0 else None
+
+
+def get_props(dev_id):
+    """Return {property_name: raw_value_string} for an xinput device."""
+    out = run(["xinput", "list-props", str(dev_id)])
+    if out is None:
+        return {}
+    props = {}
+    for line in out.splitlines():
+        m = PROP_RE.match(line)
+        if m:
+            props[m.group(1).strip()] = m.group(3).strip()
+    return props
+
+
+class Device:
+    def __init__(self, dev_id, name, props):
+        self.id = dev_id
+        self.name = name
+        self.props = props
+
+    @property
+    def speed(self):
+        try:
+            return float(self.props.get(P_SPEED, "0"))
+        except ValueError:
+            return 0.0
+
+    @property
+    def default_speed(self):
+        try:
+            return float(self.props.get(P_SPEED_DEF, "0"))
+        except ValueError:
+            return 0.0
+
+    def _profile_from(self, key):
+        vals = [v.strip() for v in self.props.get(key, "").split(",")]
+        # slot 1 is "flat"; anything else we surface as adaptive
+        if len(vals) >= 2 and vals[1] == "1":
+            return "flat"
+        return "adaptive"
+
+    @property
+    def profile(self):
+        return self._profile_from(P_PROFILE)
+
+    @property
+    def default_profile(self):
+        return self._profile_from(P_PROFILE_DEF)
+
+    def set_speed(self, value):
+        value = max(-1.0, min(1.0, float(value)))
+        ok = run(["xinput", "set-prop", str(self.id), P_SPEED, f"{value:.3f}"])
+        if ok is not None:
+            self.props[P_SPEED] = f"{value:.6f}"
+        return ok is not None
+
+    def set_profile(self, profile):
+        mask = PROFILE_MASKS.get(profile)
+        if not mask:
+            return False
+        ok = run(["xinput", "set-prop", str(self.id), P_PROFILE, *mask])
+        if ok is not None:
+            self.props[P_PROFILE] = ", ".join(mask)
+        return ok is not None
+
+
+def list_devices():
+    """Every xinput device exposing a libinput accel-speed knob."""
+    out = run(["xinput", "list", "--id-only"])
+    if out is None:
+        return []
+    devices = []
+    for raw in out.splitlines():
+        dev_id = raw.strip()
+        if not dev_id.isdigit():
+            continue
+        props = get_props(dev_id)
+        if P_SPEED not in props:
+            continue
+        name = run(["xinput", "list", "--name-only", dev_id])
+        devices.append(Device(dev_id, (name or f"device {dev_id}").strip(), props))
+    return devices
+
+
+# --------------------------------------------------------------------------
+# cursor themes
+# --------------------------------------------------------------------------
+
+
+def list_cursor_themes():
+    themes = set()
+    for base in ICON_DIRS:
+        if not base.is_dir():
+            continue
+        try:
+            for entry in base.iterdir():
+                if (entry / "cursors").is_dir():
+                    themes.add(entry.name)
+        except OSError:
+            continue
+    return sorted(themes, key=str.lower)
+
+
+# --------------------------------------------------------------------------
+# config file
+# --------------------------------------------------------------------------
+
+
+def load_config():
+    cp = configparser.ConfigParser()
+    cp.optionxform = str
+    if CONFIG_FILE.exists():
+        try:
+            cp.read(CONFIG_FILE)
+        except configparser.Error:
+            pass
+    return cp
+
+
+def save_config(cp):
+    CONFIG_FILE.parent.mkdir(parents=True, exist_ok=True)
+    with open(CONFIG_FILE, "w") as fh:
+        cp.write(fh)
+
+
+def dev_section(name):
+    return f"device:{name}"
+
+
+# --------------------------------------------------------------------------
+# line-wise config editing
+#
+# Deliberately NOT configparser: round-tripping ~/.config/gtk-3.0/settings.ini
+# through it would strip comments and reorder the 14 unrelated keys already
+# there (gtk-theme-name, the gtk-xft-* block, ...).
+# --------------------------------------------------------------------------
+
+
+def backup_once(path):
+    bak = path.with_suffix(path.suffix + ".bak")
+    if path.exists() and not bak.exists():
+        try:
+            shutil.copy2(path, bak)
+        except OSError:
+            pass
+
+
+def upsert(path, key, value, sep="=", section=None):
+    """Set `key<sep>value` in `path`, preserving everything else verbatim."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    backup_once(path)
+
+    new_line = f"{key}{sep}{value}"
+    lines = []
+    if path.exists():
+        lines = path.read_text().splitlines()
+
+    pattern = re.compile(r"^\s*" + re.escape(key) + r"\s*" + re.escape(sep.strip()) + r"\s*")
+    for i, line in enumerate(lines):
+        if pattern.match(line):
+            lines[i] = new_line
+            path.write_text("\n".join(lines) + "\n")
+            return
+
+    # key absent — insert under the section header, or append
+    if section:
+        header = f"[{section}]"
+        for i, line in enumerate(lines):
+            if line.strip() == header:
+                lines.insert(i + 1, new_line)
+                path.write_text("\n".join(lines) + "\n")
+                return
+        if lines and lines[-1].strip():
+            lines.append("")
+        lines.extend([header, new_line])
+    else:
+        lines.append(new_line)
+
+    path.write_text("\n".join(lines) + "\n")
+
+
+def write_cursor_files(theme, size):
+    """Write theme+size to all four locations so the toolkits finally agree."""
+    upsert(XRESOURCES, "Xcursor.theme", theme, sep=": ")
+    upsert(XRESOURCES, "Xcursor.size", str(size), sep=": ")
+
+    for ini in (GTK3_INI, GTK4_INI):
+        upsert(ini, "gtk-cursor-theme-name", theme, sep="=", section="Settings")
+        upsert(ini, "gtk-cursor-theme-size", str(size), sep="=", section="Settings")
+
+    backup_once(ICONS_DEFAULT)
+    ICONS_DEFAULT.parent.mkdir(parents=True, exist_ok=True)
+    ICONS_DEFAULT.write_text(
+        "[Icon Theme]\n"
+        f"Name=Default\n"
+        f"Comment=Default cursor theme\n"
+        f"Inherits={theme}\n"
+    )
+
+
+def apply_cursor_live():
+    """Nudge X to pick up the new cursor. Returns a human-readable caveat."""
+    if XRESOURCES.exists():
+        run(["xrdb", "-merge", str(XRESOURCES)])
+    if shutil.which("xsetroot"):
+        run(["xsetroot", "-cursor_name", "left_ptr"])
+        return "Cursor saved. Restart apps or re-login to see it everywhere."
+    return ("Cursor saved. Restart apps or re-login to see it "
+            "(install xorg-xsetroot for a live root-window refresh).")
+
+
+def read_current_cursor():
+    """Best-effort read of the cursor theme/size already configured."""
+    theme, size = None, None
+    if XRESOURCES.exists():
+        for line in XRESOURCES.read_text().splitlines():
+            m = re.match(r"^\s*Xcursor\.theme\s*:\s*(\S+)", line)
+            if m:
+                theme = m.group(1)
+            m = re.match(r"^\s*Xcursor\.size\s*:\s*(\d+)", line)
+            if m:
+                size = int(m.group(1))
+    return theme, size
+
+
+# --------------------------------------------------------------------------
+# headless apply
+# --------------------------------------------------------------------------
+
+
+def do_apply():
+    if not os.environ.get("DISPLAY"):
+        print("mouse-tweak: no DISPLAY, nothing to apply", file=sys.stderr)
+        return 1
+    if not shutil.which("xinput"):
+        print("mouse-tweak: xinput not found", file=sys.stderr)
+        return 1
+
+    cp = load_config()
+    devices = {d.name: d for d in list_devices()}
+
+    applied = 0
+    for section in cp.sections():
+        if not section.startswith("device:"):
+            continue
+        name = section.split(":", 1)[1]
+        dev = devices.get(name)
+        if dev is None:
+            continue
+        if cp.has_option(section, "profile"):
+            dev.set_profile(cp.get(section, "profile"))
+        if cp.has_option(section, "accel_speed"):
+            try:
+                dev.set_speed(float(cp.get(section, "accel_speed")))
+                applied += 1
+            except ValueError:
+                pass
+
+    if cp.has_section("cursor"):
+        apply_cursor_live()
+
+    print(f"mouse-tweak: applied settings for {applied} device(s)")
+    return 0
+
+
+# --------------------------------------------------------------------------
+# GUI
+# --------------------------------------------------------------------------
+
+
+def run_gui():
+    import gi
+
+    gi.require_version("Gtk", "3.0")
+    from gi.repository import GLib, Gtk
+
+    devices = list_devices()
+    if not devices:
+        dlg = Gtk.MessageDialog(
+            message_type=Gtk.MessageType.ERROR,
+            buttons=Gtk.ButtonsType.CLOSE,
+            text="No adjustable pointer devices found",
+        )
+        dlg.format_secondary_text(
+            "No xinput device exposes a 'libinput Accel Speed' property."
+        )
+        dlg.run()
+        dlg.destroy()
+        return 1
+
+    cp = load_config()
+    themes = list_cursor_themes()
+
+    # xinput returns devices in id order, which can put a keyboard's pointer
+    # function ahead of the actual mouse. Prefer a device we already have
+    # saved settings for, then one that names itself a mouse.
+    def preference(dev):
+        return (
+            0 if cp.has_section(dev_section(dev.name)) else 1,
+            0 if "mouse" in dev.name.lower() else 1,
+            dev.name.lower(),
+        )
+
+    devices.sort(key=preference)
+
+    class Window(Gtk.Window):
+        def __init__(self):
+            super().__init__(title="Mouse & Cursor")
+            self.set_border_width(18)
+            self.set_resizable(False)
+            self.loading = True
+
+            grid = Gtk.Grid(row_spacing=10, column_spacing=12)
+            self.add(grid)
+            row = 0
+
+            # ---- pointer ------------------------------------------------
+            grid.attach(self._heading("Pointer"), 0, row, 3, 1)
+            row += 1
+
+            grid.attach(self._label("Device"), 0, row, 1, 1)
+            self.dev_combo = Gtk.ComboBoxText()
+            for d in devices:
+                self.dev_combo.append_text(d.name)
+            self.dev_combo.set_active(0)
+            self.dev_combo.connect("changed", self.on_device_changed)
+            grid.attach(self.dev_combo, 1, row, 2, 1)
+            row += 1
+
+            grid.attach(self._label("Speed"), 0, row, 1, 1)
+            self.speed = Gtk.Scale.new_with_range(
+                Gtk.Orientation.HORIZONTAL, -1.0, 1.0, 0.05
+            )
+            self.speed.set_size_request(280, -1)
+            self.speed.set_value_pos(Gtk.PositionType.RIGHT)
+            self.speed.set_digits(2)
+            for mark in (-1.0, 0.0, 1.0):
+                self.speed.add_mark(mark, Gtk.PositionType.BOTTOM, None)
+            self.speed.connect("value-changed", self.on_speed_changed)
+            grid.attach(self.speed, 1, row, 2, 1)
+            row += 1
+
+            grid.attach(self._label("Profile"), 0, row, 1, 1)
+            self.rb_adaptive = Gtk.RadioButton.new_with_label(None, "Adaptive")
+            self.rb_flat = Gtk.RadioButton.new_with_label_from_widget(
+                self.rb_adaptive, "Flat"
+            )
+            self.rb_adaptive.connect("toggled", self.on_profile_changed)
+            box = Gtk.Box(spacing=12)
+            box.pack_start(self.rb_adaptive, False, False, 0)
+            box.pack_start(self.rb_flat, False, False, 0)
+            grid.attach(box, 1, row, 2, 1)
+            row += 1
+
+            grid.attach(Gtk.Separator(), 0, row, 3, 1)
+            row += 1
+
+            # ---- cursor -------------------------------------------------
+            grid.attach(self._heading("Cursor"), 0, row, 3, 1)
+            row += 1
+
+            grid.attach(self._label("Theme"), 0, row, 1, 1)
+            self.theme_combo = Gtk.ComboBoxText()
+            for t in themes:
+                self.theme_combo.append_text(t)
+            grid.attach(self.theme_combo, 1, row, 2, 1)
+            row += 1
+
+            grid.attach(self._label("Size"), 0, row, 1, 1)
+            self.size = Gtk.Scale.new_with_range(
+                Gtk.Orientation.HORIZONTAL, 0, len(CURSOR_SIZES) - 1, 1
+            )
+            self.size.set_size_request(280, -1)
+            self.size.set_draw_value(False)
+            for i, px in enumerate(CURSOR_SIZES):
+                self.size.add_mark(i, Gtk.PositionType.BOTTOM, str(px))
+            self.size.connect("value-changed", self.on_size_changed)
+            grid.attach(self.size, 1, row, 1, 1)
+            self.size_label = Gtk.Label(label="48 px", xalign=0)
+            grid.attach(self.size_label, 2, row, 1, 1)
+            row += 1
+
+            # ---- status + buttons ---------------------------------------
+            self.status = Gtk.Label(xalign=0)
+            self.status.set_line_wrap(True)
+            self.status.set_max_width_chars(46)
+            grid.attach(self.status, 0, row, 3, 1)
+            row += 1
+
+            btns = Gtk.Box(spacing=8)
+            btns.set_halign(Gtk.Align.END)
+            reset = Gtk.Button(label="Reset Device Defaults")
+            reset.connect("clicked", self.on_reset)
+            save = Gtk.Button(label="Save & Apply")
+            save.get_style_context().add_class("suggested-action")
+            save.connect("clicked", self.on_save)
+            btns.pack_start(reset, False, False, 0)
+            btns.pack_start(save, False, False, 0)
+            grid.attach(btns, 0, row, 3, 1)
+
+            self.load_cursor_state(themes)
+            self.load_device_state()
+            self.loading = False
+            self.set_status("Speed applies instantly. Cursor needs an app restart.")
+
+        # -- helpers ------------------------------------------------------
+        @staticmethod
+        def _heading(text):
+            lbl = Gtk.Label(xalign=0)
+            lbl.set_markup(f"<b>{text}</b>")
+            return lbl
+
+        @staticmethod
+        def _label(text):
+            return Gtk.Label(label=text, xalign=0)
+
+        def set_status(self, text):
+            self.status.set_markup(
+                f"<small>{GLib.markup_escape_text(text)}</small>"
+            )
+
+        @property
+        def device(self):
+            return devices[self.dev_combo.get_active()]
+
+        # -- state loading ------------------------------------------------
+        def load_device_state(self):
+            dev = self.device
+            section = dev_section(dev.name)
+            speed = dev.speed
+            profile = dev.profile
+            if cp.has_section(section):
+                if cp.has_option(section, "accel_speed"):
+                    try:
+                        speed = float(cp.get(section, "accel_speed"))
+                    except ValueError:
+                        pass
+                if cp.has_option(section, "profile"):
+                    profile = cp.get(section, "profile")
+            self.speed.set_value(speed)
+            (self.rb_flat if profile == "flat" else self.rb_adaptive).set_active(True)
+
+        def load_cursor_state(self, themes):
+            theme, size = read_current_cursor()
+            if cp.has_section("cursor"):
+                theme = cp.get("cursor", "theme", fallback=theme)
+                try:
+                    size = int(cp.get("cursor", "size", fallback=size or 48))
+                except (ValueError, TypeError):
+                    pass
+            if theme in themes:
+                self.theme_combo.set_active(themes.index(theme))
+            elif themes:
+                self.theme_combo.set_active(0)
+
+            size = size or 48
+            nearest = min(range(len(CURSOR_SIZES)),
+                          key=lambda i: abs(CURSOR_SIZES[i] - size))
+            self.size.set_value(nearest)
+            self.size_label.set_text(f"{CURSOR_SIZES[nearest]} px")
+
+        # -- handlers -----------------------------------------------------
+        def on_device_changed(self, _w):
+            if self.loading:
+                return
+            self.loading = True
+            self.load_device_state()
+            self.loading = False
+            self.set_status(f"Editing {self.device.name}.")
+
+        def on_speed_changed(self, scale):
+            if self.loading:
+                return
+            value = scale.get_value()
+            if self.device.set_speed(value):
+                self.set_status(f"Speed {value:+.2f} applied to {self.device.name}.")
+            else:
+                self.set_status("Failed to set speed (xinput error).")
+
+        def on_profile_changed(self, _w):
+            if self.loading:
+                return
+            profile = "flat" if self.rb_flat.get_active() else "adaptive"
+            if self.device.set_profile(profile):
+                self.set_status(f"Profile set to {profile}.")
+            else:
+                self.set_status("Failed to set profile (xinput error).")
+
+        def on_size_changed(self, scale):
+            px = CURSOR_SIZES[int(round(scale.get_value()))]
+            self.size_label.set_text(f"{px} px")
+
+        def on_reset(self, _w):
+            dev = self.device
+            self.loading = True
+            self.speed.set_value(dev.default_speed)
+            default_profile = dev.default_profile
+            (self.rb_flat if default_profile == "flat"
+             else self.rb_adaptive).set_active(True)
+            self.loading = False
+            dev.set_speed(dev.default_speed)
+            dev.set_profile(default_profile)
+            self.set_status(
+                f"{dev.name} reset to driver defaults "
+                f"({dev.default_speed:+.2f}, {default_profile}). "
+                "Not saved yet."
+            )
+
+        def on_save(self, _w):
+            dev = self.device
+            section = dev_section(dev.name)
+            if not cp.has_section(section):
+                cp.add_section(section)
+            cp.set(section, "accel_speed", f"{self.speed.get_value():.2f}")
+            cp.set(section, "profile",
+                   "flat" if self.rb_flat.get_active() else "adaptive")
+
+            theme = self.theme_combo.get_active_text()
+            px = CURSOR_SIZES[int(round(self.size.get_value()))]
+            if theme:
+                if not cp.has_section("cursor"):
+                    cp.add_section("cursor")
+                cp.set("cursor", "theme", theme)
+                cp.set("cursor", "size", str(px))
+                write_cursor_files(theme, px)
+
+            save_config(cp)
+            note = apply_cursor_live() if theme else "Saved."
+            self.set_status(f"Saved to {CONFIG_FILE}. {note}")
+
+    win = Window()
+    win.connect("destroy", Gtk.main_quit)
+    win.show_all()
+    Gtk.main()
+    return 0
+
+
+def main():
+    if "--apply" in sys.argv[1:]:
+        return do_apply()
+    if any(a in ("-h", "--help") for a in sys.argv[1:]):
+        print(__doc__)
+        return 0
+    return run_gui()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

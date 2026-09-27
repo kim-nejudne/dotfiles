@@ -1,75 +1,70 @@
-# KIM's setup guide
+# Kim's setup
 
-## Do the following in order
+Arch Linux + i3 (X11) on two machines, **kim-desktop** and **kim-laptop**, kept identical from this repo.
 
-### login to git
+| What | Where in the repo | How it gets onto a machine |
+| --- | --- | --- |
+| Packages (repo + AUR) | `packages/common.txt` + `packages/<host>.txt` | `./setup.sh` |
+| Node toolchain (Volta) | `packages/volta.txt` | `./setup.sh` |
+| `/etc` files | `system/common/`, `system/<host>/` | `./setup.sh` (copied with sudo) |
+| Services, groups, shell | lists at the top of `setup.sh` | `./setup.sh` |
+| Config files | everything else | `./create-dotfiles-symlinks.sh` (symlinks, so edits are live) |
+| Personal repos | `repos.txt` | `./setup.sh` |
+| Secrets, logins | **never in git**: your password manager | by hand, once per machine |
 
--`git config --global user.email "***REMOVED***"`
+`<host>` is `uname -n`. Differences between the machines live in `packages/<host>.txt`, `system/<host>/`, `i3/hosts/<host>.conf` and (optionally) `x11/<host>.Xresources`.
 
--`git config --global user.name "kim-nejudne"`
+## Setting up a new machine
 
-### setup ssh
+### 1. Install Arch with `archinstall`
 
--`ssh-keygen -t ed25519 -C "***REMOVED***"`
+- **Disk**: btrfs with the default subvolumes and zstd compression. On the laptop, turn on **disk encryption (LUKS)**, since it leaves the house with client code and credentials on it.
+- **Bootloader**: systemd-boot. **Swap**: zram.
+- **Hostname**: `kim-laptop` (it must match `packages/<host>.txt`).
+- **User** `kim` with sudo. Pick a **new** root password.
+- **Profile**: Minimal (`setup.sh` installs X, GDM and i3 from the package lists).
+- **Network**: NetworkManager. **Audio**: pipewire.
+- **Timezone** Asia/Manila, **locale** en_US.UTF-8.
+- **Additional packages**: `git openssh github-cli`
 
--`eval "$(ssh-agent -s)"`
-
--`ssh-add ~/.ssh/id_ed25519`
-
--`cat ~/.ssh/id_ed25519.pub`
-
-### install stuff
-
-`sudo pacman -S xclip luarocks zsh man alacritty neovim fzf ripgrep exa bat lxappearance pavucontrol nvidia-settings nitrogen dunst pamixer ksnip rofi i3 i3blocks lua-language-server pcmanfm fd cargo`
-
-### install yay
-
-`pacman -S --needed git base-devel && git clone https://aur.archlinux.org/yay.git && cd yay && makepkg -si`
-
-### install packages from yay
-
--`yay -S picom onefetch feh nordic-theme ttf-jetbrains-mono-nerd fastfetch arc-gtk-theme arc-icon-theme figlet lolcat figlet-fonts-extra vimix-gtk-themes vimix-icon-theme vimix-cursors gtk-engine-murrine`
-
-### oh-my-zsh
-
--`sh -c "$(curl -fsSL https://raw.github.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"`
-
--`git clone https://github.com/zsh-users/zsh-autosuggestions ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-autosuggestions`
-
--`git clone https://github.com/zsh-users/zsh-syntax-highlighting.git ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting`
-
-### volta
-
--`curl https://get.volta.sh | bash`
-
-### node globals
-
--`npm i -g markdownlint-cli typescript neovim eslint eslint_d`
-
-### copy dotfiles repo
-
--`cd ~ && git clone git@github.com:kim-nejudne/dotfiles.git`
-
-### copy personal-notes repo
-
-`cd ~/Documents && git clone git@github.com:kim-nejudne/personal-notes.git`
-
-### copy scripts repo
-
-`cd ~/Documents && git clone git@github.com:kim-nejudne/my-scripts.git`
-
-### Mouse settings
-
-`sudo nvim /etc/X11/xorg.conf.d/99-libinput-custom-config.conf`
+### 2. First boot (TTY)
 
 ```sh
-Section "InputClass"
-    Identifier "Mouse Settings"
-    MatchDriver "libinput"
-    MatchProduct "Cestus 310 OpticalMouse"
-        # e.g., "Logitech USB Receiver" or "Glorious Model O"
-    Option "AccelSpeed" "-1" # Adjust this value between -1 and 1
-    Option "AccelProfile" "flat"
-        # Optional: to disable acceleration entirely (1:1 movement)
-EndSection
+nmtui                                  # join Wi-Fi
+ssh-keygen -t ed25519                  # a NEW key for this machine; never copy another machine's key
+gh auth login                          # choose SSH; it uploads the key to GitHub
+git clone git@github.com:kim-nejudne/dotfiles.git ~/Documents/dotfiles
+cd ~/Documents/dotfiles
+./setup.sh --dry-run                   # optional: see what it's going to do
+./setup.sh
+reboot
 ```
+
+In GDM, click the gear and pick **i3** once; GDM remembers it.
+
+`setup.sh` is safe to re-run at any point: it only changes what differs from the repo. If GitHub SSH isn't working yet, it skips the private repo clones and says so; re-run it once the key works.
+
+### 3. By hand, once per machine
+
+These are deliberately not automated: they're credentials or per-device.
+
+- Sign in to Chrome/Brave/Firefox (sync brings bookmarks and extensions), Slack, Zoom.
+- `claude` and log in. Reinstall skills: `~/.claude/skills` entries point into `~/.agents/skills`, which isn't in this repo.
+- Secrets: `install -Dm600 secrets.zsh.example ~/.config/zsh/secrets.zsh`, then fill in the values from your password manager.
+- Printer: add it once in CUPS (http://localhost:631).
+- VPN: generate **new** Surfshark WireGuard configs for this device into `/etc/wireguard/`. Don't copy another machine's private keys.
+- Optional CLIs that come from vendor installers: Antigravity (`agy`), GitHub Copilot CLI.
+- **Client engagement repos**: clone each one by hand, with that engagement's own credentials (its own SSH key, account and remote). They're kept out of `repos.txt` on purpose, and never share a key or account between engagements.
+
+### 4. Laptop tuning after the first login
+
+- **Monitors**: set each layout up once with `arandr`, then save it with `autorandr --save mobile` (panel only) or `autorandr --save docked`. i3 applies the matching profile at login.
+- **HiDPI**: if text is too small, create `x11/kim-laptop.Xresources` with e.g. `Xft.dpi: 144`, then log out and back in. Only put keys there that `x11/.Xresources` doesn't set: GDM loads that file last, so its values win.
+- **Touchpad**: `system/kim-laptop/etc/X11/xorg.conf.d/30-touchpad.conf` (tap to click, disable while typing). Re-run `./setup.sh` after editing it, then log out and back in.
+
+## Keeping the machines in sync
+
+- **Config**: commit and push on one machine, `git pull` on the other. Symlinked files are live right away; reload i3 with `$mod+Shift+r`, or open a new shell for zsh.
+- **Packages**: install things as usual with `yay`. Every now and then run `pkg-drift`: it lists packages installed but not in any list (add them to `packages/common.txt` or `packages/<host>.txt`, or uninstall them) and packages listed but not installed. Commit, and the other machine picks them up with `./setup.sh`.
+- **Links**: some apps save by replacing a file (LXAppearance, `xdg-mime`, flameshot), which turns the symlink back into a plain file. `./create-dotfiles-symlinks.sh --check` reports that; copy the new file into the repo, then run `./create-dotfiles-symlinks.sh` to link it again.
+- **New config file**: put it in the repo and add a `"repo path|target"` line to `LINKS` in `create-dotfiles-symlinks.sh`. Anything a target path replaces is moved aside to `<target>.pre-dotfiles`, never deleted.

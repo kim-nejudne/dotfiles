@@ -1,39 +1,119 @@
 #!/bin/bash
+# Symlink this repo's config files into place. Safe to re-run.
+#
+#   ./create-dotfiles-symlinks.sh          create or repair every link below
+#   ./create-dotfiles-symlinks.sh --check  only report links that are missing or wrong
+#
+# A real file or directory already sitting at a target is moved aside to
+# <target>.pre-dotfiles, never deleted. Some tools save by replacing the file
+# (LXAppearance, xdg-mime, flameshot), which turns a symlink back into a plain
+# file; --check reports that, and a normal run links it again.
+#
+# To deploy a new file, add a "repo path|target" line to LINKS.
 
-HOMEDOTS=(".vimrc" ".zshrc" ".vsnip" ".tmux.conf")
-CONFIGDOTS=("picom.conf" "alacritty" "i3" "i3blocks" "dunst" "nvim" "rofi")
-CONFIGDIR="${HOME}/.config"
+set -euo pipefail
+
 DOTFILEDIR="${DOTFILEDIR:-${HOME}/Documents/dotfiles}"
+CONFIGDIR="${HOME}/.config"
+
+LINKS=(
+  # shell, editors, terminal multiplexer
+  ".zshrc|${HOME}/.zshrc"
+  ".vimrc|${HOME}/.vimrc"
+  ".vsnip|${HOME}/.vsnip"
+  ".tmux.conf|${HOME}/.tmux.conf"
+  "nvim|${CONFIGDIR}/nvim"
+
+  # X session and desktop
+  "x11/.xprofile|${HOME}/.xprofile"
+  "x11/.Xresources|${HOME}/.Xresources"
+  "i3|${CONFIGDIR}/i3"
+  "i3blocks|${CONFIGDIR}/i3blocks"
+  "picom.conf|${CONFIGDIR}/picom.conf"
+  "dunst|${CONFIGDIR}/dunst"
+  "rofi|${CONFIGDIR}/rofi"
+  "alacritty|${CONFIGDIR}/alacritty"
+  "feh|${CONFIGDIR}/feh"
+  "flameshot|${CONFIGDIR}/flameshot"
+  "yazi|${CONFIGDIR}/yazi"
+  "mouse-tweak|${CONFIGDIR}/mouse-tweak"
+
+  # GTK theme and cursor
+  "gtk/.gtkrc-2.0|${HOME}/.gtkrc-2.0"
+  "gtk/gtk-3.0/settings.ini|${CONFIGDIR}/gtk-3.0/settings.ini"
+  "gtk/gtk-4.0/settings.ini|${CONFIGDIR}/gtk-4.0/settings.ini"
+  "gtk/icons-default/index.theme|${HOME}/.icons/default/index.theme"
+
+  # default apps and user dirs
+  "xdg/mimeapps.list|${CONFIGDIR}/mimeapps.list"
+  "xdg/user-dirs.dirs|${CONFIGDIR}/user-dirs.dirs"
+
+  # git
+  "git/.gitconfig|${HOME}/.gitconfig"
+  "git/ignore|${CONFIGDIR}/git/ignore"
+
+  # helper scripts (linked one by one: ~/.local/bin also holds installer-managed binaries)
+  "bin/mouse-tweak|${HOME}/.local/bin/mouse-tweak"
+  "bin/yazi-filemanager1|${HOME}/.local/bin/yazi-filemanager1"
+  "bin/pkg-drift|${HOME}/.local/bin/pkg-drift"
+  "dbus/org.freedesktop.FileManager1.service|${HOME}/.local/share/dbus-1/services/org.freedesktop.FileManager1.service"
+
+  # Claude Code (settings.json is copied by setup.sh instead: Claude Code rewrites it)
+  "claude/CLAUDE.md|${HOME}/.claude/CLAUDE.md"
+  "claude/RTK.md|${HOME}/.claude/RTK.md"
+)
+
+check_only=false
+case "${1-}" in
+  "") ;;
+  --check) check_only=true ;;
+  *) echo "usage: ${0##*/} [--check]" >&2; exit 2 ;;
+esac
 
 if [[ ! -d "$DOTFILEDIR" ]]; then
   echo "Dotfiles directory '$DOTFILEDIR' does not exist." >&2
   exit 1
 fi
 
-for DOT in "${HOMEDOTS[@]}"
-do
-  TARGET="${HOME}/${DOT}"
-  SOURCE="${DOTFILEDIR}/${DOT}"
-  echo "Creating symlink for ${DOT}..."
+status=0
+for entry in "${LINKS[@]}"; do
+  src="${DOTFILEDIR}/${entry%%|*}"
+  dest="${entry#*|}"
 
-  if [[ -L "$TARGET" || -d "$TARGET" || -f "$TARGET" ]]; then
-    rm -rf "$TARGET" && echo "Deleted existing $TARGET"
+  if [[ ! -e "$src" ]]; then
+    echo "missing in repo: $src" >&2
+    status=1
+    continue
   fi
 
-  ln -s "$SOURCE" "$TARGET" && echo "Symlinked $SOURCE -> $TARGET"
-  echo
-done
-
-for DOT in "${CONFIGDOTS[@]}"
-do
-  TARGET="${CONFIGDIR}/${DOT}"
-  SOURCE="${DOTFILEDIR}/${DOT}"
-  echo "Creating symlink for ${DOT}..."
-
-  if [[ -L "$TARGET" || -d "$TARGET" || -f "$TARGET" ]]; then
-    rm -rf "$TARGET" && echo "Deleted existing $TARGET"
+  if [[ -L "$dest" && "$(readlink "$dest")" == "$src" ]]; then
+    continue
   fi
 
-  ln -s "$SOURCE" "$TARGET" && echo "Symlinked $SOURCE -> $TARGET"
-  echo
+  if $check_only; then
+    if [[ -L "$dest" ]]; then
+      echo "wrong link:  $dest -> $(readlink "$dest")"
+    elif [[ -e "$dest" ]]; then
+      echo "not a link:  $dest"
+    else
+      echo "missing:     $dest"
+    fi
+    status=1
+    continue
+  fi
+
+  mkdir -p "$(dirname "$dest")"
+  if [[ -L "$dest" ]]; then
+    # A symlink pointing somewhere else: replacing it loses nothing.
+    rm "$dest"
+  elif [[ -e "$dest" ]]; then
+    backup="${dest}.pre-dotfiles"
+    [[ -e "$backup" ]] && backup="${backup}.$(date +%Y%m%d-%H%M%S)"
+    mv "$dest" "$backup"
+    echo "moved aside: $dest -> $backup"
+  fi
+  ln -s "$src" "$dest"
+  echo "linked:      $dest -> $src"
 done
+
+exit "$status"

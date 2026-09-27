@@ -1,0 +1,111 @@
+#!/usr/bin/python3
+"""Minimal org.freedesktop.FileManager1 D-Bus service backed by Yazi.
+
+Chrome/Chromium (and other apps) call this interface for "Show in folder".
+The stock service file launches Nautilus; this one launches Yazi in a
+terminal instead. Activated on demand via the matching .service file;
+exits when idle.
+"""
+import signal
+import subprocess
+import sys
+
+# Auto-reap terminal launcher processes so this service never accumulates
+# zombies.
+signal.signal(signal.SIGCHLD, signal.SIG_IGN)
+
+import gi
+gi.require_version("Gio", "2.0")
+gi.require_version("GLib", "2.0")
+from gi.repository import Gio, GLib  # noqa: E402
+
+BUS_NAME = "org.freedesktop.FileManager1"
+OBJECT_PATH = "/org/freedesktop/FileManager1"
+IDLE_TIMEOUT_S = 15
+TERMINAL = ["/usr/bin/alacritty", "-e"]
+YAZI = "/usr/bin/yazi"
+
+INTROSPECTION_XML = """
+<node>
+  <interface name='org.freedesktop.FileManager1'>
+    <method name='ShowFolders'>
+      <arg type='as' name='URIs' direction='in'/>
+      <arg type='s' name='StartupId' direction='in'/>
+    </method>
+    <method name='ShowItems'>
+      <arg type='as' name='URIs' direction='in'/>
+      <arg type='s' name='StartupId' direction='in'/>
+    </method>
+    <method name='ShowItemProperties'>
+      <arg type='as' name='URIs' direction='in'/>
+      <arg type='s' name='StartupId' direction='in'/>
+    </method>
+  </interface>
+</node>
+"""
+
+loop = GLib.MainLoop()
+_idle_source = None
+
+
+def _spawn(paths):
+    if not paths:
+        return
+    # Detach so the terminal outlives this short-lived service.
+    subprocess.Popen(TERMINAL + [YAZI] + paths,
+                     start_new_session=True,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def _arm_idle_timer():
+    global _idle_source
+    if _idle_source is not None:
+        GLib.source_remove(_idle_source)
+    _idle_source = GLib.timeout_add_seconds(IDLE_TIMEOUT_S, loop.quit)
+
+
+def _local_paths(uris):
+    """Deduplicated local filesystem paths. Yazi takes paths, not URIs, and
+    cannot browse remote locations, so non-local URIs are skipped."""
+    paths = []
+    for uri in uris:
+        path = Gio.File.new_for_uri(uri).get_path()
+        if path is not None and path not in paths:
+            paths.append(path)
+    return paths
+
+
+def handle_method_call(connection, sender, path, iface, method, params, invocation):
+    uris, _startup_id = params.unpack()
+    if method in ("ShowFolders", "ShowItems", "ShowItemProperties"):
+        # Yazi given a file opens its parent with that file hovered, so item
+        # URIs are passed through as-is rather than mapped to parents.
+        _spawn(_local_paths(uris))
+    else:
+        invocation.return_error_literal(
+            Gio.dbus_error_quark(), Gio.DBusError.UNKNOWN_METHOD,
+            "Unknown method: %s" % method)
+        return
+    invocation.return_value(None)
+    _arm_idle_timer()
+
+
+def on_bus_acquired(connection, name):
+    node = Gio.DBusNodeInfo.new_for_xml(INTROSPECTION_XML)
+    connection.register_object(
+        OBJECT_PATH, node.interfaces[0],
+        handle_method_call, None, None)
+
+
+def on_name_lost(connection, name):
+    loop.quit()
+
+
+Gio.bus_own_name(
+    Gio.BusType.SESSION, BUS_NAME,
+    Gio.BusNameOwnerFlags.NONE,
+    on_bus_acquired, None, on_name_lost)
+
+_arm_idle_timer()
+loop.run()
+sys.exit(0)

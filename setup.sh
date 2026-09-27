@@ -1,57 +1,309 @@
 #!/bin/bash
+# setup.sh — bring this machine in line with the dotfiles repo. Safe to re-run:
+# every step checks the current state first and only changes what differs.
+#
+#   ./setup.sh             apply
+#   ./setup.sh --dry-run   print what would change, change nothing (no sudo)
+#
+# Per-machine behaviour is keyed on `uname -n` (the `hostname` binary is not in
+# a base Arch install). Each machine needs:
+#   packages/<host>.txt   i3/hosts/<host>.conf   (and optionally system/<host>/)
+# See README.md for the whole new-machine runbook.
 
-if ! command -v git &> /dev/null
-then
-    echo "git is not installed."
-    echo "Installing git..."
-    sudo pacman -S git
-fi
+set -euo pipefail
 
-if ! command -v yay &> /dev/null
-then
-    echo "yay is not installed."
-    echo "Installing yay..."
-    pacman -S --needed git base-devel
-    git clone https://aur.archlinux.org/yay.git
-    cd yay || exit
-    makepkg -si
-fi
+DOTFILEDIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+HOST="$(uname -n)"
 
-if [[ ! -f "${HOME}/.ssh/id_ed25519" ]]
-then
-    ssh-keygen -t ed25519 -C "***REMOVED***"
-    eval "$(ssh-agent -s)"
-    ssh-add "${HOME}"/.ssh/id_ed25519
-    cat "${HOME}"/.ssh/id_ed25519.pub
-    input -p "Add the above SSH key to your GitHub account before proceeding. (Press Enter to continue)"
-fi
+# systemd units enabled on every machine, and per host.
+COMMON_SERVICES=(gdm bluetooth cups ipp-usb docker systemd-timesyncd systemd-resolved)
+declare -A HOST_SERVICES=(
+  [kim-desktop]="systemd-networkd"
+  [kim-laptop]="NetworkManager power-profiles-daemon"
+)
+USER_GROUPS=(docker input lp)
 
-yay -S volta google-chrome flameshot picom onefetch feh nordic-theme ttf-jetbrains-mono-nerd ttf-fira-code woff-fira-code neofetch arc-gtk-theme arc-icon-theme figlet lolcat figlet-fonts-extra vimix-gtk-themes vimix-icon-theme vimix-cursors gtk-engine-murrine xclip luarocks zsh man alacritty neovim fzf ripgrep exa bat lxappearance pavucontrol nvidia-settings nitrogen dunst pamixer rofi i3 i3blocks lua-language-server tmux
+DRY_RUN=false
+case "${1-}" in
+  "") ;;
+  --dry-run) DRY_RUN=true ;;
+  *) echo "usage: ${0##*/} [--dry-run]" >&2; exit 2 ;;
+esac
 
-sh -c "$(curl -fsSL https://raw.github.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+log()  { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
+warn() { printf '\033[1;33m==> WARNING:\033[0m %s\n' "$*" >&2; }
+die()  { printf '\033[1;31m==> ERROR:\033[0m %s\n' "$*" >&2; exit 1; }
 
-if [[ ! -d "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-autosuggestions" ]]; then
-    git clone https://github.com/zsh-users/zsh-autosuggestions "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-autosuggestions"
-fi
+# Run a command, or only print it under --dry-run.
+run() {
+  if $DRY_RUN; then
+    printf '    would run: %s\n' "$*"
+  else
+    "$@"
+  fi
+}
 
-if [[ ! -d "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting" ]]; then
-    git clone https://github.com/zsh-users/zsh-syntax-highlighting.git "${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting"
-fi
+# Package/tool names from list files: drop comments, whitespace, blank lines.
+read_list() { sed -e 's/#.*//' -e 's/[[:space:]]//g' -e '/^$/d' "$@"; }
 
-volta install node@lts npm@latest yarn@latest
+preflight() {
+  [[ $EUID -ne 0 ]] || die "run as your user, not root (sudo is used where needed)"
+  [[ -f /etc/arch-release ]] || die "this script targets Arch Linux"
+  local f
+  for f in "packages/$HOST.txt" "i3/hosts/$HOST.conf"; do
+    [[ -f "$DOTFILEDIR/$f" ]] ||
+      die "no $f for host '$HOST'. Set the hostname (sudo hostnamectl hostname kim-laptop) or add the file."
+  done
+  $DRY_RUN && log "dry run for host '$HOST': nothing will be changed"
+  return 0
+}
 
-npm i -g markdownlint-cli typescript
+configure_pacman() {
+  local conf=/etc/pacman.conf multilib_added=false
+  if ! grep -q '^\[multilib\]' "$conf"; then
+    log "pacman.conf: enabling [multilib]"
+    run sudo sed -i '/^#\[multilib\]$/{s/^#//;n;s/^#//}' "$conf"
+    multilib_added=true
+  fi
+  if ! grep -q '^ParallelDownloads' "$conf"; then
+    log "pacman.conf: ParallelDownloads = 5"
+    run sudo sed -i 's/^#ParallelDownloads.*/ParallelDownloads = 5/' "$conf"
+  fi
+  # The desktop holds flameshot back from upgrades. A hold doesn't downgrade: a
+  # fresh install still gets the current version (use `downgrade flameshot`).
+  if ! grep -q '^IgnorePkg.*flameshot' "$conf"; then
+    log "pacman.conf: IgnorePkg = flameshot"
+    run sudo sed -i '0,/^#IgnorePkg *=.*/s//IgnorePkg = flameshot/' "$conf"
+  fi
+  if ! $DRY_RUN; then
+    grep -q '^\[multilib\]' "$conf" || warn "could not enable [multilib]; edit $conf by hand"
+    grep -q '^IgnorePkg.*flameshot' "$conf" || warn "could not add IgnorePkg = flameshot; edit $conf by hand"
+  fi
+  # A new repo needs its sync database. Full -Syu, never a bare -Sy: syncing
+  # without upgrading is how Arch ends up with partial upgrades.
+  if $multilib_added; then
+    log "syncing package databases (full upgrade)"
+    run sudo pacman -Syu --noconfirm
+  fi
+}
 
-if [[ ! -d "${HOME}/Documents/dotfiles" ]]; then
-    git clone git@github.com:kim-nejudne/dotfiles.git "${HOME}/Documents/dotfiles"
-fi
+ensure_yay() {
+  command -v yay >/dev/null && return
+  log "installing yay from the AUR"
+  run sudo pacman -S --needed --noconfirm git base-devel
+  if $DRY_RUN; then
+    printf '    would run: git clone https://aur.archlinux.org/yay.git && makepkg -si\n'
+    return
+  fi
+  local tmp
+  tmp="$(mktemp -d)"
+  git clone --depth 1 https://aur.archlinux.org/yay.git "$tmp/yay"
+  (cd "$tmp/yay" && makepkg -si --noconfirm)
+  rm -rf "$tmp"
+}
 
-if [[ ! -d "${HOME}/Documents/personal-notes" ]]; then
-    git clone git@github.com:kim-nejudne/personal-notes.git "${HOME}/Documents/personal-notes"
-fi
+install_packages() {
+  local wanted
+  wanted=$(read_list "$DOTFILEDIR/packages/common.txt" "$DOTFILEDIR/packages/$HOST.txt" | sort -u)
 
-if [[ ! -d "${HOME}/Documents/my-scripts" ]]; then
-    git clone git@github.com:kim-nejudne/my-scripts.git "${HOME}/Documents/my-scripts"
-fi
+  local -a missing
+  mapfile -t missing < <(comm -13 <(pacman -Qq | sort) <(printf '%s\n' "$wanted"))
+  if (( ${#missing[@]} )); then
+    log "installing ${#missing[@]} packages: ${missing[*]}"
+    if $DRY_RUN; then
+      printf '    would run: yay -S --needed <those packages>\n'
+    else
+      yay -S --needed "${missing[@]}"
+    fi
+  fi
 
-sudo cp "${HOME}"/Documents/dotfiles/99-libinput-custom-config.conf /etc/X11/xorg.conf.d/99-libinput-custom-config.conf
+  # Mark every listed package as explicitly installed, so removing something
+  # else can never take it along as an orphan (xorg-server used to be kept
+  # installed only by lightdm).
+  local -a as_dep
+  mapfile -t as_dep < <(comm -12 <(pacman -Qqd | sort) <(printf '%s\n' "$wanted"))
+  if (( ${#as_dep[@]} )); then
+    log "marking ${#as_dep[@]} listed packages as explicitly installed: ${as_dep[*]}"
+    run sudo pacman -D --asexplicit "${as_dep[@]}"
+  fi
+}
+
+install_system_files() {
+  local root file dest
+  for root in "$DOTFILEDIR/system/common" "$DOTFILEDIR/system/$HOST"; do
+    [[ -d "$root" ]] || continue
+    while IFS= read -r -d '' file; do
+      dest="/${file#"$root"/}"
+      if ! cmp -s "$file" "$dest"; then
+        log "system file: $dest"
+        run sudo install -Dm644 "$file" "$dest"
+      fi
+    done < <(find "$root" -type f -print0)
+  done
+}
+
+enable_services() {
+  local -a services
+  read -r -a services <<<"${HOST_SERVICES[$HOST]-}"
+  local svc
+  for svc in "${COMMON_SERVICES[@]}" "${services[@]}"; do
+    if ! systemctl is-enabled --quiet "$svc" 2>/dev/null; then
+      log "enabling $svc (starts on next boot)"
+      run sudo systemctl enable "$svc"
+    fi
+  done
+}
+
+configure_user() {
+  local group
+  for group in "${USER_GROUPS[@]}"; do
+    getent group "$group" >/dev/null || continue
+    if ! id -nG "$USER" | tr ' ' '\n' | grep -qx "$group"; then
+      log "adding $USER to group $group (takes effect at next login)"
+      run sudo usermod -aG "$group" "$USER"
+    fi
+  done
+  if [[ "$(getent passwd "$USER" | cut -d: -f7)" != /usr/bin/zsh ]]; then
+    log "login shell -> zsh"
+    run chsh -s /usr/bin/zsh
+  fi
+}
+
+install_hosts_blocklist() {
+  command -v hblock >/dev/null || { $DRY_RUN || warn "hblock not installed; skipping /etc/hosts blocklist"; return 0; }
+  if ! grep -q 'Generated with hBlock' /etc/hosts; then
+    log "/etc/hosts: generating the hBlock blocklist"
+    run sudo hblock
+  fi
+}
+
+link_dotfiles() {
+  if $DRY_RUN; then
+    "$DOTFILEDIR/create-dotfiles-symlinks.sh" --check | sed 's/^/    would fix: /' || true
+  else
+    log "linking dotfiles"
+    "$DOTFILEDIR/create-dotfiles-symlinks.sh"
+  fi
+}
+
+clone_if_missing() { # <url> <dest>
+  [[ -e "$2" ]] && return
+  log "cloning $1"
+  run git clone --depth 1 "$1" "$2"
+}
+
+setup_shell_plugins() {
+  if [[ ! -d "$HOME/.oh-my-zsh" ]]; then
+    log "installing oh-my-zsh"
+    if $DRY_RUN; then
+      printf '    would run: oh-my-zsh install.sh --unattended (keeping ~/.zshrc)\n'
+    else
+      # KEEP_ZSHRC: ~/.zshrc is already linked to the repo; RUNZSH=no: the stock
+      # installer otherwise starts zsh and blocks the rest of this script.
+      RUNZSH=no CHSH=no KEEP_ZSHRC=yes sh -c \
+        "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
+    fi
+  fi
+  local custom="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"
+  clone_if_missing https://github.com/zsh-users/zsh-autosuggestions "$custom/plugins/zsh-autosuggestions"
+  clone_if_missing https://github.com/zsh-users/zsh-syntax-highlighting.git "$custom/plugins/zsh-syntax-highlighting"
+
+  clone_if_missing https://github.com/tmux-plugins/tpm "$HOME/.tmux/plugins/tpm"
+  local plugin
+  for plugin in tmux-sensible tmux-resurrect tmux-continuum; do
+    if [[ ! -d "$HOME/.tmux/plugins/$plugin" ]]; then
+      log "installing tmux plugins"
+      run "$HOME/.tmux/plugins/tpm/bin/install_plugins"
+      break
+    fi
+  done
+}
+
+setup_node() {
+  if ! command -v volta >/dev/null; then
+    $DRY_RUN || warn "volta not installed; skipping packages/volta.txt"
+    return 0
+  fi
+  local have entry name
+  have=$(volta list all --format=plain 2>/dev/null | awk '{print $2}')
+  while IFS= read -r entry; do
+    name=${entry#@}          # scoped packages start with @
+    if [[ $name == *@* ]]; then
+      # versioned entry such as node@24: installed if some node@24.x.y is
+      grep -q "^${entry//./\\.}\." <<<"$have" && continue
+    else
+      grep -q "^${entry}@" <<<"$have" && continue
+    fi
+    log "volta install $entry"
+    run volta install "$entry"
+  done < <(read_list "$DOTFILEDIR/packages/volta.txt")
+}
+
+# Official installers for tools that aren't packaged. Installers like to append
+# PATH lines to ~/.zshrc, which is a symlink into this repo and already has
+# them, so any such edit is reverted.
+vendor_install() { # <command> <installer url>
+  command -v "$1" >/dev/null && return
+  log "installing $1"
+  if $DRY_RUN; then
+    printf '    would run: curl -fsSL %s | bash\n' "$2"
+    return
+  fi
+  local before
+  before=$(sha1sum "$DOTFILEDIR/.zshrc")
+  curl -fsSL "$2" | bash
+  if [[ "$(sha1sum "$DOTFILEDIR/.zshrc")" != "$before" ]]; then
+    warn "$1's installer edited .zshrc; reverting (the repo .zshrc already covers it)"
+    git -C "$DOTFILEDIR" checkout -- .zshrc
+  fi
+}
+
+setup_claude_settings() {
+  local src="$DOTFILEDIR/claude/settings.json" dest="$HOME/.claude/settings.json"
+  if [[ -f "$src" && ! -e "$dest" ]]; then
+    log "copying Claude Code settings.json"
+    run install -Dm644 "$src" "$dest"
+  fi
+}
+
+clone_repos() {
+  # `ssh -T git@github.com` exits 1 even when authentication works (GitHub
+  # refuses a shell), so look at what it says instead of its exit status.
+  local github_ok=false greeting
+  greeting=$(ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new \
+    -T git@github.com 2>&1 || true)
+  [[ $greeting == *"successfully authenticated"* ]] && github_ok=true
+  local path url dest
+  while read -r path url; do
+    dest="${path/#\~/$HOME}"
+    [[ -e "$dest" ]] && continue
+    if [[ $url == git@github.com:* ]] && ! $github_ok; then
+      warn "skipping $path: GitHub SSH isn't set up yet (ssh -T git@github.com). Re-run after adding your key."
+      continue
+    fi
+    log "cloning $url -> $path"
+    run mkdir -p "$(dirname "$dest")"
+    run git clone "$url" "$dest"
+  done < <(sed -e 's/#.*//' -e '/^[[:space:]]*$/d' "$DOTFILEDIR/repos.txt")
+}
+
+main() {
+  preflight
+  configure_pacman
+  ensure_yay
+  install_packages
+  install_system_files
+  enable_services
+  configure_user
+  install_hosts_blocklist
+  link_dotfiles
+  setup_shell_plugins
+  setup_node
+  vendor_install claude https://claude.ai/install.sh
+  vendor_install bun https://bun.sh/install
+  setup_claude_settings
+  clone_repos
+  log "done. New machine? Reboot, then pick the i3 session in GDM once."
+}
+
+main

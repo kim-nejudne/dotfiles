@@ -1,0 +1,49 @@
+#!/bin/bash
+# brightness-osd — change the backlight and show exactly ONE dunst OSD that
+# replaces itself in place. Laptop counterpart of volume-osd.
+#
+# Usage: brightness-osd up | down | set <percent>
+#
+# Paired config:
+#   dunst/dunstrc            [brightness-osd] rule matches APPNAME (styling + history_ignore)
+#   i3/hosts/kim-laptop.conf XF86MonBrightness* bindings
+
+set -euo pipefail
+
+readonly STEP=5                   # percent per keypress
+readonly APPNAME="brightness-osd" # must match `appname` in the dunstrc rule
+readonly STACK_TAG="brightness"   # dunst replaces on same tag + same app id
+readonly OSD_TIMEOUT=1200         # milliseconds
+
+usage() {
+    printf 'usage: %s up|down|set <percent>\n' "${0##*/}" >&2
+    exit 2
+}
+
+# brightnessctl talks to systemd-logind, so no video-group membership is needed.
+# --min-value keeps "down" from switching the panel fully off.
+case "${1-}" in
+    up)   brightnessctl --quiet set "${STEP}%+" ;;
+    down) brightnessctl --quiet --min-value=1 set "${STEP}%-" ;;
+    set)
+        [[ ${2-} =~ ^[0-9]+$ ]] || usage
+        brightnessctl --quiet --min-value=1 set "${2}%"
+        ;;
+    *) usage ;;
+esac
+
+# -m prints device,class,current,percent%,max
+pct=$(brightnessctl -m | cut -d, -f4)
+pct=${pct%\%}
+
+if   (( pct < 34 )); then icon="󰃞"
+elif (( pct < 67 )); then icon="󰃟"
+else                      icon="󰃠"
+fi
+
+dunstify \
+    --app-name="$APPNAME" \
+    --expire-time="$OSD_TIMEOUT" \
+    --hint=string:x-dunst-stack-tag:"$STACK_TAG" \
+    --hint=int:value:"$pct" \
+    "$icon  ${pct}%"
