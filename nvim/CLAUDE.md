@@ -38,3 +38,6 @@ There is no test suite. To check that a change is valid:
 
 - `TEST.md` in the repo root is unrelated scratch content (a Next.js/Prisma walkthrough), not part of this config — ignore it.
 - The `lazy-lock.json` is committed; changing it (via `:Lazy update`) is a real config change to commit, not noise.
+- The dotfiles' `setup.sh` pre-installs everything on a new machine with `NVIM_BOOTSTRAP=1 nvim --headless "+Lazy! restore" "+MasonToolsInstallSync" +qa`.
+  - `restore` installs the locked versions without rewriting `lazy-lock.json`, unlike `sync`.
+  - `custom/plugins/treesitter.lua` waits for its parser install when `NVIM_BOOTSTRAP` is set, so that headless run doesn't quit mid-compile. Keep that hook if the treesitter spec is rewritten.

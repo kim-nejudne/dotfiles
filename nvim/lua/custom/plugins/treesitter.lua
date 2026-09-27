@@ -14,7 +14,7 @@ return {
     -- Parsers + queries install into stdpath('data')/site (the default).
     -- Replaces the old `ensure_installed` + `auto_install`. Async; harmless
     -- no-op when already installed.
-    require('nvim-treesitter').install {
+    local install = require('nvim-treesitter').install {
       'bash',
       'c',
       'css',
@@ -37,6 +37,11 @@ return {
       'vimdoc',
       'yaml',
     }
+    -- The dotfiles' setup.sh pre-installs everything with a headless Neovim
+    -- that sets NVIM_BOOTSTRAP=1; block there so it doesn't quit mid-compile.
+    if vim.env.NVIM_BOOTSTRAP then
+      install:wait(600000)
+    end
 
     -- Highlighting + experimental treesitter indentation are opt-in per buffer
     -- on `main`. pcall so a not-yet-installed parser doesn't error on FileType.
