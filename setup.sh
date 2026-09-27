@@ -258,6 +258,40 @@ vendor_install() { # <command> <installer url>
   fi
 }
 
+# True when Neovim still needs its first-run install: a plugin pinned in
+# nvim/lazy-lock.json is missing, or no Mason tools / treesitter parsers exist.
+nvim_needs_bootstrap() {
+  local data="${XDG_DATA_HOME:-$HOME/.local/share}/nvim" plugin
+  while IFS= read -r plugin; do
+    [[ -d "$data/lazy/$plugin" ]] || return 0
+  done < <(jq -r 'keys[]' "$DOTFILEDIR/nvim/lazy-lock.json")
+  compgen -G "$data/mason/packages/*" >/dev/null || return 0
+  compgen -G "$data/site/parser/*.so" >/dev/null || return 0
+  return 1
+}
+
+# Do Neovim's first launch headlessly, so the first real `nvim` opens ready:
+# lazy.nvim installs the plugins at the versions in lazy-lock.json (`restore`,
+# never `sync`, which would update them and rewrite the lockfile), treesitter
+# compiles its parsers (the config waits for them when NVIM_BOOTSTRAP is set),
+# and Mason installs the LSP servers and formatters.
+setup_nvim() {
+  command -v nvim >/dev/null || return 0
+  nvim_needs_bootstrap || return 0
+  log "installing Neovim plugins, parsers and Mason tools (a few minutes)"
+  if $DRY_RUN; then
+    printf '    would run: NVIM_BOOTSTRAP=1 nvim --headless "+Lazy! restore" "+MasonToolsInstallSync" +qa\n'
+    return
+  fi
+  # Mason installs the Node-based servers with npm, which comes from Volta.
+  PATH="$HOME/.volta/bin:$PATH" NVIM_BOOTSTRAP=1 \
+    nvim --headless "+Lazy! restore" "+MasonToolsInstallSync" +qa
+  echo
+  if nvim_needs_bootstrap; then
+    warn "Neovim setup looks incomplete; open nvim and check :Lazy, :Mason and :checkhealth"
+  fi
+}
+
 setup_claude_settings() {
   local src="$DOTFILEDIR/claude/settings.json" dest="$HOME/.claude/settings.json"
   if [[ -f "$src" && ! -e "$dest" ]]; then
@@ -301,6 +335,7 @@ main() {
   setup_node
   vendor_install claude https://claude.ai/install.sh
   vendor_install bun https://bun.sh/install
+  setup_nvim
   setup_claude_settings
   clone_repos
   log "done. New machine? Reboot, then pick the i3 session in GDM once."

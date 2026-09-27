@@ -21,7 +21,8 @@ Tools: i3, i3blocks, Alacritty, zsh (oh-my-zsh), Neovim, GDM as the display mana
   6. zsh login shell and the hBlock `/etc/hosts` blocklist
   7. the symlink script
   8. oh-my-zsh, tmux plugins, Volta (`packages/volta.txt`), and the claude and bun installers
-  9. repo clones from `repos.txt`
+  9. Neovim's first launch, run headlessly: plugins at the versions in `lazy-lock.json` (`Lazy! restore`, never `sync`), treesitter parsers and Mason tools
+  10. repo clones from `repos.txt`
 
   Service lists are at the top of the script.
 - **`create-dotfiles-symlinks.sh`** symlinks config into place from its `LINKS` table (`"repo path|target"`; to deploy a new file, add a line). A real file or directory at a target is **moved aside to `<target>.pre-dotfiles`, never deleted**. `--check` reports links that are missing or were replaced by an app saving over them (LXAppearance, `xdg-mime` and flameshot do this).

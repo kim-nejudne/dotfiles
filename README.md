@@ -42,6 +42,8 @@ reboot
 
 In GDM, click the gear and pick **i3** once; GDM remembers it.
 
+`setup.sh` also does Neovim's first launch for you, headlessly. It installs the plugins at the versions pinned in `nvim/lazy-lock.json`, compiles the treesitter parsers and installs the Mason LSP servers and formatters, so the first `nvim` opens ready to use. That step takes a few minutes.
+
 `setup.sh` is safe to re-run at any point: it only changes what differs from the repo. If GitHub SSH isn't working yet, it skips the private repo clones and says so; re-run it once the key works.
 
 ### 3. By hand, once per machine
