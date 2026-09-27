@@ -24,7 +24,9 @@ There is no test suite. To check that a change is valid:
 
 **Two layers of plugin config:** `lua/custom/plugins/` is the user's own specs (the ones that matter for changes here). `lua/kickstart/plugins/` is upstream kickstart code, mostly left as-is.
 
-**LSP** (`custom/plugins/nvim_lspconfig.lua`): mason + mason-lspconfig + mason-tool-installer auto-install everything. Add a server by adding an entry to the `servers` table; its key is auto-added to `ensure_installed`. Buffer-local LSP keymaps (`gd`, `gr`, `gI`, `<leader>rn`, `<leader>ca`, etc.) are set in the `LspAttach` autocmd and route through Telescope, not raw `vim.lsp`. Active servers: `lua_ls`, `ts_ls`, `emmet_language_server`, `bashls`, `gopls`.
+**LSP** (`custom/plugins/nvim_lspconfig.lua`): mason + mason-lspconfig + mason-tool-installer auto-install everything. Add a server by adding an entry to the `servers` table; its key is auto-added to `ensure_installed`.
+  - **Don't also list that server's Mason package name** in the extra-tools list (e.g. `lua-language-server` next to `lua_ls`), and don't list anything another plugin installs (`delve` belongs to mason-nvim-dap).
+  - mason-tool-installer never marks an entry done if its package is already installing, so a duplicate makes `:MasonToolsInstallSync` hang forever on a fresh install. That's the command setup.sh uses. Buffer-local LSP keymaps (`gd`, `gr`, `gI`, `<leader>rn`, `<leader>ca`, etc.) are set in the `LspAttach` autocmd and route through Telescope, not raw `vim.lsp`. Active servers: `lua_ls`, `ts_ls`, `emmet_language_server`, `bashls`, `gopls`.
 
 **Completion** (`custom/plugins/nvim_cmp.lua`): nvim-cmp + LuaSnip. Copilot is wired in as a cmp source and via `<C-e>` (accept Copilot suggestion → else expand/jump snippet → else confirm completion). Copilot-related keymaps live under `<leader>c*` in `keymaps.lua`; note these plugin specs are toggled in/out, so a referenced `Copilot*` command may not exist if the spec is currently removed.
 

@@ -284,9 +284,15 @@ setup_nvim() {
     return
   fi
   # Mason installs the Node-based servers with npm, which comes from Volta.
-  PATH="$HOME/.volta/bin:$PATH" NVIM_BOOTSTRAP=1 \
-    nvim --headless "+Lazy! restore" "+MasonToolsInstallSync" +qa
+  # The timeout is only a safety net so a Neovim that never quits can't hang
+  # setup.sh (see the ensure_installed note in nvim/.../nvim_lspconfig.lua).
+  local status=0
+  PATH="$HOME/.volta/bin:$PATH" NVIM_BOOTSTRAP=1 timeout 30m \
+    nvim --headless "+Lazy! restore" "+MasonToolsInstallSync" +qa || status=$?
   echo
+  if (( status == 124 )); then
+    warn "headless Neovim was still running after 30 minutes and was stopped"
+  fi
   if nvim_needs_bootstrap; then
     warn "Neovim setup looks incomplete; open nvim and check :Lazy, :Mason and :checkhealth"
   fi

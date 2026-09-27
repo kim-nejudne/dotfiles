@@ -144,20 +144,21 @@ return {
       },
     }
     require('mason').setup()
+    -- The `servers` keys install their own Mason packages (lua_ls ->
+    -- lua-language-server, ts_ls, bashls, emmet_language_server, gopls), so only
+    -- list tools that aren't servers here. Never list a package twice, and leave
+    -- delve to mason-nvim-dap (kickstart/plugins/debug.lua): mason-tool-installer
+    -- skips a package that is already installing without counting it as done,
+    -- so :MasonToolsInstallSync (used by setup.sh) would wait forever on a new
+    -- machine.
     local ensure_installed = vim.tbl_keys(servers or {})
     vim.list_extend(ensure_installed, {
       'stylua',
-      'bash-language-server',
-      'typescript-language-server',
-      'emmet-language-server',
-      'lua-language-server',
       'pyright',
       'prettierd',
-      -- Go tools / language server
-      'gopls',
+      -- Go tools (gopls comes from `servers`)
       'gofumpt',
       'golangci-lint',
-      'delve',
     })
     require('mason-tool-installer').setup { ensure_installed = ensure_installed }
     require('mason-lspconfig').setup {
