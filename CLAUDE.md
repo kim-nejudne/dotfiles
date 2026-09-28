@@ -89,7 +89,7 @@ Each app directory maps to one tool's config, named after its `~/.config/<name>`
 - **`system/`**: files for `/etc`, as `system/<common|host>/etc/...`. Includes the libinput mouse config (matches the UGREEN mouse) and the laptop touchpad config.
 - **Other linked config**:
   - `x11/` (`.xprofile`, `.Xresources`; `.xprofile` also merges `x11/<host>.Xresources`)
-  - `gtk/` (GTK 2/3/4 theme and cursor: Vimix jade, Vimix-black cursor at 48)
+  - `gtk/` (GTK 2/3/4 theme and cursor: Vimix jade, Vimix cursor at 48)
   - `xdg/` (`mimeapps.list`, `user-dirs.dirs`)
   - `git/` (`.gitconfig`, global ignore)
   - `flameshot/`, `yazi/`
