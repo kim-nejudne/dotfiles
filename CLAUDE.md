@@ -28,7 +28,7 @@ kim-desktop also has a **Hyprland** session next to i3 (picked in GDM), with the
 
   Service lists are at the top of the script.
 - **`create-dotfiles-symlinks.sh`** symlinks config into place from its `LINKS` table (`"repo path|target"`; to deploy a new file, add a line). A real file or directory at a target is **moved aside to `<target>.pre-dotfiles`, never deleted**. `--check` reports links that are missing or were replaced by an app saving over them (LXAppearance, `xdg-mime` and flameshot do this).
-- **`setup-hyprland-desktop.sh`** (same style and `--dry-run` as `setup.sh`) sets up the Hyprland session on a machine with a `hypr/hosts/<host>.lua`: installs `packages/hyprland.txt`, runs the symlink script, copies `waypaper/config.ini` once, sets the GTK cursor gsettings (Wayland GTK apps ignore `settings.ini` and `.Xresources` for it) and runs Hyprland's config check. On such a machine, `setup.sh`, `pkg-drift` and the symlink script include the Hyprland packages and links too.
+- **`setup-hyprland-desktop.sh`** (same style and `--dry-run` as `setup.sh`) sets up the Hyprland session on a machine with a `hypr/hosts/<host>.lua`: installs `packages/hyprland.txt`, runs the symlink script, copies `waypaper/config.ini` once and runs Hyprland's config check. On such a machine, `setup.sh`, `pkg-drift` and the symlink script include the Hyprland packages and links too.
 - **`bin/pkg-drift`** (linked to `~/.local/bin`) compares `pacman -Qqe` with this host's package lists. No output means they agree.
 - `system/` files are **copied** into `/etc`, not symlinked, so edits there need `./setup.sh` (and usually an X restart).
 
@@ -89,11 +89,11 @@ Each app directory maps to one tool's config, named after its `~/.config/<name>`
 - **`system/`**: files for `/etc`, as `system/<common|host>/etc/...`. Includes the libinput mouse config (matches the UGREEN mouse) and the laptop touchpad config.
 - **Other linked config**:
   - `x11/` (`.xprofile`, `.Xresources`; `.xprofile` also merges `x11/<host>.Xresources`)
-  - `gtk/` (GTK 2/3/4 theme and cursor: Vimix jade, Vimix-black cursor at 128)
+  - `gtk/` (GTK 2/3/4 theme and cursor: Vimix jade, Vimix-black cursor at 48)
   - `xdg/` (`mimeapps.list`, `user-dirs.dirs`)
   - `git/` (`.gitconfig`, global ignore)
   - `flameshot/`, `yazi/`
-  - `mouse-tweak/` (settings for `bin/mouse-tweak`, which rewrites the GTK, Xresources and cursor files in place, through the symlinks)
+  - `mouse-tweak/` (settings for `bin/mouse-tweak`, which rewrites the GTK, Xresources and cursor files in place, through the symlinks; plus its "Mouse & Cursor" desktop entry). The same GUI and `settings.ini` work under Hyprland: there it uses `hyprctl` instead of `xinput`/`xrdb`, and also sets the GTK cursor gsettings, which Wayland GTK apps read instead of `settings.ini`.
   - `dbus/` (makes `bin/yazi-filemanager1` the FileManager1 handler)
   - `claude/` (`CLAUDE.md`, `RTK.md` for `~/.claude`; a `settings.json` placed here is copied, not linked, by `setup.sh`)
 - **`alacritty/`**: the terminal. Colours are inline in `alacritty.toml`; there's no theme import or submodule. The font is FiraCode Nerd Font Mono (`ttf-firacode-nerd`).
@@ -121,7 +121,9 @@ Each app directory maps to one tool's config, named after its `~/.config/<name>`
   - With a Lua config, `hyprctl dispatch` takes Lua (`hyprctl dispatch 'hl.dsp.exit()'`), and `hyprctl keyword` doesn't work (use `hyprctl eval`). `hypridle.conf` and `wlogout/layout` use this form.
   - Waybar 0.15 still sends old-style dispatches, so clicking a workspace button in the bar does nothing. Waybar master detects Lua configs; the fix arrives with the next Waybar release, with no config change needed.
   - Deleting or renaming the config file of a running session makes Hyprland reload into a stub with almost no keybinds. Run `hyprctl keyword misc:disable_autoreload true` first (under a Lua config: `hyprctl eval 'hl.config({ misc = { disable_autoreload = true } })'`).
-- Hyprland ignores `system/…/xorg.conf.d` and `mouse-tweak`: the UGREEN mouse speed is repeated in `hypr/hosts/kim-desktop.lua` (`hl.device({ name = "ugreen-mouse", … })`). Keep it in sync with `mouse-tweak/settings.ini`.
+- Hyprland ignores `system/…/xorg.conf.d`. Pointer speed and the cursor come from `mouse-tweak --apply`, which `hypr/hyprland.lua` runs at startup and after every reload. The config also reads the cursor theme and size from `settings.ini` for the environment apps start with.
+  - Don't hard-code device names in the Lua config. Hyprland adds `-1` to a name that's already taken, and the UGREEN mouse's keyboard interface often takes `ugreen-mouse` first, so the mouse becomes `ugreen-mouse-1`. `mouse-tweak` looks the name up at apply time.
+  - Vimix-black only ships 24–48 px cursors. X11 shows the nearest size the theme has, but Hyprland scales to the exact size asked for, so 128 looked like 48 under i3 and huge under Hyprland. The GUI shows a theme's real sizes.
 - nwg-look (the Wayland LXAppearance) also saves by replacing `gtk/` files; `--check` catches it the same way.
 - `.gitignore` excludes `nvim/plugin/*` (generated plugin output).
 - `alacritty/alacritty.toml.a9e8e17c.bak` and `i3/config.bak` are stray committed backups, not live config.

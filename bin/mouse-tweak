@@ -1,23 +1,32 @@
 #!/usr/bin/env python3
-"""mouse-tweak — adjust pointer speed and cursor theme/size on X11.
+"""mouse-tweak — adjust pointer speed and cursor theme/size, on X11 and Hyprland.
 
 Two modes:
     mouse-tweak            open the GTK3 GUI
     mouse-tweak --apply    re-assert saved settings headlessly, then exit
 
 The --apply mode is what makes settings survive a reboot without touching the
-root-owned /etc/X11/xorg.conf.d config. It is wired into i3's exec_always.
+root-owned /etc/X11/xorg.conf.d config. i3 runs it from exec_always, and
+hypr/hyprland.lua at startup and after every config reload.
+
+Under Hyprland it uses hyprctl instead of xinput and xrdb. Devices are saved
+under their libinput name (e.g. "UGREEN Mouse") in both sessions, so one
+settings.ini serves both.
 """
 
 import configparser
+import json
 import os
 import re
 import shutil
+import struct
 import subprocess
 import sys
 from pathlib import Path
 
 HOME = Path.home()
+HYPRLAND = bool(os.environ.get("HYPRLAND_INSTANCE_SIGNATURE")) and bool(shutil.which("hyprctl"))
+BACKEND = "hyprctl" if HYPRLAND else "xinput"
 CONFIG_FILE = HOME / ".config" / "mouse-tweak" / "settings.ini"
 
 XRESOURCES = HOME / ".Xresources"
@@ -124,7 +133,9 @@ class Device:
 
 
 def list_devices():
-    """Every xinput device exposing a libinput accel-speed knob."""
+    """Every pointer whose acceleration can be set (xinput, or hyprctl under Hyprland)."""
+    if HYPRLAND:
+        return hypr_list_devices()
     out = run(["xinput", "list", "--id-only"])
     if out is None:
         return []
@@ -139,6 +150,114 @@ def list_devices():
         name = run(["xinput", "list", "--name-only", dev_id])
         devices.append(Device(dev_id, (name or f"device {dev_id}").strip(), props))
     return devices
+
+
+# --------------------------------------------------------------------------
+# Hyprland
+# --------------------------------------------------------------------------
+
+
+def lua_str(text):
+    """A Lua string literal."""
+    return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def hypr_eval(code):
+    """Run Lua in the running Hyprland; True if it accepted it."""
+    out = run(["hyprctl", "eval", code])
+    return out is not None and out.strip() == "ok"
+
+
+def hypr_name(name):
+    """Hyprland's name for a libinput device name (its deviceNameToInternalString).
+    When the name is taken (a mouse's own keyboard interface often has the same
+    one), Hyprland appends -1, -2, ..."""
+    return re.sub(r"[ \n,]", "-", name.lower())
+
+
+def proc_input_names():
+    """libinput device names, as the kernel reports them."""
+    try:
+        text = Path("/proc/bus/input/devices").read_text()
+    except OSError:
+        return []
+    return re.findall(r'^N: Name="(.*)"$', text, re.M)
+
+
+class HyprDevice:
+    """A pointer under Hyprland. Hyprland doesn't report a device's current
+    speed or profile, so they start from the saved settings (or the driver
+    defaults), and every change sends both."""
+
+    def __init__(self, hl_name, name, default_speed):
+        self.hl_name = hl_name
+        self.name = name
+        self.default_speed = default_speed
+        self.default_profile = "adaptive"
+        self.speed = default_speed
+        self.profile = self.default_profile
+
+    def _send(self, speed, profile):
+        return hypr_eval(
+            f"hl.device({{ name = {lua_str(self.hl_name)}, "
+            f"sensitivity = {speed:.3f}, accel_profile = {lua_str(profile)} }})"
+        )
+
+    def set_speed(self, value):
+        value = max(-1.0, min(1.0, float(value)))
+        if not self._send(value, self.profile):
+            return False
+        self.speed = value
+        return True
+
+    def set_profile(self, profile):
+        if profile not in PROFILE_MASKS or not self._send(self.speed, profile):
+            return False
+        self.profile = profile
+        return True
+
+
+def hypr_list_devices():
+    out = run(["hyprctl", "devices", "-j"])
+    try:
+        mice = json.loads(out or "{}").get("mice", [])
+    except ValueError:
+        return []
+
+    names = proc_input_names()
+    cp = load_config()
+    devices = []
+    for mouse in mice:
+        hl_name = mouse.get("name", "")
+        # the libinput name, so settings.ini uses the same key as on X11
+        name = next((n for n in names if hypr_name(n) == hl_name), None) or next(
+            (n for n in names if re.fullmatch(re.escape(hypr_name(n)) + r"-\d+", hl_name)),
+            hl_name,
+        )
+        dev = HyprDevice(hl_name, name, float(mouse.get("defaultSpeed", 0.0)))
+        section = dev_section(name)
+        try:
+            dev.speed = cp.getfloat(section, "accel_speed", fallback=dev.speed)
+        except ValueError:
+            pass
+        dev.profile = cp.get(section, "profile", fallback=dev.profile)
+        devices.append(dev)
+    return devices
+
+
+def hypr_apply_cursor(theme, size):
+    """Set the cursor live under Hyprland. Returns a human-readable caveat."""
+    run(["hyprctl", "setcursor", theme, str(size)])
+    # for apps started from now on (hyprland.lua sets these at login)
+    hypr_eval(
+        f"hl.env('XCURSOR_THEME', {lua_str(theme)}) "
+        f"hl.env('XCURSOR_SIZE', '{size}') hl.env('HYPRCURSOR_SIZE', '{size}')"
+    )
+    # GTK apps on Wayland read the cursor from gsettings, not settings.ini
+    if shutil.which("gsettings"):
+        run(["gsettings", "set", "org.gnome.desktop.interface", "cursor-theme", theme])
+        run(["gsettings", "set", "org.gnome.desktop.interface", "cursor-size", str(size)])
+    return "Cursor applied. Apps already open keep the old one until restarted."
 
 
 # --------------------------------------------------------------------------
@@ -158,6 +277,30 @@ def list_cursor_themes():
         except OSError:
             continue
     return sorted(themes, key=str.lower)
+
+
+XCURSOR_IMAGE = 0xFFFD0002
+
+
+def native_cursor_sizes(theme):
+    """Sizes a cursor theme ships, read from its arrow cursor; [] if unknown.
+    X11 shows the nearest of these; Hyprland scales to the exact size asked for,
+    so a size the theme lacks looks bigger (or blurrier) there."""
+    for base in ICON_DIRS:
+        for cursor in ("left_ptr", "default"):
+            try:
+                data = (base / theme / "cursors" / cursor).read_bytes()
+            except OSError:
+                continue
+            if data[:4] != b"Xcur":
+                continue
+            try:
+                (ntoc,) = struct.unpack_from("<I", data, 12)
+                toc = [struct.unpack_from("<III", data, 16 + i * 12) for i in range(ntoc)]
+            except struct.error:
+                return []
+            return sorted({size for kind, size, _pos in toc if kind == XCURSOR_IMAGE})
+    return []
 
 
 # --------------------------------------------------------------------------
@@ -257,8 +400,10 @@ def write_cursor_files(theme, size):
     )
 
 
-def apply_cursor_live():
-    """Nudge X to pick up the new cursor. Returns a human-readable caveat."""
+def apply_cursor_live(theme, size):
+    """Nudge X (or Hyprland) to pick up the new cursor. Returns a human-readable caveat."""
+    if HYPRLAND:
+        return hypr_apply_cursor(theme, size)
     if XRESOURCES.exists():
         run(["xrdb", "-merge", str(XRESOURCES)])
     if shutil.which("xsetroot"):
@@ -288,23 +433,23 @@ def read_current_cursor():
 
 
 def do_apply():
-    if not os.environ.get("DISPLAY"):
-        print("mouse-tweak: no DISPLAY, nothing to apply", file=sys.stderr)
-        return 1
-    if not shutil.which("xinput"):
-        print("mouse-tweak: xinput not found", file=sys.stderr)
-        return 1
+    if not HYPRLAND:
+        if not os.environ.get("DISPLAY"):
+            print("mouse-tweak: no DISPLAY, nothing to apply", file=sys.stderr)
+            return 1
+        if not shutil.which("xinput"):
+            print("mouse-tweak: xinput not found", file=sys.stderr)
+            return 1
 
     cp = load_config()
-    devices = {d.name: d for d in list_devices()}
 
+    # Every device with saved settings. Under Hyprland one libinput name can
+    # map to several devices (a mouse and its keyboard interface), so this
+    # walks the devices rather than the sections.
     applied = 0
-    for section in cp.sections():
-        if not section.startswith("device:"):
-            continue
-        name = section.split(":", 1)[1]
-        dev = devices.get(name)
-        if dev is None:
+    for dev in list_devices():
+        section = dev_section(dev.name)
+        if not cp.has_section(section):
             continue
         if cp.has_option(section, "profile"):
             dev.set_profile(cp.get(section, "profile"))
@@ -315,8 +460,13 @@ def do_apply():
             except ValueError:
                 pass
 
-    if cp.has_section("cursor"):
-        apply_cursor_live()
+    theme = cp.get("cursor", "theme", fallback=None)
+    try:
+        size = cp.getint("cursor", "size", fallback=None)
+    except ValueError:
+        size = None
+    if theme and size:
+        apply_cursor_live(theme, size)
 
     print(f"mouse-tweak: applied settings for {applied} device(s)")
     return 0
@@ -341,6 +491,7 @@ def run_gui():
             text="No adjustable pointer devices found",
         )
         dlg.format_secondary_text(
+            "Hyprland lists no mice (hyprctl devices)." if HYPRLAND else
             "No xinput device exposes a 'libinput Accel Speed' property."
         )
         dlg.run()
@@ -422,6 +573,7 @@ def run_gui():
             self.theme_combo = Gtk.ComboBoxText()
             for t in themes:
                 self.theme_combo.append_text(t)
+            self.theme_combo.connect("changed", self.on_theme_changed)
             grid.attach(self.theme_combo, 1, row, 2, 1)
             row += 1
 
@@ -534,7 +686,7 @@ def run_gui():
             if self.device.set_speed(value):
                 self.set_status(f"Speed {value:+.2f} applied to {self.device.name}.")
             else:
-                self.set_status("Failed to set speed (xinput error).")
+                self.set_status(f"Failed to set speed ({BACKEND} error).")
 
         def on_profile_changed(self, _w):
             if self.loading:
@@ -543,11 +695,33 @@ def run_gui():
             if self.device.set_profile(profile):
                 self.set_status(f"Profile set to {profile}.")
             else:
-                self.set_status("Failed to set profile (xinput error).")
+                self.set_status(f"Failed to set profile ({BACKEND} error).")
 
         def on_size_changed(self, scale):
             px = CURSOR_SIZES[int(round(scale.get_value()))]
             self.size_label.set_text(f"{px} px")
+            if not self.loading:
+                self.show_native_sizes()
+
+        def on_theme_changed(self, _w):
+            if not self.loading:
+                self.show_native_sizes()
+
+        def show_native_sizes(self):
+            theme = self.theme_combo.get_active_text()
+            native = native_cursor_sizes(theme) if theme else []
+            if not native:
+                return
+            px = CURSOR_SIZES[int(round(self.size.get_value()))]
+            sizes = ", ".join(map(str, native))
+            if px in native:
+                self.set_status(f"{theme} ships {sizes} px. Save & Apply to use {px} px.")
+            elif HYPRLAND:
+                self.set_status(f"{theme} ships {sizes} px, so {px} px is scaled from "
+                                f"{min(native, key=lambda n: abs(n - px))} px.")
+            else:
+                self.set_status(f"{theme} ships {sizes} px; X11 shows the nearest, "
+                                f"{min(native, key=lambda n: abs(n - px))} px.")
 
         def on_reset(self, _w):
             dev = self.device
@@ -584,7 +758,7 @@ def run_gui():
                 write_cursor_files(theme, px)
 
             save_config(cp)
-            note = apply_cursor_live() if theme else "Saved."
+            note = apply_cursor_live(theme, px) if theme else "Saved."
             self.set_status(f"Saved to {CONFIG_FILE}. {note}")
 
     win = Window()

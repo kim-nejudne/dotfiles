@@ -26,10 +26,28 @@ end
 ------------------------------
 -- ENVIRONMENT
 ------------------------------
--- Cursor, same as x11/.Xresources and gtk/ (setup-hyprland-desktop.sh sets the gsettings side)
-hl.env("XCURSOR_THEME", "Vimix-black")
-hl.env("XCURSOR_SIZE", "128")
-hl.env("HYPRCURSOR_SIZE", "128")
+-- Cursor theme and size come from mouse-tweak's settings, shared with i3; its
+-- GUI changes them (run `mouse-tweak`, or "Mouse & Cursor" in rofi). This only
+-- sets the environment apps start with; `mouse-tweak --apply` (autostart,
+-- below) sets the rest.
+local cursor_theme, cursor_size = "Vimix-black", "48"
+local mouse_tweak_ini = io.open(os.getenv("HOME") .. "/.config/mouse-tweak/settings.ini")
+if mouse_tweak_ini then
+    local section
+    for line in mouse_tweak_ini:lines() do
+        section = line:match("^%s*%[(.-)%]%s*$") or section
+        local key, value = line:match("^%s*([%w_]+)%s*=%s*(.-)%s*$")
+        if section == "cursor" and key == "theme" then
+            cursor_theme = value
+        elseif section == "cursor" and key == "size" then
+            cursor_size = value
+        end
+    end
+    mouse_tweak_ini:close()
+end
+hl.env("XCURSOR_THEME", cursor_theme)
+hl.env("XCURSOR_SIZE", cursor_size)
+hl.env("HYPRCURSOR_SIZE", cursor_size)
 -- Native Wayland for Electron (Slack, Discord) and Qt apps
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
@@ -404,7 +422,17 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1")
     hl.exec_cmd("hypridle")
     hl.exec_cmd("hyprsunset")
-    hl.exec_cmd("hyprctl setcursor Vimix-black 128")
+end)
+
+-- Pointer speed, acceleration profile and cursor from mouse-tweak/settings.ini
+-- (i3 runs the same command from exec_always). Again after a reload, because a
+-- reload drops the device settings mouse-tweak sent.
+local mouse_tweak_apply = "~/.local/bin/mouse-tweak --apply"
+hl.on("hyprland.start", function()
+    hl.exec_cmd(mouse_tweak_apply)
+end)
+hl.on("config.reloaded", function()
+    hl.exec_cmd(mouse_tweak_apply)
 end)
 
 ------------------------------

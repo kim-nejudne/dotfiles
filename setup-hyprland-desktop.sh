@@ -106,22 +106,6 @@ seed_state_files() {
   fi
 }
 
-# Wayland GTK apps take the cursor from gsettings, not gtk-3.0/settings.ini or
-# ~/.Xresources, so without this they fall back to the default cursor.
-configure_gsettings() {
-  command -v gsettings >/dev/null || { warn "gsettings not found; skipping the GTK cursor settings"; return 0; }
-  local schema=org.gnome.desktop.interface pair key value current
-  for pair in "cursor-theme='Vimix-black'" "cursor-size=128"; do
-    key=${pair%%=*}
-    value=${pair#*=}
-    current=$(gsettings get "$schema" "$key")
-    if [[ $current != "$value" ]]; then
-      log "gsettings: $key $current -> $value"
-      run gsettings set "$schema" "$key" "${value//\'/}"
-    fi
-  done
-}
-
 verify_config() {
   local conf="$HOME/.config/hypr/hyprland.lua"
   if ! command -v Hyprland >/dev/null || [[ ! -e $conf ]]; then
@@ -144,7 +128,6 @@ main() {
   install_packages
   link_dotfiles
   seed_state_files
-  configure_gsettings
   verify_config
   log "done. Log out, click the gear in GDM and pick 'Hyprland' (not the uwsm one). i3 is still there."
 }

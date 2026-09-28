@@ -18,10 +18,6 @@ hl.env("LIBVA_DRIVER_NAME", "nvidia")
 hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
 hl.env("NVD_BACKEND", "direct")
 
--- UGREEN mouse: the values mouse-tweak applies on X11 (mouse-tweak/settings.ini).
--- mouse-tweak uses xinput, which doesn't exist on Wayland; keep the two in sync.
-hl.device({
-    name = "ugreen-mouse",
-    sensitivity = -0.37,
-    accel_profile = "flat",
-})
+-- The UGREEN mouse's speed and profile are applied by mouse-tweak (see
+-- hyprland.lua), not here: Hyprland names it ugreen-mouse or ugreen-mouse-1
+-- depending on the order its interfaces appear, which mouse-tweak looks up.
