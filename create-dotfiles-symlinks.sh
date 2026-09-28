@@ -37,7 +37,6 @@ LINKS=(
   "flameshot|${CONFIGDIR}/flameshot"
   "yazi|${CONFIGDIR}/yazi"
   "mouse-tweak|${CONFIGDIR}/mouse-tweak"
-  "libinput-gestures/libinput-gestures.conf|${CONFIGDIR}/libinput-gestures.conf"
 
   # GTK theme and cursor
   "gtk/.gtkrc-2.0|${HOME}/.gtkrc-2.0"
@@ -78,6 +77,12 @@ if [[ -f "${DOTFILEDIR}/hypr/hosts/${host}.lua" ]]; then
     "wlogout|${CONFIGDIR}/wlogout"
     "satty|${CONFIGDIR}/satty"
   )
+fi
+
+# Touchpad gestures: only where libinput-gestures is installed, which is the
+# laptop (packages/kim-laptop.txt; started from i3/hosts/kim-laptop.conf).
+if command -v libinput-gestures >/dev/null; then
+  LINKS+=("libinput-gestures/libinput-gestures.conf|${CONFIGDIR}/libinput-gestures.conf")
 fi
 
 check_only=false
