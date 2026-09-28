@@ -1,0 +1,17 @@
+/*
+ * Hyprland overlay for the rofi theme: the same look as tokyonight_big1.rasi,
+ * with translucent backgrounds so Hyprland's layer blur shows through.
+ * i3 doesn't use this file; hypr/hyprland.lua passes it with -theme.
+ */
+
+@import "tokyonight_big1.rasi"
+
+* {
+    background-color: transparent;
+    primary: rgba(34, 36, 54, 0);
+}
+
+window {
+    background-color: rgba(34, 36, 54, 0.82);
+    border-radius: 12px;
+}

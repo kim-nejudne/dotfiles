@@ -64,6 +64,21 @@ LINKS=(
   "claude/RTK.md|${HOME}/.claude/RTK.md"
 )
 
+# Hyprland session: only on machines with a hypr/hosts/<uname -n>.lua
+# (setup-hyprland-desktop.sh installs the packages). hyprland.lua loads that
+# host file itself, so hypr/ is linked as a whole.
+host="$(uname -n)"
+if [[ -f "${DOTFILEDIR}/hypr/hosts/${host}.lua" ]]; then
+  LINKS+=(
+    "hypr|${CONFIGDIR}/hypr"
+    "waybar|${CONFIGDIR}/waybar"
+    "swaync|${CONFIGDIR}/swaync"
+    "swayosd|${CONFIGDIR}/swayosd"
+    "wlogout|${CONFIGDIR}/wlogout"
+    "satty|${CONFIGDIR}/satty"
+  )
+fi
+
 check_only=false
 case "${1-}" in
   "") ;;

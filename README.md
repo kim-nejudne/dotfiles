@@ -64,6 +64,29 @@ These are deliberately not automated: they're credentials or per-device.
 - **HiDPI**: if text is too small, create `x11/kim-laptop.Xresources` with e.g. `Xft.dpi: 144`, then log out and back in. Only put keys there that `x11/.Xresources` doesn't set: GDM loads that file last, so its values win.
 - **Touchpad**: `system/kim-laptop/etc/X11/xorg.conf.d/30-touchpad.conf` (tap to click, disable while typing). Re-run `./setup.sh` after editing it, then log out and back in.
 
+## Hyprland (kim-desktop)
+
+The desktop can also run Hyprland, with the same keys as i3 and more polish: blur, animations, rounded windows and gradient borders. i3 stays installed; GDM's gear icon switches between them.
+
+```sh
+./setup-hyprland-desktop.sh --dry-run   # optional: see what it's going to do
+./setup-hyprland-desktop.sh             # packages, links, cursor settings, config check
+```
+
+Then log out and pick **Hyprland** in GDM. Don't pick "Hyprland (uwsm-managed)": uwsm isn't installed.
+
+What's different from i3:
+- **Bar and notifications:** Waybar replaces i3blocks, and SwayNC replaces dunst. `$mod+Shift+grave` opens the notification panel.
+- **Volume:** swayosd shows the volume popup.
+- **Screenshots:** `$mod+p` goes through satty, which works like flameshot.
+- **Wallpaper:** waypaper, on `$mod+Shift+w`.
+- **New keys:** `$mod+Escape` locks, `$mod+Shift+e` is the power menu, `$mod+Ctrl+v` is clipboard history, `$mod+Ctrl+p` is the colour picker.
+- **Tabs:** `$mod+w` makes a tab group, and `$mod+e` turns it back into split windows.
+- **Splits:** `$mod+v` / `$mod+n` choose where the *next* window opens.
+- **Bar clicks:** clicking a workspace button in Waybar does nothing yet (Waybar 0.15 predates Hyprland's Lua config). The next Waybar release fixes it on its own; the keyboard works as usual.
+
+To set Hyprland up on another machine, add a `hypr/hosts/<host>.lua` (monitors, input devices) like the desktop's, then run `./setup-hyprland-desktop.sh` there.
+
 ## Keeping the machines in sync
 
 - **Config**: commit and push on one machine, `git pull` on the other. Symlinked files are live right away; reload i3 with `$mod+Shift+r`, or open a new shell for zsh.

@@ -103,8 +103,14 @@ ensure_yay() {
 }
 
 install_packages() {
+  local -a lists=("$DOTFILEDIR/packages/common.txt" "$DOTFILEDIR/packages/$HOST.txt")
+  # Machines set up for Hyprland (a hypr/hosts/<host>.lua exists) also get its
+  # list; setup-hyprland-desktop.sh does the rest of the Hyprland setup.
+  if [[ -f "$DOTFILEDIR/hypr/hosts/$HOST.lua" ]]; then
+    lists+=("$DOTFILEDIR/packages/hyprland.txt")
+  fi
   local wanted
-  wanted=$(read_list "$DOTFILEDIR/packages/common.txt" "$DOTFILEDIR/packages/$HOST.txt" | sort -u)
+  wanted=$(read_list "${lists[@]}" | sort -u)
 
   local -a missing
   mapfile -t missing < <(comm -13 <(pacman -Qq | sort) <(printf '%s\n' "$wanted"))

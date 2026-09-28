@@ -1,0 +1,11 @@
+#!/bin/bash
+# clipboard-sanitize — strip ANSI escapes and control characters from the
+# clipboard (fixes the Slack paste freeze after copying from a terminal).
+# Wayland version of the xclip one-liner bound to $mod+Shift+v in i3/config.
+
+set -euo pipefail
+
+wl-paste --no-newline |
+    sed -r 's/\x1B\[[0-9;?]*[a-zA-Z]//g' |
+    tr -d '\000-\010\013\014\016-\037' |
+    wl-copy

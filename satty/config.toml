@@ -1,0 +1,35 @@
+# satty: annotates screenshots from hypr/scripts/screenshot ($mod+p, $mod+Shift+p).
+# Enter copies and closes, like flameshot; Ctrl+S saves to ~/Pictures/Screenshots.
+
+[general]
+# fit large screenshots on screen, as a floating window
+resize = { mode = "smart" }
+floating-hack = true
+no-window-decoration = true
+# close after copying or saving
+early-exit = ["all"]
+initial-tool = "arrow"
+corner-roundness = 12
+copy-command = "wl-copy"
+# flameshot.ini: drawThickness=5
+annotation-size-factor = 2
+output-filename = "~/Pictures/Screenshots/screenshot-%Y-%m-%d_%H-%M-%S.png"
+actions-on-enter = ["save-to-clipboard"]
+actions-on-escape = ["exit"]
+
+[font]
+family = "Fira Code"
+style = "Regular"
+
+[color-palette]
+# flameshot.ini's drawColor (#ff0000) first, then the Tokyo Night palette
+palette = [
+    "#ff0000ff",
+    "#f7768eff",
+    "#e0af68ff",
+    "#9ece6aff",
+    "#7aa2f7ff",
+    "#bb9af7ff",
+    "#c0caf5ff",
+    "#1f2335ff",
+]

@@ -1,0 +1,40 @@
+# Hyprland session, next to i3 (kim-desktop only for now).
+# One package per line, repo and AUR mixed. setup-hyprland-desktop.sh installs
+# these; on machines with a hypr/hosts/<host>.lua, setup.sh and pkg-drift read
+# this list too.
+# Things both sessions use (rofi, pamixer, pavucontrol, polkit-gnome, jq, the
+# fonts and themes) stay in common.txt.
+
+# Compositor, portals, Qt on Wayland
+hyprland
+qt5-wayland
+qt6-wayland
+xdg-desktop-portal-gtk        # file chooser behind the Hyprland portal
+xdg-desktop-portal-hyprland
+
+# Bar, notifications, volume/media OSD
+swaync
+swayosd
+waybar
+
+# Screenshots and clipboard
+cliphist
+grim
+satty
+slurp
+wl-clipboard
+
+# Wallpaper
+awww
+waypaper                      # AUR
+
+# Lock, idle, night light, colour picker
+hypridle
+hyprlock
+hyprpicker
+hyprsunset
+
+# GTK theme GUI (sets gsettings too), power menu, media keys
+nwg-look
+playerctl
+wlogout                       # AUR

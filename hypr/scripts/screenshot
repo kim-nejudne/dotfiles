@@ -1,0 +1,46 @@
+#!/bin/bash
+# screenshot — select a region (or reuse the last one) and open it in satty to
+# annotate, copy or save. Hyprland counterpart of i3's
+# `flameshot gui` / `flameshot gui --last-region`.
+#
+# Usage: screenshot region | last
+#
+# Paired config:
+#   satty/config.toml   save folder, wl-copy, exit after copy/save
+#   hypr/hyprland.lua   $mod+p / $mod+Shift+p
+
+set -euo pipefail
+
+readonly LAST_REGION="${XDG_CACHE_HOME:-$HOME/.cache}/hypr/last-region"
+
+usage() {
+    printf 'usage: %s region|last\n' "${0##*/}" >&2
+    exit 2
+}
+
+# Print the selected geometry and remember it for `last`. Fails when the
+# selection is cancelled (slurp exits non-zero on Escape).
+select_region() {
+    local geom
+    # Tokyo Night: dimmed background, blue selection border
+    geom=$(slurp -b 1f233599 -c 7aa2f7ff -s 7aa2f722 -w 2) || return 1
+    mkdir -p "${LAST_REGION%/*}"
+    printf '%s\n' "$geom" >"$LAST_REGION"
+    printf '%s\n' "$geom"
+}
+
+case "${1-}" in
+    region)
+        geom=$(select_region) || exit 0
+        ;;
+    last)
+        if [[ -s $LAST_REGION ]]; then
+            geom=$(<"$LAST_REGION")
+        else
+            geom=$(select_region) || exit 0
+        fi
+        ;;
+    *) usage ;;
+esac
+
+grim -g "$geom" - | satty --filename -

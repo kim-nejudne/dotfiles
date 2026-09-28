@@ -1,0 +1,418 @@
+-- Hyprland config: the Wayland counterpart of i3/config, with the same keys.
+-- Validate before reloading:  Hyprland --verify-config -c ~/.config/hypr/hyprland.lua
+-- API reference: https://wiki.hypr.land and /usr/share/hypr/stubs/hl.meta.lua
+-- (hypr/.luarc.json points lua-language-server at those stubs for Neovim).
+
+------------------------------
+-- COLOURS (Tokyo Night, same palette as i3/config)
+------------------------------
+local blue = "rgb(7aa2f7)"
+local bg = "rgb(1f2335)"
+local fg = "rgb(c0caf5)"
+local blue_purple = { colors = { "rgba(7aa2f7ff)", "rgba(bb9af7ff)" }, angle = 45 }
+
+local mod = "SUPER"
+local scripts = "~/.config/hypr/scripts"
+-- rofi with a translucent overlay theme so the layer blur shows through
+local menu = "rofi -theme ~/.config/rofi/glass.rasi"
+-- swayosd replaces i3/scripts/volume-osd; 150 matches pamixer --allow-boost
+local osd = "swayosd-client --max-volume 150"
+
+-- bind a key to a shell command
+local function exec(keys, cmd, opts)
+    hl.bind(keys, hl.dsp.exec_cmd(cmd), opts)
+end
+
+------------------------------
+-- ENVIRONMENT
+------------------------------
+-- Cursor, same as x11/.Xresources and gtk/ (setup-hyprland-desktop.sh sets the gsettings side)
+hl.env("XCURSOR_THEME", "Vimix-black")
+hl.env("XCURSOR_SIZE", "128")
+hl.env("HYPRCURSOR_SIZE", "128")
+-- Native Wayland for Electron (Slack, Discord) and Qt apps
+hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
+hl.env("QT_QPA_PLATFORM", "wayland;xcb")
+hl.env("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1")
+
+------------------------------
+-- INPUT AND LOOK
+------------------------------
+hl.config({
+    input = {
+        kb_layout = "us",
+        -- i3 default: focus follows the mouse
+        follow_mouse = 1,
+    },
+
+    general = {
+        -- gaps_in pads each side of a window, so windows sit 12 px apart as with
+        -- i3's `gaps inner 12`; screen edges get 16 (i3's inner 12 + outer 4).
+        gaps_in = 6,
+        gaps_out = 16,
+
+        -- i3 used `border pixel 8`; 3 suits the rounded, animated gradient.
+        border_size = 3,
+        col = {
+            active_border = blue_purple,
+            inactive_border = bg,
+        },
+
+        resize_on_border = true,
+        layout = "dwindle",
+    },
+
+    decoration = {
+        -- from picom.conf: corner-radius 12, shadow-radius 48 at 0.8 opacity
+        rounding = 12,
+        rounding_power = 2,
+
+        active_opacity = 1.0,
+        inactive_opacity = 1.0,
+        dim_inactive = true,
+        dim_strength = 0.1,
+
+        shadow = {
+            enabled = true,
+            range = 48,
+            render_power = 3,
+            offset = { 0, 12 },
+            color = "rgba(16161ecc)",
+        },
+
+        -- roughly picom's dual_kawase at strength 12
+        blur = {
+            enabled = true,
+            size = 8,
+            passes = 3,
+            vibrancy = 0.17,
+            new_optimizations = true,
+            popups = true,
+        },
+
+        -- soft blue halo around the focused window
+        glow = {
+            enabled = true,
+            range = 10,
+            render_power = 3,
+            color = "rgba(7aa2f755)",
+            color_inactive = "rgba(00000000)",
+        },
+
+        motion_blur = {
+            enabled = true,
+        },
+    },
+
+    animations = {
+        enabled = true,
+    },
+
+    ------------------------------
+    -- LAYOUT: dwindle + tab groups (i3's split and tabbed containers)
+    ------------------------------
+    dwindle = {
+        -- $mod+e flips a split and it stays flipped, as in i3
+        preserve_split = true,
+        -- new windows open right/below the focused one, like i3's default split
+        force_split = 2,
+    },
+
+    group = {
+        -- new windows join a focused tab group, like opening in an i3 tabbed container
+        auto_group = true,
+        col = {
+            border_active = blue_purple,
+            border_inactive = bg,
+        },
+
+        groupbar = {
+            font_family = "Fira Code",
+            font_size = 11,
+            height = 20,
+            gradients = true,
+            rounding = 6,
+            -- focused tab: blue with dark text, like i3bar's focused workspace
+            col = {
+                active = blue,
+                inactive = "rgba(1f2335cc)",
+            },
+            text_color = bg,
+            text_color_inactive = fg,
+        },
+    },
+
+    misc = {
+        disable_hyprland_logo = true,
+        force_default_wallpaper = 0,
+        -- the letterbox colour of the old feh line; shows before the wallpaper loads
+        background_color = "rgb(171718)",
+        key_press_enables_dpms = true,
+    },
+
+    binds = {
+        -- $mod+grave keeps toggling between the last two workspaces (i3 back_and_forth)
+        allow_workspace_cycles = true,
+        -- hjkl walks through tabs before leaving a group, like an i3 tabbed container
+        movefocus_cycles_groupfirst = true,
+    },
+})
+
+------------------------------
+-- ANIMATIONS
+------------------------------
+hl.curve("easeOutQuint", { type = "bezier", points = { { 0.23, 1 }, { 0.32, 1 } } })
+hl.curve("overshot", { type = "bezier", points = { { 0.05, 0.9 }, { 0.1, 1.05 } } })
+hl.curve("linear", { type = "bezier", points = { { 0, 0 }, { 1, 1 } } })
+hl.curve("quick", { type = "bezier", points = { { 0.15, 0 }, { 0.1, 1 } } })
+
+hl.animation({ leaf = "global", enabled = true, speed = 10, bezier = "default" })
+hl.animation({ leaf = "windowsIn", enabled = true, speed = 4.5, bezier = "overshot", style = "popin 80%" })
+hl.animation({ leaf = "windowsOut", enabled = true, speed = 2, bezier = "linear", style = "popin 80%" })
+hl.animation({ leaf = "windowsMove", enabled = true, speed = 4.5, bezier = "easeOutQuint" })
+hl.animation({ leaf = "border", enabled = true, speed = 5, bezier = "easeOutQuint" })
+-- slowly rotating gradient border
+hl.animation({ leaf = "borderangle", enabled = true, speed = 100, bezier = "linear", style = "loop" })
+hl.animation({ leaf = "fade", enabled = true, speed = 3, bezier = "quick" })
+hl.animation({ leaf = "layersIn", enabled = true, speed = 3, bezier = "easeOutQuint", style = "fade" })
+hl.animation({ leaf = "layersOut", enabled = true, speed = 1.5, bezier = "linear", style = "fade" })
+hl.animation({ leaf = "workspaces", enabled = true, speed = 3.5, bezier = "easeOutQuint", style = "slidefade 20%" })
+
+------------------------------
+-- KEY BINDS (same keys as i3/config)
+------------------------------
+exec(mod .. " + Return", "alacritty")
+hl.bind(mod .. " + SHIFT + Q", hl.dsp.window.close())
+
+exec(mod .. " + D", menu .. " -show drun")
+exec(mod .. " + SHIFT + D", menu .. " -show run")
+
+-- change focus, and move the focused window (into and out of tab groups, like i3 containers)
+local directions = {
+    H = "left", J = "down", K = "up", L = "right",
+    Left = "left", Down = "down", Up = "up", Right = "right",
+}
+for key, direction in pairs(directions) do
+    hl.bind(mod .. " + " .. key, hl.dsp.focus({ direction = direction }))
+    hl.bind(mod .. " + SHIFT + " .. key, hl.dsp.window.move({ direction = direction, group_aware = true }))
+end
+
+-- sanitize clipboard: strip ANSI escapes + control chars (fixes Slack paste freeze from terminals)
+exec(mod .. " + SHIFT + V", scripts .. "/clipboard-sanitize")
+
+-- split h / split v: choose where the next window opens
+hl.bind(mod .. " + V", hl.dsp.layout("preselect r"))
+hl.bind(mod .. " + N", hl.dsp.layout("preselect d"))
+
+hl.bind(mod .. " + F", hl.dsp.window.fullscreen())
+
+-- layout tabbed
+hl.bind(mod .. " + W", hl.dsp.group.toggle())
+-- layout toggle split: tabs go back to split windows, otherwise the split flips
+hl.bind(mod .. " + E", function()
+    local win = hl.get_active_window()
+    if win and win.group then
+        hl.dispatch(hl.dsp.group.toggle())
+    else
+        hl.dispatch(hl.dsp.layout("togglesplit"))
+    end
+end)
+
+-- toggle tiling / floating
+hl.bind(mod .. " + SHIFT + space", hl.dsp.window.float({ action = "toggle" }))
+-- change focus between tiling / floating windows (i3's focus mode_toggle)
+hl.bind(mod .. " + space", function()
+    local win = hl.get_active_window()
+    if win and win.floating then
+        hl.dispatch(hl.dsp.window.cycle_next({ tiled = true }))
+    else
+        hl.dispatch(hl.dsp.window.cycle_next({ floating = true }))
+    end
+end)
+
+-- switch to workspace / move the focused window there without following it, as in i3
+for i = 1, 10 do
+    local key = i % 10 -- workspace 10 is on 0
+    hl.bind(mod .. " + " .. key, hl.dsp.focus({ workspace = i }))
+    hl.bind(mod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i, follow = false }))
+end
+
+-- toggle between current and previously focused workspace
+hl.bind(mod .. " + grave", hl.dsp.focus({ workspace = "previous" }))
+
+-- go to next or previous workspace
+hl.bind(mod .. " + CTRL + L", hl.dsp.focus({ workspace = "e+1" }))
+hl.bind(mod .. " + CTRL + H", hl.dsp.focus({ workspace = "e-1" }))
+
+-- move workspace to next monitor
+hl.bind(mod .. " + CTRL + SHIFT + L", hl.dsp.workspace.move({ monitor = "r" }))
+hl.bind(mod .. " + CTRL + SHIFT + H", hl.dsp.workspace.move({ monitor = "l" }))
+
+-- reload the config / "restart": reload plus the bar and notification daemon
+exec(mod .. " + SHIFT + C", "hyprctl reload")
+exec(mod .. " + SHIFT + R",
+    "hyprctl reload && swaync-client --reload-config && swaync-client --reload-css && pkill -SIGUSR2 -x waybar")
+
+-- exit, with the same prompt as i3 (Waybar shows it, like i3bar's mode indicator)
+local exit_mode = "exit: [y]es, [n]o"
+hl.bind(mod .. " + SHIFT + X", hl.dsp.submap(exit_mode))
+hl.define_submap(exit_mode, function()
+    hl.bind("Y", hl.dsp.exit())
+    hl.bind("N", hl.dsp.submap("reset"))
+    hl.bind("Escape", hl.dsp.submap("reset"))
+end)
+
+-- resize mode: h/j/k/l ~ i3's 5 ppt of the 3440x1440 screen, arrows 10 ppt
+hl.bind(mod .. " + R", hl.dsp.submap("resize"))
+hl.define_submap("resize", function()
+    local steps = {
+        H = { -172, 0 }, J = { 0, 72 }, K = { 0, -72 }, L = { 172, 0 },
+        Left = { -344, 0 }, Down = { 0, 144 }, Up = { 0, -144 }, Right = { 344, 0 },
+    }
+    for key, step in pairs(steps) do
+        hl.bind(key, hl.dsp.window.resize({ x = step[1], y = step[2], relative = true }), { repeating = true })
+    end
+    hl.bind("Return", hl.dsp.submap("reset"))
+    hl.bind("Escape", hl.dsp.submap("reset"))
+end)
+
+-- drag floating windows with $mod + mouse (i3 floating_modifier), right button resizes
+hl.bind(mod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
+hl.bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
+
+-- apps
+exec(mod .. " + B", "google-chrome-stable")
+exec(mod .. " + M", "alacritty -e yazi")
+
+-- alt tab & alt shift tab (wraps around, like i3's focus wrapping)
+hl.bind(mod .. " + Tab", hl.dsp.window.cycle_next())
+hl.bind(mod .. " + SHIFT + Tab", hl.dsp.window.cycle_next({ next = false }))
+
+-- screenshot: select a region / reuse the last one, then annotate in satty
+exec(mod .. " + P", scripts .. "/screenshot region")
+exec(mod .. " + SHIFT + P", scripts .. "/screenshot last")
+
+-- volume: same keys and 2% step as i3, with a swayosd popup
+local held = { locked = true, repeating = true }
+exec("XF86AudioRaiseVolume", osd .. " --output-volume +2", held)
+exec("XF86AudioLowerVolume", osd .. " --output-volume -2", held)
+exec("XF86AudioMute", osd .. " --output-volume mute-toggle", { locked = true })
+exec(mod .. " + equal", osd .. " --output-volume +2", { repeating = true })
+exec(mod .. " + minus", osd .. " --output-volume -2", { repeating = true })
+exec(mod .. " + SHIFT + equal", "pamixer --set-volume 100 && " .. osd .. " --output-volume +0")
+exec(mod .. " + SHIFT + minus", osd .. " --output-volume mute-toggle")
+
+-- media keys
+exec("XF86AudioPlay", "swayosd-client --playerctl play-pause", { locked = true })
+exec("XF86AudioPause", "swayosd-client --playerctl play-pause", { locked = true })
+exec("XF86AudioNext", "swayosd-client --playerctl next", { locked = true })
+exec("XF86AudioPrev", "swayosd-client --playerctl prev", { locked = true })
+
+-- notifications (SwayNC; same keys as the dunstctl ones in i3)
+exec(mod .. " + C", "swaync-client --hide-latest --skip-wait")
+exec(mod .. " + CTRL + C", "swaync-client --hide-all --skip-wait")
+exec(mod .. " + SHIFT + grave", "swaync-client --toggle-panel --skip-wait")
+exec(mod .. " + CTRL + grave", "swaync-client --action 0 --skip-wait")
+
+-- new in Hyprland: lock, power menu, clipboard history, colour picker, wallpaper
+exec(mod .. " + Escape", "loginctl lock-session")
+exec(mod .. " + SHIFT + E", "wlogout --buttons-per-row 5")
+exec(mod .. " + CTRL + V", "cliphist list | " .. menu .. " -dmenu -p Clipboard | cliphist decode | wl-copy")
+exec(mod .. " + CTRL + P", "hyprpicker --autocopy")
+exec(mod .. " + SHIFT + W", "waypaper")
+
+------------------------------
+-- WINDOW AND LAYER RULES
+------------------------------
+-- translucent terminal (Hyprland only: alacritty.toml is shared with i3)
+hl.window_rule({
+    name = "translucent-terminal",
+    match = { class = "^(Alacritty)$" },
+    opacity = "0.92 0.85",
+})
+
+-- small tools and dialogs float, centred
+hl.window_rule({
+    name = "float-tools",
+    match = { class = "^(org.pulseaudio.pavucontrol|nwg-look|waypaper|polkit-gnome-authentication-agent-1)$" },
+    float = true,
+    center = true,
+})
+hl.window_rule({
+    name = "pavucontrol-size",
+    match = { class = "^(org.pulseaudio.pavucontrol)$" },
+    size = "60% 60%",
+})
+hl.window_rule({
+    name = "float-satty",
+    match = { class = "^(com.gabm.satty)$" },
+    float = true,
+    center = true,
+})
+hl.window_rule({
+    name = "float-file-dialogs",
+    match = { title = "^(Open File|Open Files|Open Folder|Save File|Save As|File Upload)(.*)$" },
+    float = true,
+    center = true,
+})
+hl.window_rule({
+    name = "pin-picture-in-picture",
+    match = { title = "^(Picture.in.[Pp]icture)$" },
+    float = true,
+    pin = true,
+})
+
+-- tiling: ignore apps asking to be maximized (upstream default)
+hl.window_rule({
+    name = "suppress-maximize-events",
+    match = { class = ".*" },
+    suppress_event = "maximize",
+})
+-- XWayland drag-and-drop fix (upstream default)
+hl.window_rule({
+    name = "fix-xwayland-drags",
+    match = { class = "^$", title = "^$", xwayland = true, float = true, fullscreen = false, pin = false },
+    no_focus = true,
+})
+
+-- blur behind the bar, launcher, notifications, OSD and power menu
+hl.layer_rule({
+    name = "blur-overlays",
+    match = { namespace = "^(waybar|rofi|swaync-control-center|swaync-notification-window|swayosd|logout_dialog)$" },
+    blur = true,
+    ignore_alpha = 0.3,
+})
+hl.layer_rule({
+    name = "rofi-popin",
+    match = { namespace = "^(rofi)$" },
+    animation = "popin 90%",
+})
+
+------------------------------
+-- AUTOSTART
+------------------------------
+hl.on("hyprland.start", function()
+    -- swaync first, so it owns the notification bus before dunst could be D-Bus activated
+    hl.exec_cmd("swaync")
+    hl.exec_cmd("waybar")
+    hl.exec_cmd("swayosd-server")
+    hl.exec_cmd("awww-daemon")
+    -- the wallpaper waypaper last set (seeded with the old feh image by setup-hyprland-desktop.sh)
+    hl.exec_cmd("sleep 1 && waypaper --restore")
+    hl.exec_cmd("wl-paste --type text --watch cliphist store")
+    hl.exec_cmd("wl-paste --type image --watch cliphist store")
+    hl.exec_cmd("/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1")
+    hl.exec_cmd("hypridle")
+    hl.exec_cmd("hyprsunset")
+    hl.exec_cmd("hyprctl setcursor Vimix-black 128")
+end)
+
+------------------------------
+-- PER-MACHINE
+------------------------------
+-- Monitors, input devices and GPU env live in hypr/hosts/<uname -n>.lua, like
+-- i3's `include hosts/`uname -n`.conf`. A machine without one gets a config error.
+local hostname_file = assert(io.open("/proc/sys/kernel/hostname"))
+local host = hostname_file:read("l")
+hostname_file:close()
+require("hosts." .. host)

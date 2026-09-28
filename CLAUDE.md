@@ -8,6 +8,8 @@ Personal dotfiles for Arch Linux + i3 (X11), kept identical across two machines:
 
 Tools: i3, i3blocks, Alacritty, zsh (oh-my-zsh), Neovim, GDM as the display manager. Package managers are `pacman` and `yay` (AUR).
 
+kim-desktop also has a **Hyprland** session next to i3 (picked in GDM), with the same keybindings, Waybar in place of i3blocks and SwayNC in place of dunst. A machine gets it when a `hypr/hosts/<host>.lua` exists; the laptop has none.
+
 **Per-machine differences are keyed on `uname -n`, not `hostname`**: the `hostname` binary comes from `inetutils`, which isn't installed on either machine. A machine named `<host>` needs `packages/<host>.txt` and `i3/hosts/<host>.conf`, and can have `system/<host>/` and `x11/<host>.Xresources`. Prefer making things detect the hardware over adding per-host files (the i3blocks network and battery blocks do this).
 
 ## Deployment
@@ -26,10 +28,11 @@ Tools: i3, i3blocks, Alacritty, zsh (oh-my-zsh), Neovim, GDM as the display mana
 
   Service lists are at the top of the script.
 - **`create-dotfiles-symlinks.sh`** symlinks config into place from its `LINKS` table (`"repo path|target"`; to deploy a new file, add a line). A real file or directory at a target is **moved aside to `<target>.pre-dotfiles`, never deleted**. `--check` reports links that are missing or were replaced by an app saving over them (LXAppearance, `xdg-mime` and flameshot do this).
+- **`setup-hyprland-desktop.sh`** (same style and `--dry-run` as `setup.sh`) sets up the Hyprland session on a machine with a `hypr/hosts/<host>.lua`: installs `packages/hyprland.txt`, runs the symlink script, copies `waypaper/config.ini` once, sets the GTK cursor gsettings (Wayland GTK apps ignore `settings.ini` and `.Xresources` for it) and runs Hyprland's config check. On such a machine, `setup.sh`, `pkg-drift` and the symlink script include the Hyprland packages and links too.
 - **`bin/pkg-drift`** (linked to `~/.local/bin`) compares `pacman -Qqe` with this host's package lists. No output means they agree.
 - `system/` files are **copied** into `/etc`, not symlinked, so edits there need `./setup.sh` (and usually an X restart).
 
-Because configs are symlinked, most edits are live immediately. Exceptions that need a reload: i3 (`$mod+Shift+r` restart), zsh (new shell), X resources and `.xprofile` (log out and back in).
+Because configs are symlinked, most edits are live immediately. Exceptions that need a reload: i3 (`$mod+Shift+r` restart), zsh (new shell), X resources and `.xprofile` (log out and back in). Hyprland reloads its own config on save; `$mod+Shift+r` there also reloads Waybar and SwayNC.
 
 ## Verifying changes
 
@@ -39,7 +42,9 @@ There is no test suite, but most configs have a syntax check. Run these after ed
   - It does report errors inside included files, but **a missing include file passes silently**.
   - The host include uses `uname -n`, so on the desktop it only checks the desktop's host file. To check another host's file, validate a copy of `i3/config` whose include line names that file directly.
   - Also note that `bindsym` commands are only parsed when the key is pressed, so `-C` won't catch a typo in one.
-- `shellcheck setup.sh create-dotfiles-symlinks.sh bin/pkg-drift i3/scripts/* i3/hosts/*.sh i3blocks/scripts/*`
+- `Hyprland --verify-config -c ~/.config/hypr/hyprland.lua`: validate the Hyprland config; the verdict (`config ok`, or the errors) is printed after the startup log. Unlike `i3 -C`, it runs the whole file, host file included, so it catches unknown options, bad key names, bad rule fields and bad dispatcher arguments. Code inside a bound Lua function only runs when the key is pressed.
+- `cd hypr && lua-language-server --check .`: type-check the Lua against Hyprland's stubs (`hypr/.luarc.json` points at `/usr/share/hypr/stubs`; Neovim's lua_ls uses the same file).
+- `shellcheck setup.sh setup-hyprland-desktop.sh create-dotfiles-symlinks.sh bin/pkg-drift i3/scripts/* i3/hosts/*.sh i3blocks/scripts/* hypr/scripts/*`
 - `zsh -n .zshrc`: parse-check zsh without sourcing it.
 - `./setup.sh --dry-run`, `pkg-drift` and `./create-dotfiles-symlinks.sh --check`: does the machine match the repo?
 - Individual i3blocks blocks are just executables: run `i3blocks/scripts/<name>` directly to see what the bar will render.
@@ -64,7 +69,23 @@ Each app directory maps to one tool's config, named after its `~/.config/<name>`
   - The default command is `scripts/$BLOCK_NAME`.
   - `net_speed.sh` uses the interface that holds the default route.
   - `battery` prints nothing, which hides the block, on machines without a battery.
-- **`packages/`**: `common.txt`, `kim-desktop.txt`, `kim-laptop.txt` (repo and AUR mixed; `#` comments allowed), and `volta.txt` (`volta install` arguments, in order; the last node or yarn listed becomes the default).
+- **`hypr/`**: the Hyprland session, linked as a whole to `~/.config/hypr`.
+  - `hyprland.lua` mirrors `i3/config`: the same keys, section order and Tokyo Night colours. Each i3 habit maps to a native equivalent:
+    - `$mod+v`/`$mod+n` → `hl.dsp.layout("preselect …")`
+    - `$mod+w` → tab groups; `$mod+e` and `$mod+space` are small Lua functions in the file
+    - `$mod+Shift+1..0` → `hl.dsp.window.move({ workspace = n, follow = false })`
+    - the resize and exit modes → `hl.define_submap`
+  - It ends by reading the hostname and running `require("hosts." .. host)`, which loads `hosts/<uname -n>.lua` (monitors, input devices, GPU env). A machine without one gets a config error, like i3's include.
+  - `hyprlock.conf`, `hypridle.conf`, `hyprsunset.conf` are the lock screen, lock-before-sleep and night light. These tools still use the hyprlang format.
+  - `scripts/` holds the helpers bound to keys: `screenshot` (grim + slurp + satty, remembering the last region) and `clipboard-sanitize`.
+- **Hyprland's other config**:
+  - `waybar/`: the i3blocks blocks, with the same icons and colours
+  - `swaync/`: imports the default theme and overrides its colour variables
+  - `swayosd/`: the volume and media OSD, replacing `volume-osd` there
+  - `wlogout/`, `satty/`
+  - `rofi/glass.rasi`: a translucent overlay of the rofi theme, used only by Hyprland
+  - `waypaper/config.ini`: **copied once** by `setup-hyprland-desktop.sh`, not linked, because waypaper rewrites it
+- **`packages/`**: `common.txt`, `kim-desktop.txt`, `kim-laptop.txt`, `hyprland.txt` (repo and AUR mixed; `#` comments allowed), and `volta.txt` (`volta install` arguments, in order; the last node or yarn listed becomes the default).
 - **`system/`**: files for `/etc`, as `system/<common|host>/etc/...`. Includes the libinput mouse config (matches the UGREEN mouse) and the laptop touchpad config.
 - **Other linked config**:
   - `x11/` (`.xprofile`, `.Xresources`; `.xprofile` also merges `x11/<host>.Xresources`)
@@ -82,7 +103,7 @@ Each app directory maps to one tool's config, named after its `~/.config/<name>`
 
 ## Conventions
 
-- **Theme is Tokyo Night** across i3, i3blocks, dunst and rofi. When adding UI colour, reuse the existing palette (`#7aa2f7` blue, `#9ece6a` green, `#f7768e`/`#ff899d` red, `#e0af68` yellow, `#bb9af7` purple, `#1f2335` bg, `#c0caf5` fg) rather than introducing new colours.
+- **Theme is Tokyo Night** across i3, i3blocks, dunst and rofi, and in Hyprland, Waybar, SwayNC, swayosd, wlogout and hyprlock. When adding UI colour, reuse the existing palette (`#7aa2f7` blue, `#9ece6a` green, `#f7768e`/`#ff899d` red, `#e0af68` yellow, `#bb9af7` purple, `#1f2335` bg, `#c0caf5` fg) rather than introducing new colours.
 - **Icons** in i3blocks and i3 scripts are Nerd Font glyphs. The OSDs and battery block use Material Design code points (`U+F0xxx`, e.g. volume-high `U+F057E`). They require a Nerd Font and render as boxes without one.
 - Commits: short, lowercase, often scoped (`i3: ...`, `nvim: ...`). Some messages are in Cebuano: they aren't meaningful English, so don't pattern-match on them.
 
@@ -95,5 +116,12 @@ Each app directory maps to one tool's config, named after its `~/.config/<name>`
 - `.zshrc` aliases assume sibling repos exist under `~/Documents/`. They're personal shortcuts, not part of this repo.
 - Removing `lightdm` used to take `xorg-server` with it (lightdm was its only dependent). `xorg-server` is now listed in `packages/common.txt`, and `setup.sh` marks listed packages explicit.
 - `pacman.conf` holds `IgnorePkg = flameshot` (the desktop stays on 13.x). A hold only blocks upgrades: a fresh install still gets the current version.
+- **Hyprland's config is Lua** (`hyprland.lua`). The hyprlang `hyprland.conf` format is dropped in Hyprland 0.57.
+  - When both files exist, Hyprland loads the `.lua` one.
+  - With a Lua config, `hyprctl dispatch` takes Lua (`hyprctl dispatch 'hl.dsp.exit()'`), and `hyprctl keyword` doesn't work (use `hyprctl eval`). `hypridle.conf` and `wlogout/layout` use this form.
+  - Waybar 0.15 still sends old-style dispatches, so clicking a workspace button in the bar does nothing. Waybar master detects Lua configs; the fix arrives with the next Waybar release, with no config change needed.
+  - Deleting or renaming the config file of a running session makes Hyprland reload into a stub with almost no keybinds. Run `hyprctl keyword misc:disable_autoreload true` first (under a Lua config: `hyprctl eval 'hl.config({ misc = { disable_autoreload = true } })'`).
+- Hyprland ignores `system/…/xorg.conf.d` and `mouse-tweak`: the UGREEN mouse speed is repeated in `hypr/hosts/kim-desktop.lua` (`hl.device({ name = "ugreen-mouse", … })`). Keep it in sync with `mouse-tweak/settings.ini`.
+- nwg-look (the Wayland LXAppearance) also saves by replacing `gtk/` files; `--check` catches it the same way.
 - `.gitignore` excludes `nvim/plugin/*` (generated plugin output).
 - `alacritty/alacritty.toml.a9e8e17c.bak` and `i3/config.bak` are stray committed backups, not live config.

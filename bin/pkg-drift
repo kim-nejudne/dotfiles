@@ -1,6 +1,7 @@
 #!/bin/bash
 # pkg-drift — compare this machine's packages with the dotfiles package lists
-# (packages/common.txt + packages/<uname -n>.txt).
+# (packages/common.txt + packages/<uname -n>.txt, plus packages/hyprland.txt on
+# machines set up for Hyprland).
 #
 # Prints packages that are explicitly installed but in no list (add them to the
 # right list, or uninstall them) and packages that are listed but not installed
@@ -11,6 +12,10 @@ set -euo pipefail
 dotfiles="${DOTFILEDIR:-$(dirname "$(dirname "$(readlink -f "$0")")")}"
 host="$(uname -n)"
 lists=("$dotfiles/packages/common.txt" "$dotfiles/packages/$host.txt")
+# Machines set up for Hyprland (they have a hypr/hosts/<host>.lua) also get its list.
+if [[ -f "$dotfiles/hypr/hosts/$host.lua" ]]; then
+    lists+=("$dotfiles/packages/hyprland.txt")
+fi
 
 for list in "${lists[@]}"; do
     [[ -f $list ]] || { echo "pkg-drift: no such list: $list" >&2; exit 2; }
@@ -21,7 +26,7 @@ mapfile -t unlisted < <(comm -23 <(pacman -Qqe | sort) <(printf '%s\n' "$wanted"
 mapfile -t missing < <(comm -13 <(pacman -Qq | sort) <(printf '%s\n' "$wanted"))
 
 if (( ${#unlisted[@]} )); then
-    echo "Installed explicitly but not in packages/common.txt or packages/$host.txt:"
+    echo "Installed explicitly but in no package list (${lists[*]#"$dotfiles/"}):"
     printf '  %s\n' "${unlisted[@]}"
 fi
 if (( ${#missing[@]} )); then
