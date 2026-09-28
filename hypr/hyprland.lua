@@ -269,9 +269,9 @@ hl.bind(mod .. " + CTRL + SHIFT + H", hl.dsp.workspace.move({ monitor = "l" }))
 -- reload the config / "restart": reload plus the bar and notification daemon
 exec(mod .. " + SHIFT + C", "hyprctl reload")
 exec(mod .. " + SHIFT + R",
-    "hyprctl reload && swaync-client --reload-config && swaync-client --reload-css && pkill -SIGUSR2 -x waybar")
+    "hyprctl reload && swaync-client --reload-config && swaync-client --reload-css && ironbar reload")
 
--- exit, with the same prompt as i3 (Waybar shows it, like i3bar's mode indicator)
+-- exit, with the same prompt as i3 (ironbar shows it, like i3bar's mode indicator)
 local exit_mode = "exit: [y]es, [n]o"
 hl.bind(mod .. " + SHIFT + X", hl.dsp.submap(exit_mode))
 hl.define_submap(exit_mode, function()
@@ -396,7 +396,7 @@ hl.window_rule({
 -- blur behind the bar, launcher, notifications, OSD and power menu
 hl.layer_rule({
     name = "blur-overlays",
-    match = { namespace = "^(waybar|rofi|swaync-control-center|swaync-notification-window|swayosd|logout_dialog)$" },
+    match = { namespace = "^(ironbar|rofi|swaync-control-center|swaync-notification-window|swayosd|logout_dialog)$" },
     blur = true,
     ignore_alpha = 0.3,
 })
@@ -412,7 +412,7 @@ hl.layer_rule({
 hl.on("hyprland.start", function()
     -- swaync first, so it owns the notification bus before dunst could be D-Bus activated
     hl.exec_cmd("swaync")
-    hl.exec_cmd("waybar")
+    hl.exec_cmd("ironbar")
     hl.exec_cmd("swayosd-server")
     hl.exec_cmd("awww-daemon")
     -- the wallpaper waypaper last set (seeded with the old feh image by setup-hyprland-desktop.sh)

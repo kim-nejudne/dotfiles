@@ -8,7 +8,7 @@ Personal dotfiles for Arch Linux + i3 (X11), kept identical across two machines:
 
 Tools: i3, i3blocks, Alacritty, zsh (oh-my-zsh), Neovim, GDM as the display manager. Package managers are `pacman` and `yay` (AUR).
 
-kim-desktop also has a **Hyprland** session next to i3 (picked in GDM), with the same keybindings, Waybar in place of i3blocks and SwayNC in place of dunst. A machine gets it when a `hypr/hosts/<host>.lua` exists; the laptop has none.
+kim-desktop also has a **Hyprland** session next to i3 (picked in GDM), with the same keybindings, ironbar in place of i3blocks and SwayNC in place of dunst. A machine gets it when a `hypr/hosts/<host>.lua` exists; the laptop has none.
 
 **Per-machine differences are keyed on `uname -n`, not `hostname`**: the `hostname` binary comes from `inetutils`, which isn't installed on either machine. A machine named `<host>` needs `packages/<host>.txt` and `i3/hosts/<host>.conf`, and can have `system/<host>/` and `x11/<host>.Xresources`. Prefer making things detect the hardware over adding per-host files (the i3blocks network and battery blocks do this).
 
@@ -32,7 +32,7 @@ kim-desktop also has a **Hyprland** session next to i3 (picked in GDM), with the
 - **`bin/pkg-drift`** (linked to `~/.local/bin`) compares `pacman -Qqe` with this host's package lists. No output means they agree.
 - `system/` files are **copied** into `/etc`, not symlinked, so edits there need `./setup.sh` (and usually an X restart).
 
-Because configs are symlinked, most edits are live immediately. Exceptions that need a reload: i3 (`$mod+Shift+r` restart), zsh (new shell), X resources and `.xprofile` (log out and back in). Hyprland reloads its own config on save; `$mod+Shift+r` there also reloads Waybar and SwayNC.
+Because configs are symlinked, most edits are live immediately. Exceptions that need a reload: i3 (`$mod+Shift+r` restart), zsh (new shell), X resources and `.xprofile` (log out and back in). Hyprland reloads its own config on save; `$mod+Shift+r` there also reloads ironbar and SwayNC. ironbar's `style.css` reloads on save, but its `config.toml` needs `ironbar reload`.
 
 ## Verifying changes
 
@@ -79,7 +79,7 @@ Each app directory maps to one tool's config, named after its `~/.config/<name>`
   - `hyprlock.conf`, `hypridle.conf`, `hyprsunset.conf` are the lock screen, lock-before-sleep and night light. These tools still use the hyprlang format.
   - `scripts/` holds the helpers bound to keys: `screenshot` (grim + slurp + satty, remembering the last region) and `clipboard-sanitize`.
 - **Hyprland's other config**:
-  - `waybar/`: the i3blocks blocks, with the same icons and colours
+  - `ironbar/`: the bar; the i3blocks blocks, with the same icons and colours. The network block runs `i3blocks/scripts/net_speed.sh`, which uses the interface holding the default route (ironbar's own `net_down` would add up every adapter, Docker bridges included).
   - `swaync/`: imports the default theme and overrides its colour variables
   - `swayosd/`: the volume and media OSD, replacing `volume-osd` there
   - `wlogout/`, `satty/`
@@ -103,7 +103,7 @@ Each app directory maps to one tool's config, named after its `~/.config/<name>`
 
 ## Conventions
 
-- **Theme is Tokyo Night** across i3, i3blocks, dunst and rofi, and in Hyprland, Waybar, SwayNC, swayosd, wlogout and hyprlock. When adding UI colour, reuse the existing palette (`#7aa2f7` blue, `#9ece6a` green, `#f7768e`/`#ff899d` red, `#e0af68` yellow, `#bb9af7` purple, `#1f2335` bg, `#c0caf5` fg) rather than introducing new colours.
+- **Theme is Tokyo Night** across i3, i3blocks, dunst and rofi, and in Hyprland, ironbar, SwayNC, swayosd, wlogout and hyprlock. When adding UI colour, reuse the existing palette (`#7aa2f7` blue, `#9ece6a` green, `#f7768e`/`#ff899d` red, `#e0af68` yellow, `#bb9af7` purple, `#1f2335` bg, `#c0caf5` fg) rather than introducing new colours.
 - **Icons** in i3blocks and i3 scripts are Nerd Font glyphs. The OSDs and battery block use Material Design code points (`U+F0xxx`, e.g. volume-high `U+F057E`). They require a Nerd Font and render as boxes without one.
 - Commits: short, lowercase, often scoped (`i3: ...`, `nvim: ...`). Some messages are in Cebuano: they aren't meaningful English, so don't pattern-match on them.
 
@@ -119,7 +119,7 @@ Each app directory maps to one tool's config, named after its `~/.config/<name>`
 - **Hyprland's config is Lua** (`hyprland.lua`). The hyprlang `hyprland.conf` format is dropped in Hyprland 0.57.
   - When both files exist, Hyprland loads the `.lua` one.
   - With a Lua config, `hyprctl dispatch` takes Lua (`hyprctl dispatch 'hl.dsp.exit()'`), and `hyprctl keyword` doesn't work (use `hyprctl eval`). `hypridle.conf` and `wlogout/layout` use this form.
-  - Waybar 0.15 still sends old-style dispatches, so clicking a workspace button in the bar does nothing. Waybar master detects Lua configs; the fix arrives with the next Waybar release, with no config change needed.
+  - A bar must support Lua dispatch for workspace clicks to work. That's why the bar is ironbar (0.19+ detects a Lua config); Waybar 0.15 still sent old-style dispatches, so its clicks did nothing.
   - Deleting or renaming the config file of a running session makes Hyprland reload into a stub with almost no keybinds. Run `hyprctl keyword misc:disable_autoreload true` first (under a Lua config: `hyprctl eval 'hl.config({ misc = { disable_autoreload = true } })'`).
 - Hyprland ignores `system/…/xorg.conf.d`. Pointer speed and the cursor come from `mouse-tweak --apply`, which `hypr/hyprland.lua` runs at startup and after every reload. The config also reads the cursor theme and size from `settings.ini` for the environment apps start with.
   - Don't hard-code device names in the Lua config. Hyprland adds `-1` to a name that's already taken, and the UGREEN mouse's keyboard interface often takes `ugreen-mouse` first, so the mouse becomes `ugreen-mouse-1`. `mouse-tweak` looks the name up at apply time.

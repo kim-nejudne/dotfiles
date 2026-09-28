@@ -76,14 +76,13 @@ The desktop can also run Hyprland, with the same keys as i3 and more polish: blu
 Then log out and pick **Hyprland** in GDM. Don't pick "Hyprland (uwsm-managed)": uwsm isn't installed.
 
 What's different from i3:
-- **Bar and notifications:** Waybar replaces i3blocks, and SwayNC replaces dunst. `$mod+Shift+grave` opens the notification panel.
+- **Bar and notifications:** ironbar replaces i3blocks, and SwayNC replaces dunst. `$mod+Shift+grave` opens the notification panel.
 - **Volume:** swayosd shows the volume popup.
 - **Screenshots:** `$mod+p` goes through satty, which works like flameshot.
 - **Wallpaper:** waypaper, on `$mod+Shift+w`.
 - **New keys:** `$mod+Escape` locks, `$mod+Shift+e` is the power menu, `$mod+Ctrl+v` is clipboard history, `$mod+Ctrl+p` is the colour picker.
 - **Tabs:** `$mod+w` makes a tab group, and `$mod+e` turns it back into split windows.
 - **Splits:** `$mod+v` / `$mod+n` choose where the *next* window opens.
-- **Bar clicks:** clicking a workspace button in Waybar does nothing yet (Waybar 0.15 predates Hyprland's Lua config). The next Waybar release fixes it on its own; the keyboard works as usual.
 - **Mouse and cursor:** "Mouse & Cursor" in `$mod+d` sets the pointer speed and cursor size, the same tool and settings as on i3.
 
 To set Hyprland up on another machine, add a `hypr/hosts/<host>.lua` (monitors, input devices) like the desktop's, then run `./setup-hyprland-desktop.sh` there.

@@ -1,0 +1,104 @@
+/* ironbar: Tokyo Night. Block colours are the ones in i3blocks/config, and the
+   workspace buttons follow the bar colours in i3/config. The bar is
+   translucent so Hyprland's layer blur shows through. Saved changes apply
+   immediately (ironbar hot-reloads this file). */
+
+* {
+    font-family: "FiraCode Nerd Font", "Fira Code", sans-serif;
+    font-size: 13px;
+}
+
+.background {
+    background-color: transparent;
+}
+
+#bar {
+    background-color: rgba(31, 35, 53, 0.72);
+    border: 1px solid rgba(122, 162, 247, 0.25);
+    border-radius: 12px;
+    color: #c0caf5;
+    padding: 0 6px;
+}
+
+/* plain text buttons, not the GTK theme's raised ones. A bare element
+   selector on purpose: anything more specific (e.g. #bar button) would
+   outrank .workspaces .item.focused below. */
+button {
+    background: none;
+    border: none;
+    box-shadow: none;
+    min-height: 0;
+    padding: 0 8px;
+    border-radius: 8px;
+    color: inherit;
+}
+
+button:hover {
+    background-color: rgba(122, 162, 247, 0.2);
+}
+
+/* i3bar: focused_workspace blue with dark text, urgent_workspace yellow */
+.workspaces .item {
+    margin: 4px 2px;
+    padding: 0 9px;
+    transition: background-color 200ms ease, color 200ms ease;
+}
+
+.workspaces .item.focused {
+    background-color: #7aa2f7;
+    color: #1f2335;
+}
+
+.workspaces .item.urgent {
+    background-color: #e0af68;
+    color: #1f2335;
+}
+
+/* i3's mode indicator */
+.bindmode {
+    margin: 4px;
+    padding: 0 10px;
+    border-radius: 8px;
+    background-color: #bb9af7;
+    color: #1f2335;
+}
+
+#network,
+.sysinfo .item {
+    padding: 0 8px;
+}
+
+#network { color: #9ece6a; }
+#cpu     { color: #bb9af7; }
+#memory  { color: #7aa2f7; }
+#disk    { color: #ff899d; }
+.volume  { color: #73daca; }
+.clock   { color: #e0af68; }
+#power   { color: #f7768e; }
+
+.notifications .count {
+    font-size: 9px;
+    min-width: 12px;
+    padding: 0 3px;
+    border-radius: 999px;
+    background-color: #f7768e;
+    color: #1f2335;
+}
+
+/* popups: the calendar, the volume mixer, tray menus */
+.popup {
+    background-color: rgba(31, 35, 53, 0.92);
+    border: 1px solid rgba(122, 162, 247, 0.35);
+    border-radius: 12px;
+    padding: 12px;
+    color: #c0caf5;
+}
+
+.popup-clock .calendar-clock {
+    font-size: 22px;
+    color: #7aa2f7;
+}
+
+.popup-clock .calendar {
+    background-color: transparent;
+}
