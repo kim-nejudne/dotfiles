@@ -226,3 +226,16 @@ vpn() {
       ;;
   esac
 }
+
+# Skip PROMPT_SP (the reverse-video "%" marking output that didn't end in a
+# newline) for the first prompt only. Under Hyprland a new terminal can be
+# re-tiled narrower while zsh draws its first prompt; the marker's padding then
+# wraps and leaves a stray "%" at the top-left. Nothing can be unterminated
+# before the first prompt, so later prompts keep the marker.
+unsetopt PROMPT_SP
+autoload -Uz add-zsh-hook
+_prompt_sp_after_first_prompt() {
+  setopt PROMPT_SP
+  add-zsh-hook -d precmd _prompt_sp_after_first_prompt
+}
+add-zsh-hook precmd _prompt_sp_after_first_prompt
