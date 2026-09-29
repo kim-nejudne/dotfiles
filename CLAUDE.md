@@ -77,7 +77,7 @@ Each app directory maps to one tool's config, named after its `~/.config/<name>`
     - the resize and exit modes → `hl.define_submap`
   - It ends by reading the hostname and running `require("hosts." .. host)`, which loads `hosts/<uname -n>.lua` (monitors, input devices, GPU env). A machine without one gets a config error, like i3's include.
   - `hyprlock.conf`, `hypridle.conf`, `hyprsunset.conf` are the lock screen, lock-before-sleep and night light. These tools still use the hyprlang format.
-  - `scripts/` holds the helpers bound to keys: `screenshot` (grim + slurp + satty, remembering the last region) and `clipboard-sanitize`.
+  - `scripts/` holds the helpers bound to keys, `screenshot` (grim + slurp + satty, remembering the last region) and `clipboard-sanitize`, plus `daily-wallpaper`. That one runs from autostart with `--watch` and sets a new wallpaper once a day through waypaper. It uses Bing's image of the day and keeps the last 30 days in `~/Pictures/Wallpapers/<provider>/`. `PROVIDER` at the top switches to a random Wallhaven nature photo (tried and set aside). Wallhaven searches must be filtered to `+photography`, because plain ones return mostly digital art.
 - **Hyprland's other config**:
   - `ironbar/`: the bar; the i3blocks blocks, with the same icons and colours. The network block runs `i3blocks/scripts/net_speed.sh`, which uses the interface holding the default route (ironbar's own `net_down` would add up every adapter, Docker bridges included).
   - `swaync/`: imports the default theme and overrides its colour variables

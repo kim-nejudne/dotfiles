@@ -1,0 +1,119 @@
+#!/bin/bash
+# daily-wallpaper — a new wallpaper every day, like Windows' daily wallpapers.
+# It's set through waypaper, so it's also what `waypaper --restore` puts back
+# at login.
+#
+# Usage: daily-wallpaper          check once; set a new image if one is due
+#        daily-wallpaper --watch  check every hour (hypr/hyprland.lua starts this)
+#
+# Sources (PROVIDER below):
+#   wallhaven  a random nature photo each day from https://wallhaven.cc, taking
+#              SUBJECTS in turn (no API key; https://wallhaven.cc/help/api).
+#              Photos only: a plain "nature" search is mostly digital art.
+#   bing       Bing's image of the day (mostly landscapes and wildlife)
+#
+# A new image replaces the wallpaper once, when it's due, so one picked by hand
+# in waypaper ($mod+Shift+w) stays until the next one.
+
+set -euo pipefail
+
+readonly PROVIDER="bing"                               # or "wallhaven"
+readonly SUBJECTS=(nature landscape mountains forest)  # wallhaven: one per day, in turn
+readonly DIR="$HOME/Pictures/Wallpapers/$PROVIDER"
+readonly CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/daily-wallpaper"
+readonly STATE="$CACHE/last"           # key of the image last set
+readonly SEEN="$CACHE/wallhaven-seen"  # wallhaven ids already used
+readonly KEEP_DAYS=30
+
+# What the *_fetch functions hand to update(). KEY identifies the image that's
+# due; when it's already the one set, the rest stays empty.
+KEY="" URL="" NAME="" TITLE="" CREDIT="" ID=""
+
+already_set() { [[ -f $STATE && $(<"$STATE") == "$1" ]]; }
+
+bing_fetch() {
+    local json date
+    json=$(curl -fsS --max-time 20 \
+        "https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=1&mkt=en-US") || return 1
+    date=$(jq -r '.images[0].startdate' <<<"$json")
+    [[ $date =~ ^[0-9]{8}$ ]] || return 1
+    KEY="bing-$date"
+    if already_set "$KEY"; then return 0; fi
+
+    # 3840x2160; waypaper's "fill" crops it to the 21:9 screen
+    URL="https://www.bing.com$(jq -r '.images[0].urlbase' <<<"$json")_UHD.jpg"
+    NAME="$date.jpg"
+    TITLE=$(jq -r '.images[0].title' <<<"$json")
+    CREDIT=$(jq -r '.images[0].copyright' <<<"$json")
+}
+
+wallhaven_fetch() {
+    local today subject query json seen="[]" info
+    today=$(date +%Y%m%d)
+    KEY="wallhaven-$today"
+    # once a day: no network call when today's image is already set
+    if already_set "$KEY"; then return 0; fi
+
+    subject=${SUBJECTS[$((10#$(date +%j) % ${#SUBJECTS[@]}))]}
+    query=$(jq -rn --arg q "+$subject +photography" '$q | @uri')
+    # general category (no anime or people), safe for work, 4K 16:9 or 21:9
+    json=$(curl -fsS --max-time 20 "https://wallhaven.cc/api/v1/search?q=$query&categories=100&purity=100&ratios=16x9,21x9&atleast=3440x1440&sorting=random") || return 1
+
+    # the first result not used before, or the first once all have been
+    if [[ -f $SEEN ]]; then
+        seen=$(jq -R . "$SEEN" | jq -s .)
+    fi
+    ID=$(jq -r --argjson seen "$seen" \
+        '[.data[].id] as $ids | (($ids - $seen)[0] // $ids[0]) // empty' <<<"$json")
+    [[ -n $ID ]] || return 1
+    URL=$(jq -r --arg id "$ID" '.data[] | select(.id == $id) | .path' <<<"$json")
+    NAME="$today-$ID.${URL##*.}"
+
+    # tags and uploader for the notification; without them it's just shorter
+    info=$(curl -fsS --max-time 20 "https://wallhaven.cc/api/v1/w/$ID") || info='{}'
+    TITLE="${subject^} · wallhaven"
+    CREDIT=$(jq -r --arg id "$ID" '
+        ([.data.tags[]?.name | select(IN("ultrawide", "4K", "photography") | not)][:6]
+            | join(", ")) as $tags
+        | (.data.uploader.username // "") as $by
+        | [$tags, (if $by != "" then "by \($by)" else "" end), "wallhaven.cc/w/\($id)"]
+        | map(select(. != "")) | join("\n")' <<<"$info")
+}
+
+# Set the image that's due, if it isn't already. Fails (for a retry) when the
+# source can't be reached, e.g. before the network is up at login.
+update() {
+    KEY="" URL="" NAME="" TITLE="" CREDIT="" ID=""
+    "${PROVIDER}_fetch" || return 1
+    if already_set "$KEY"; then return 0; fi
+
+    local file="$DIR/$NAME"
+    mkdir -p "$DIR" "$CACHE"
+    if [[ ! -s $file ]]; then
+        curl -fsSL --max-time 120 "$URL" -o "$file.part" || return 1
+        mv "$file.part" "$file"
+    fi
+
+    waypaper --fill fill --wallpaper "$file" >/dev/null 2>&1 || return 1
+    printf '%s\n' "$KEY" >"$STATE"
+    if [[ -n $ID ]]; then
+        printf '%s\n' "$ID" >>"$SEEN"
+    fi
+    notify-send --app-name="Daily wallpaper" --icon="$file" "$TITLE" "$CREDIT" || true
+
+    find "$DIR" -type f -mtime +"$KEEP_DAYS" -delete
+}
+
+case "${1-}" in
+    "") update ;;
+    --watch)
+        # Ends with the Hyprland session that started it.
+        while hyprctl version >/dev/null 2>&1; do
+            if update; then sleep 3600; else sleep 300; fi
+        done
+        ;;
+    *)
+        printf 'usage: %s [--watch]\n' "${0##*/}" >&2
+        exit 2
+        ;;
+esac
