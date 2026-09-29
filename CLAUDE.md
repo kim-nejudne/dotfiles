@@ -116,6 +116,7 @@ Each app directory maps to one tool's config, named after its `~/.config/<name>`
 - `.zshrc` aliases assume sibling repos exist under `~/Documents/`. They're personal shortcuts, not part of this repo.
 - Removing `lightdm` used to take `xorg-server` with it (lightdm was its only dependent). `xorg-server` is now listed in `packages/common.txt`, and `setup.sh` marks listed packages explicit.
 - `pacman.conf` holds `IgnorePkg = flameshot` (the desktop stays on 13.x). A hold only blocks upgrades: a fresh install still gets the current version.
+- On kim-desktop, ironbar is a local build, `0.19.1-1.1` (PKGBUILD and patch in `~/.cache/makepkg/ironbar/`). It stops the focused workspace turning urgent (orange) and staying urgent when Chrome opens, which is upstream PR JakeStanger/ironbar#1633. The next official ironbar package replaces it with no hold, so if the PR hasn't landed by then, the bug returns and the patch needs rebuilding against the new version.
 - **Hyprland's config is Lua** (`hyprland.lua`). The hyprlang `hyprland.conf` format is dropped in Hyprland 0.57.
   - When both files exist, Hyprland loads the `.lua` one.
   - With a Lua config, `hyprctl dispatch` takes Lua (`hyprctl dispatch 'hl.dsp.exit()'`), and `hyprctl keyword` doesn't work (use `hyprctl eval`). `hypridle.conf` and `wlogout/layout` use this form.
