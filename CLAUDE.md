@@ -94,7 +94,6 @@ Each app directory maps to one tool's config, named after its `~/.config/<name>`
   - `git/` (`.gitconfig`, global ignore)
   - `flameshot/`, `yazi/`
   - `mouse-tweak/` (settings for `bin/mouse-tweak`, which rewrites the GTK, Xresources and cursor files in place, through the symlinks; plus its "Mouse & Cursor" desktop entry). The same GUI and `settings.ini` work under Hyprland: there it uses `hyprctl` instead of `xinput`/`xrdb`, and also sets the GTK cursor gsettings, which Wayland GTK apps read instead of `settings.ini`.
-  - `dbus/` (makes `bin/yazi-filemanager1` the FileManager1 handler)
   - `claude/` (`CLAUDE.md`, `RTK.md` for `~/.claude`; a `settings.json` placed here is copied, not linked, by `setup.sh`)
 - **`alacritty/`**: the terminal. Colours are inline in `alacritty.toml`; there's no theme import or submodule. The font is FiraCode Nerd Font Mono (`ttf-firacode-nerd`).
 - **`repos.txt`**: personal repos only, cloned by `setup.sh`. **Client engagement repos must never be added**: they're cloned by hand per engagement with that engagement's own credentials.

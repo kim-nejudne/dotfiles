@@ -55,9 +55,7 @@ LINKS=(
   # helper scripts (linked one by one: ~/.local/bin also holds installer-managed binaries)
   "bin/mouse-tweak|${HOME}/.local/bin/mouse-tweak"
   "mouse-tweak/mouse-tweak.desktop|${HOME}/.local/share/applications/mouse-tweak.desktop"
-  "bin/yazi-filemanager1|${HOME}/.local/bin/yazi-filemanager1"
   "bin/pkg-drift|${HOME}/.local/bin/pkg-drift"
-  "dbus/org.freedesktop.FileManager1.service|${HOME}/.local/share/dbus-1/services/org.freedesktop.FileManager1.service"
 
   # Claude Code (settings.json is copied by setup.sh instead: Claude Code rewrites it)
   "claude/CLAUDE.md|${HOME}/.claude/CLAUDE.md"
