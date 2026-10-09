@@ -8,7 +8,7 @@ Personal dotfiles for Arch Linux + i3 (X11), kept identical across two machines:
 
 Tools: i3, i3blocks, Alacritty, zsh (oh-my-zsh), Neovim, GDM as the display manager. Package managers are `pacman` and `yay` (AUR).
 
-kim-desktop also has a **Hyprland** session next to i3 (picked in GDM), with the same keybindings, ironbar in place of i3blocks and SwayNC in place of dunst. A machine gets it when a `hypr/hosts/<host>.lua` exists; the laptop has none.
+Both machines also have a **Hyprland** session next to i3 (picked in GDM), with the same keybindings, ironbar in place of i3blocks and SwayNC in place of dunst. A machine gets it when a `hypr/hosts/<host>.lua` exists.
 
 **Per-machine differences are keyed on `uname -n`, not `hostname`**: the `hostname` binary comes from `inetutils`, which isn't installed on either machine. A machine named `<host>` needs `packages/<host>.txt` and `i3/hosts/<host>.conf`, and can have `system/<host>/` and `x11/<host>.Xresources`. Prefer making things detect the hardware over adding per-host files (the i3blocks network and battery blocks do this).
 
@@ -76,6 +76,8 @@ Each app directory maps to one tool's config, named after its `~/.config/<name>`
     - `$mod+Shift+1..0` → `hl.dsp.window.move({ workspace = n, follow = false })`
     - the resize and exit modes → `hl.define_submap`
   - It ends by reading the hostname and running `require("hosts." .. host)`, which loads `hosts/<uname -n>.lua` (monitors, input devices, GPU env). A machine without one gets a config error, like i3's include.
+    - desktop: the 144 Hz DP-1 monitor and the NVIDIA env
+    - laptop: the eDP-1 panel, touchpad settings (Hyprland ignores the X11 touchpad config), three-finger workspace swipe via `hl.gesture` (no libinput-gestures), brightness keys with a swayosd popup, nm-applet. Locking on suspend is `hypridle`'s job on both.
   - `hyprlock.conf`, `hypridle.conf`, `hyprsunset.conf` are the lock screen, lock-before-sleep and night light. These tools still use the hyprlang format.
   - `scripts/` holds the helpers bound to keys, `screenshot` (grim + slurp + satty, remembering the last region) and `clipboard-sanitize`, plus `daily-wallpaper`. That one runs from autostart with `--watch` and sets a new wallpaper once a day through waypaper. It uses Bing's image of the day and keeps the last 30 days in `~/Pictures/Wallpapers/<provider>/`. `PROVIDER` at the top switches to a random Wallhaven nature photo (tried and set aside). Wallhaven searches must be filtered to `+photography`, because plain ones return mostly digital art.
 - **Hyprland's other config**:
