@@ -6,8 +6,8 @@
 #   ./setup-hyprland-desktop.sh             apply
 #   ./setup-hyprland-desktop.sh --dry-run   print what would change, change nothing (no sudo)
 #
-# A machine gets Hyprland when it has a hypr/hosts/<uname -n>.lua (today only
-# kim-desktop). That file is also what makes setup.sh, pkg-drift and
+# A machine gets Hyprland when it has a hypr/hosts/<uname -n>.lua (both
+# kim-desktop and kim-laptop do). That file is also what makes setup.sh, pkg-drift and
 # create-dotfiles-symlinks.sh include the Hyprland packages and links there.
 # i3 stays installed and selectable in GDM.
 
@@ -44,7 +44,7 @@ preflight() {
   [[ $EUID -ne 0 ]] || die "run as your user, not root (sudo is used where needed)"
   [[ -f /etc/arch-release ]] || die "this script targets Arch Linux"
   [[ -f "$DOTFILEDIR/hypr/hosts/$HOST.lua" ]] ||
-    die "no hypr/hosts/$HOST.lua: Hyprland is only set up for kim-desktop. Add that file (monitors, input devices) to set it up on '$HOST'."
+    die "no hypr/hosts/$HOST.lua: add that file (monitors, input devices) to set up Hyprland on '$HOST'."
   command -v yay >/dev/null || die "yay is missing; run ./setup.sh first"
   # Every Wayland compositor needs kernel modesetting from the NVIDIA driver.
   if [[ -d /sys/module/nvidia ]]; then
