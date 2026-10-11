@@ -22,6 +22,7 @@ LINKS=(
   ".vimrc|${HOME}/.vimrc"
   ".vsnip|${HOME}/.vsnip"
   ".tmux.conf|${HOME}/.tmux.conf"
+  "tmux|${CONFIGDIR}/tmux"
   "nvim|${CONFIGDIR}/nvim"
 
   # X session and desktop

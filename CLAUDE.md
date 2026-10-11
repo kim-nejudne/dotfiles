@@ -98,6 +98,7 @@ Each app directory maps to one tool's config, named after its `~/.config/<name>`
   - `mouse-tweak/` (settings for `bin/mouse-tweak`, which rewrites the GTK, Xresources and cursor files in place, through the symlinks; plus its "Mouse & Cursor" desktop entry). The same GUI and `settings.ini` work under Hyprland: there it uses `hyprctl` instead of `xinput`/`xrdb`, and also sets the GTK cursor gsettings, which Wayland GTK apps read instead of `settings.ini`.
   - `claude/` (`CLAUDE.md`, `RTK.md` for `~/.claude`; a `settings.json` placed here is copied, not linked, by `setup.sh`)
 - **`alacritty/`**: the terminal. Colours are inline in `alacritty.toml`; there's no theme import or submodule. The font is FiraCode Nerd Font Mono (`ttf-firacode-nerd`).
+- **`.tmux.conf`** stays at the repo root. `tmux/` (linked to `~/.config/tmux`) holds only `cheatsheet.md`, which `prefix ?` shows in a popup through `bat`. The sheet is hand-written, so update it whenever a binding changes (tmux-sensible, tpm and resurrect add bindings too). `prefix r` reloads the config.
 - **`repos.txt`**: personal repos only, cloned by `setup.sh`. **Client engagement repos must never be added**: they're cloned by hand per engagement with that engagement's own credentials.
 - **`.vimrc`**: a standalone ~360-line Vim config, **unrelated to `nvim/`**. It's still deployed to `$HOME`, but Neovim reads `nvim/`, not this. Editing one does not affect the other.
 - `groupThing.sh` is an unused one-off.
