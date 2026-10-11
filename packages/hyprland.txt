@@ -20,6 +20,7 @@ swayosd
 # Screenshots and clipboard
 cliphist
 grim
+imagemagick                   # screenshot: crops the frozen capture
 satty
 slurp
 wl-clipboard

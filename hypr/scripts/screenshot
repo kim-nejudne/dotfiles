@@ -3,6 +3,10 @@
 # annotate, copy or save. Hyprland counterpart of i3's
 # `flameshot gui` / `flameshot gui --last-region`.
 #
+# Like flameshot, `region` captures the screen the moment it's pressed and
+# selects on a frozen copy. slurp's overlay takes keyboard focus, which closes
+# open menus and dropdowns, so capturing after the selection would miss them.
+#
 # Usage: screenshot region | last
 #
 # Paired config:
@@ -30,17 +34,39 @@ select_region() {
 }
 
 case "${1-}" in
-    region)
-        geom=$(select_region) || exit 0
-        ;;
+    region) ;;
     last)
+        # Nothing takes focus before grim here, so capture the live screen.
         if [[ -s $LAST_REGION ]]; then
-            geom=$(<"$LAST_REGION")
-        else
-            geom=$(select_region) || exit 0
+            grim -g "$(<"$LAST_REGION")" - | satty --filename -
+            exit
         fi
         ;;
     *) usage ;;
 esac
 
-grim -g "$geom" - | satty --filename -
+frozen=$(mktemp --tmpdir="${XDG_RUNTIME_DIR:-/tmp}" screenshot.XXXXXX.ppm)
+freeze_pid=
+trap '[[ -n $freeze_pid ]] && kill "$freeze_pid" 2>/dev/null; rm -f "$frozen"' EXIT
+
+# ppm: no compression, so the capture doesn't delay the freeze
+grim -t ppm "$frozen"
+
+# Show the screen frozen while selecting, so the menu stays visible. slurp has
+# to map after hyprpicker to sit on top of it and get the input.
+hyprpicker --render-inactive --no-zoom --disable-preview --quiet &
+freeze_pid=$!
+sleep 0.2
+
+geom=$(select_region) || exit 0
+# wait, or satty's window can open under the overlay before it's gone
+kill "$freeze_pid" 2>/dev/null || true
+wait "$freeze_pid" 2>/dev/null || true
+freeze_pid=
+
+# slurp prints "X,Y WxH" in layout coordinates, which are the capture's pixels
+# while every monitor is at scale 1 with the layout starting at 0,0
+# (hypr/hosts/*.lua).
+xy=${geom% *}
+magick "$frozen" -crop "${geom#* }+${xy%,*}+${xy#*,}" +repage png:- |
+    satty --filename -
