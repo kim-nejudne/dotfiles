@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 """mouse-tweak — adjust pointer speed and cursor theme/size, on X11 and Hyprland.
 
-Two modes:
-    mouse-tweak            open the GTK3 GUI
-    mouse-tweak --apply    re-assert saved settings headlessly, then exit
+Three modes:
+    mouse-tweak                 open the GTK3 GUI
+    mouse-tweak --apply         re-assert saved settings headlessly, then exit
+    mouse-tweak --gdm-keyfile   print the settings as a dconf keyfile for GDM
 
 The --apply mode is what makes settings survive a reboot without touching the
 root-owned /etc/X11/xorg.conf.d config. i3 runs it from exec_always, and
 hypr/hyprland.lua at startup and after every config reload.
+
+GDM's login screen runs as its own user and never sees either; setup.sh
+installs the --gdm-keyfile output as its dconf defaults instead.
 
 Under Hyprland it uses hyprctl instead of xinput and xrdb. Devices are saved
 under their libinput name (e.g. "UGREEN Mouse") in both sessions, so one
@@ -33,6 +37,8 @@ XRESOURCES = HOME / ".Xresources"
 GTK3_INI = HOME / ".config" / "gtk-3.0" / "settings.ini"
 GTK4_INI = HOME / ".config" / "gtk-4.0" / "settings.ini"
 ICONS_DEFAULT = HOME / ".icons" / "default" / "index.theme"
+# written by setup.sh from --gdm-keyfile (system-db:gdm, see system/common/etc/dconf)
+GDM_KEYFILE = Path("/etc/dconf/db/gdm.d/90-mouse-tweak")
 
 ICON_DIRS = [
     Path("/usr/share/icons"),
@@ -303,6 +309,23 @@ def native_cursor_sizes(theme):
     return []
 
 
+def inherited_cursor_themes(theme):
+    """Themes with cursors that `theme` inherits (its index.theme's Inherits=).
+    Hyprland loads those alongside the theme, sorted by path, and keeps the
+    first copy of each shape, so an inherited theme can win: the Vimix icon
+    theme ships cursors but inherits Adwaita, and Hyprland showed Adwaita's."""
+    for base in ICON_DIRS:
+        try:
+            text = (base / theme / "index.theme").read_text(errors="replace")
+        except OSError:
+            continue
+        m = re.search(r"^\s*Inherits\s*=\s*(.*)$", text, re.M)
+        names = [n.strip() for n in m.group(1).split(",")] if m else []
+        return [n for n in names
+                if n and n != theme and any((b / n / "cursors").is_dir() for b in ICON_DIRS)]
+    return []
+
+
 # --------------------------------------------------------------------------
 # config file
 # --------------------------------------------------------------------------
@@ -470,6 +493,77 @@ def do_apply():
 
     print(f"mouse-tweak: applied settings for {applied} device(s)")
     return 0
+
+
+# --------------------------------------------------------------------------
+# GDM
+#
+# The login screen is gnome-shell running as its own user, on Wayland, so
+# neither xinput nor hyprctl reaches it. It reads GNOME's gsettings, whose
+# mouse speed and profile go to libinput just as Hyprland's sensitivity and
+# accel_profile do, so the same numbers feel the same.
+# --------------------------------------------------------------------------
+
+
+def gvariant_str(text):
+    """A GVariant string literal, as dconf keyfiles take them."""
+    return "'" + text.replace("\\", "\\\\").replace("'", "\\'") + "'"
+
+
+def gdm_keyfile(cp):
+    """settings.ini as a dconf keyfile for GDM, or None if it sets nothing.
+    GNOME has one speed for every mouse, so this takes one saved device,
+    preferring one that names itself a mouse, as the GUI does."""
+    blocks = []
+
+    theme = cp.get("cursor", "theme", fallback=None)
+    try:
+        size = cp.getint("cursor", "size", fallback=None)
+    except ValueError:
+        size = None
+    if theme and size:
+        blocks.append(
+            "[org/gnome/desktop/interface]\n"
+            f"cursor-theme={gvariant_str(theme)}\n"
+            f"cursor-size={size}"
+        )
+
+    names = sorted(
+        (s.removeprefix("device:") for s in cp.sections() if s.startswith("device:")),
+        key=lambda name: (0 if "mouse" in name.lower() else 1, name.lower()),
+    )
+    if names:
+        section = dev_section(names[0])
+        mouse = []
+        try:
+            speed = cp.getfloat(section, "accel_speed", fallback=None)
+        except ValueError:
+            speed = None
+        if speed is not None:
+            # always with a decimal point: a bare 0 would be an int, not a double
+            mouse.append(f"speed={max(-1.0, min(1.0, speed)):.3f}")
+        profile = cp.get(section, "profile", fallback=None)
+        if profile in PROFILE_MASKS:
+            mouse.append(f"accel-profile={gvariant_str(profile)}")
+        if mouse:
+            blocks.append("[org/gnome/desktop/peripherals/mouse]\n" + "\n".join(mouse))
+
+    if not blocks:
+        return None
+    return (
+        "# Generated from ~/.config/mouse-tweak/settings.ini by mouse-tweak --gdm-keyfile;\n"
+        "# setup.sh installs it. Change settings in mouse-tweak, then re-run ./setup.sh.\n"
+        + "\n\n".join(blocks) + "\n"
+    )
+
+
+def gdm_outdated(cp):
+    """True when the login screen's keyfile no longer matches settings.ini."""
+    try:
+        installed = GDM_KEYFILE.read_text()
+    except OSError:
+        installed = None
+    return installed != gdm_keyfile(cp)
 
 
 # --------------------------------------------------------------------------
@@ -709,18 +803,26 @@ def run_gui():
 
         def show_native_sizes(self):
             theme = self.theme_combo.get_active_text()
-            native = native_cursor_sizes(theme) if theme else []
+            if not theme:
+                return
+            inherited = inherited_cursor_themes(theme)
+            warning = (f"{theme} inherits {', '.join(inherited)}'s cursors; Hyprland shows "
+                       "those instead of some of its own. Pick a dedicated cursor theme. "
+                       if inherited else "")
+            native = native_cursor_sizes(theme)
             if not native:
+                if warning:
+                    self.set_status(warning.strip())
                 return
             px = CURSOR_SIZES[int(round(self.size.get_value()))]
             sizes = ", ".join(map(str, native))
             if px in native:
-                self.set_status(f"{theme} ships {sizes} px. Save & Apply to use {px} px.")
+                self.set_status(warning + f"{theme} ships {sizes} px. Save & Apply to use {px} px.")
             elif HYPRLAND:
-                self.set_status(f"{theme} ships {sizes} px, so {px} px is scaled from "
+                self.set_status(warning + f"{theme} ships {sizes} px, so {px} px is scaled from "
                                 f"{min(native, key=lambda n: abs(n - px))} px.")
             else:
-                self.set_status(f"{theme} ships {sizes} px; X11 shows the nearest, "
+                self.set_status(warning + f"{theme} ships {sizes} px; X11 shows the nearest, "
                                 f"{min(native, key=lambda n: abs(n - px))} px.")
 
         def on_reset(self, _w):
@@ -759,6 +861,8 @@ def run_gui():
 
             save_config(cp)
             note = apply_cursor_live(theme, px) if theme else "Saved."
+            if gdm_outdated(cp):
+                note += " Run ./setup.sh to update the login screen too."
             self.set_status(f"Saved to {CONFIG_FILE}. {note}")
 
     win = Window()
@@ -771,6 +875,13 @@ def run_gui():
 def main():
     if "--apply" in sys.argv[1:]:
         return do_apply()
+    if "--gdm-keyfile" in sys.argv[1:]:
+        keyfile = gdm_keyfile(load_config())
+        if keyfile is None:
+            print(f"mouse-tweak: {CONFIG_FILE} sets nothing for GDM", file=sys.stderr)
+            return 1
+        sys.stdout.write(keyfile)
+        return 0
     if any(a in ("-h", "--help") for a in sys.argv[1:]):
         print(__doc__)
         return 0

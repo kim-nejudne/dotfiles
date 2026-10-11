@@ -1,0 +1,5 @@
+# GDM's profile (/usr/share/dconf/profile/gdm) plus system-db:gdm, so the
+# login screen reads /etc/dconf/db/gdm.d/ (setup.sh writes the mouse keyfile).
+user-db:user
+system-db:gdm
+file-db:/usr/share/gdm/greeter-dconf-defaults

@@ -21,7 +21,7 @@ Both machines also have a **Hyprland** session next to i3 (picked in GDM), with 
   4. `/etc` files from `system/common/` + `system/<host>/`
   5. services and groups
   6. zsh login shell and the hBlock `/etc/hosts` blocklist
-  7. the symlink script
+  7. the symlink script, then the GDM login screen's cursor and mouse speed (generated from `mouse-tweak/settings.ini`)
   8. oh-my-zsh, tmux plugins, Volta (`packages/volta.txt`), and the claude and bun installers
   9. Neovim's first launch, run headlessly: plugins at the versions in `lazy-lock.json` (`Lazy! restore`, never `sync`), treesitter parsers and Mason tools
   10. repo clones from `repos.txt`
@@ -91,11 +91,11 @@ Each app directory maps to one tool's config, named after its `~/.config/<name>`
 - **`system/`**: files for `/etc`, as `system/<common|host>/etc/...`. Includes the libinput mouse config (matches the UGREEN mouse) and the laptop touchpad config.
 - **Other linked config**:
   - `x11/` (`.xprofile`, `.Xresources`; `.xprofile` also merges `x11/<host>.Xresources`)
-  - `gtk/` (GTK 2/3/4 theme and cursor: Vimix jade, Vimix cursor at 48)
+  - `gtk/` (GTK 2/3/4 theme and cursor: Vimix jade, and the `Vimix-cursors` cursor theme at 48)
   - `xdg/` (`mimeapps.list`, `user-dirs.dirs`)
   - `git/` (`.gitconfig`, global ignore)
   - `flameshot/`, `yazi/`
-  - `mouse-tweak/` (settings for `bin/mouse-tweak`, which rewrites the GTK, Xresources and cursor files in place, through the symlinks; plus its "Mouse & Cursor" desktop entry). The same GUI and `settings.ini` work under Hyprland: there it uses `hyprctl` instead of `xinput`/`xrdb`, and also sets the GTK cursor gsettings, which Wayland GTK apps read instead of `settings.ini`.
+  - `mouse-tweak/` (settings for `bin/mouse-tweak`, which rewrites the GTK, Xresources and cursor files in place, through the symlinks; plus its "Mouse & Cursor" desktop entry). The same GUI and `settings.ini` work under Hyprland: there it uses `hyprctl` instead of `xinput`/`xrdb`, and also sets the GTK cursor gsettings, which Wayland GTK apps read instead of `settings.ini`. The GDM login screen follows it too, but only through `./setup.sh` (it needs root). After you save, the GUI says when the login screen is out of date.
   - `claude/` (`CLAUDE.md`, `RTK.md` for `~/.claude`; a `settings.json` placed here is copied, not linked, by `setup.sh`)
 - **`alacritty/`**: the terminal. Colours are inline in `alacritty.toml`; there's no theme import or submodule. The font is FiraCode Nerd Font Mono (`ttf-firacode-nerd`).
 - **`.tmux.conf`** stays at the repo root. `tmux/` (linked to `~/.config/tmux`) holds only `cheatsheet.md`, which `prefix ?` shows in a popup through `bat`. The sheet is hand-written, so update it whenever a binding changes (tmux-sensible, tpm and resurrect add bindings too). `prefix r` reloads the config.
@@ -127,6 +127,17 @@ Each app directory maps to one tool's config, named after its `~/.config/<name>`
 - Hyprland ignores `system/…/xorg.conf.d`. Pointer speed and the cursor come from `mouse-tweak --apply`, which `hypr/hyprland.lua` runs at startup and after every reload. The config also reads the cursor theme and size from `settings.ini` for the environment apps start with.
   - Don't hard-code device names in the Lua config. Hyprland adds `-1` to a name that's already taken, and the UGREEN mouse's keyboard interface often takes `ugreen-mouse` first, so the mouse becomes `ugreen-mouse-1`. `mouse-tweak` looks the name up at apply time.
   - Vimix-black only ships 24–48 px cursors. X11 shows the nearest size the theme has, but Hyprland scales to the exact size asked for, so 128 looked like 48 under i3 and huge under Hyprland. The GUI shows a theme's real sizes.
+  - Use a dedicated cursor theme (`Vimix-cursors`, from `vimix-cursors`), not an icon theme that happens to ship cursors (`Vimix`, `Vimix-black`, from `vimix-icon-theme`).
+    - Those icon themes inherit Adwaita.
+    - Hyprland's XCursor loader reads a theme's cursors plus every inherited theme's, sorted by path, and keeps the first copy of each shape. So "Vimix" showed Adwaita's arrow under Hyprland, while GDM and X11 (libXcursor, which searches the named theme first) showed Vimix's.
+    - The mouse-tweak GUI warns when a theme inherits another theme's cursors.
+- The GDM login screen is gnome-shell on Wayland (GDM 50 has no X11 greeter). It runs as a dynamic user, `gdm-greeter`, not `gdm`, with its config dir at `/var/lib/gdm/seat0/config`. None of the session config reaches it: xorg.conf.d, `mouse-tweak --apply` and Hyprland's monitor lines all miss it.
+  - **Mouse and cursor** come from its gsettings (dconf profile `gdm`). `setup.sh` fills them from `mouse-tweak --gdm-keyfile` into `/etc/dconf/db/gdm.d/90-mouse-tweak`, then runs `dconf update`.
+    - GDM's shipped dconf profile has no `system-db:gdm`. That directory is read only because `system/common/etc/dconf/profile/gdm` overrides the profile.
+  - **144 Hz** comes from `system/kim-desktop/etc/xdg/monitors.xml`, mutter's system-wide display config (the monitor prefers 60).
+    - Mutter uses it only if it matches exactly: the KMS connector (`DP-1`, not X's `DP-0`), the EDID's vendor, product and serial strings, and the rate. It also has to be the only monitor connected.
+    - Its `<policy>` puts it ahead of any `monitors.xml` in the greeter's own config dir.
+  - Changes show at the next greeter (log out). If one doesn't take, the greeter's log says why: `journalctl -b -t gnome-shell`.
 - nwg-look (the Wayland LXAppearance) also saves by replacing `gtk/` files; `--check` catches it the same way.
 - `.gitignore` excludes `nvim/plugin/*` (generated plugin output).
 - `alacritty/alacritty.toml.a9e8e17c.bak` and `i3/config.bak` are stray committed backups, not live config.

@@ -30,7 +30,7 @@ end
 -- GUI changes them (run `mouse-tweak`, or "Mouse & Cursor" in rofi). This only
 -- sets the environment apps start with; `mouse-tweak --apply` (autostart,
 -- below) sets the rest.
-local cursor_theme, cursor_size = "Vimix-black", "48"
+local cursor_theme, cursor_size = "Vimix-cursors", "48"
 local mouse_tweak_ini = io.open(os.getenv("HOME") .. "/.config/mouse-tweak/settings.ini")
 if mouse_tweak_ini then
 	local section

@@ -192,6 +192,32 @@ link_dotfiles() {
   fi
 }
 
+# GDM's login screen is gnome-shell on Wayland, running as its own user: it
+# never sees xorg.conf.d or `mouse-tweak --apply`, only its dconf profile. Give it
+# the same cursor and mouse speed as the sessions, from mouse-tweak's
+# settings.ini (read through the link, so this runs after link_dotfiles).
+# system/common/etc/dconf/profile/gdm is what makes GDM read this database.
+configure_gdm_mouse() {
+  local dest=/etc/dconf/db/gdm.d/90-mouse-tweak keyfile
+  if ! keyfile=$("$DOTFILEDIR/bin/mouse-tweak" --gdm-keyfile); then
+    $DRY_RUN || warn "skipping GDM's mouse and cursor (see the mouse-tweak error above)"
+    return 0
+  fi
+  if [[ "$keyfile" != "$(cat "$dest" 2>/dev/null)" ]]; then
+    log "GDM: mouse and cursor from mouse-tweak/settings.ini"
+    if $DRY_RUN; then
+      printf '    would run: sudo tee %s (mouse-tweak --gdm-keyfile) && sudo dconf update\n' "$dest"
+      return
+    fi
+    sudo install -d "${dest%/*}"
+    printf '%s\n' "$keyfile" | sudo tee "$dest" >/dev/null
+    sudo dconf update
+  elif [[ ! -f /etc/dconf/db/gdm ]]; then
+    log "GDM: compiling its dconf database"
+    run sudo dconf update
+  fi
+}
+
 clone_if_missing() { # <url> <dest>
   [[ -e "$2" ]] && return
   log "cloning $1"
@@ -343,6 +369,7 @@ main() {
   configure_user
   install_hosts_blocklist
   link_dotfiles
+  configure_gdm_mouse
   setup_shell_plugins
   setup_node
   vendor_install claude https://claude.ai/install.sh
