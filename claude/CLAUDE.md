@@ -8,8 +8,12 @@ separate work, and they must not be conflated:
 | Engagement | Working directory |
 | --- | --- |
 | *****REMOVED*** Properties** — ***REMOVED***; contracted to Kim personally | `~/Documents/work/***REMOVED***-properties` |
-| *****REMOVED*** Technologies** — ***REMOVED*** / ***REMOVED*** POC | `~/Documents/work/***REMOVED***-***REMOVED***-***REMOVED***` |
 | *****REMOVED***** | `~/Documents/work/***REMOVED***/` |
+
+*****REMOVED*** Technologies** is a former client. That covers the ***REMOVED***.com WordPress site and the
+***REMOVED*** / ***REMOVED*** POC, which moved to ***REMOVED*** and was then paused. The engagement ended in
+October 2026, and its material is archived at `~/Documents/archive/***REMOVED***-2026-10-09/`. It
+stays confidential: none of it goes into the current engagements.
 
 Standing rules, in every direction:
 
@@ -24,10 +28,10 @@ Standing rules, in every direction:
 - **When a repo, account or deploy target is ambiguous, ask** rather than infer from whatever
   happens to be configured.
 
-Note that `~/.claude/settings.json` is user-scope and currently carries ***REMOVED*** project detail
-(org, droplets, registry, SSH), so it loads into *every* project's sessions. Treat it as
-***REMOVED***-specific context regardless of where it appears; it belongs in that project's own
-`.claude/settings.json`.
+Note that `~/.claude/settings.json` is user-scope, so it loads into *every* project's sessions.
+Its SSH grants and auto-mode notes cover `***REMOVED***`, Kim's own DigitalOcean droplet. The
+droplet runs Kim's personal apps on `kimnejudne.dev` subdomains. It is not hosting or a deploy
+target for any engagement.
 
 # Environment
 
