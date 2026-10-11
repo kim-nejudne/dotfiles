@@ -114,7 +114,13 @@ vim.keymap.set('n', '<leader>bs', function()
 end, { desc = '[B]uffer Wipeout ([S]elect)' })
 
 vim.keymap.set('n', '<leader>bd', function()
-  vim.cmd 'bp | bd#'
+  -- A terminal with a running job (e.g. Claude Code) refuses :bd with E89, so force it,
+  -- which kills the job. :bd also closes its window, so the Claude split goes away too.
+  if vim.bo.buftype == 'terminal' then
+    vim.cmd 'bd!'
+  else
+    vim.cmd 'bp | bd#'
+  end
 end, { desc = '[B]uffer [D]elete Current' })
 
 vim.keymap.set('n', '<leader>ba', function()
