@@ -86,8 +86,8 @@ hl.config({
 		rounding_power = 2,
 
 		active_opacity = 1.0,
-		inactive_opacity = 0.85,
-		dim_inactive = true,
+		inactive_opacity = 1.0,
+		dim_inactive = false,
 		dim_strength = 0.05,
 
 		shadow = {
@@ -356,13 +356,6 @@ exec(mod .. " + SHIFT + W", "waypaper")
 ------------------------------
 -- WINDOW AND LAYER RULES
 ------------------------------
--- translucent terminal (Hyprland only: alacritty.toml is shared with i3)
-hl.window_rule({
-	name = "translucent-terminal",
-	match = { class = "^(Alacritty)$" },
-	-- opacity = "1 1",
-})
-
 -- small tools and dialogs float, centred
 hl.window_rule({
 	name = "float-tools",
