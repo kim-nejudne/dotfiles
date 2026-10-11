@@ -407,10 +407,10 @@ hl.window_rule({
 	no_focus = true,
 })
 
--- blur behind the bar, launcher, notifications, OSD and power menu
+-- blur behind the launcher, notifications, OSD and power menu
 hl.layer_rule({
 	name = "blur-overlays",
-	match = { namespace = "^(ironbar|rofi|swaync-control-center|swaync-notification-window|swayosd|logout_dialog)$" },
+	match = { namespace = "^(rofi|swaync-control-center|swaync-notification-window|swayosd|logout_dialog)$" },
 	blur = true,
 	ignore_alpha = 0.3,
 })

@@ -1,6 +1,6 @@
 /* ironbar: Tokyo Night. Block colours are the ones in i3blocks/config, and the
-   workspace buttons follow the bar colours in i3/config. The bar is
-   translucent so Hyprland's layer blur shows through. Saved changes apply
+   workspace buttons follow the bar colours in i3/config. The bar and its
+   popups are opaque. Saved changes apply
    immediately (ironbar hot-reloads this file). */
 
 * {
@@ -13,8 +13,8 @@
 }
 
 #bar {
-    background-color: rgba(31, 35, 53, 0.72);
-    border: 1px solid rgba(122, 162, 247, 0.25);
+    background-color: #1f2335;
+    border: 1px solid #364365;
     border-radius: 12px;
     color: #c0caf5;
     padding: 0 6px;
@@ -87,8 +87,8 @@ button:hover {
 
 /* popups: the calendar, the volume mixer, tray menus */
 .popup {
-    background-color: rgba(31, 35, 53, 0.92);
-    border: 1px solid rgba(122, 162, 247, 0.35);
+    background-color: #1f2335;
+    border: 1px solid #3f4f79;
     border-radius: 12px;
     padding: 12px;
     color: #c0caf5;
