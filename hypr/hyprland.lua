@@ -346,8 +346,10 @@ exec(mod .. " + CTRL + C", "swaync-client --hide-all --skip-wait")
 exec(mod .. " + SHIFT + grave", "swaync-client --toggle-panel --skip-wait")
 exec(mod .. " + CTRL + grave", "swaync-client --action 0 --skip-wait")
 
--- new in Hyprland: lock, power menu, clipboard history, colour picker, wallpaper
+-- new in Hyprland: lock, monitor off, power menu, clipboard history, colour picker, wallpaper
 exec(mod .. " + Escape", "loginctl lock-session")
+-- any key wakes the monitor (key_press_enables_dpms), so wait for these to be released
+exec(mod .. " + SHIFT + Escape", [[sleep 1 && hyprctl dispatch 'hl.dsp.dpms({ action = "off" })']])
 exec(mod .. " + SHIFT + E", "wlogout --buttons-per-row 5")
 exec(mod .. " + CTRL + V", "cliphist list | " .. menu .. " -dmenu -p Clipboard | cliphist decode | wl-copy")
 exec(mod .. " + CTRL + P", "hyprpicker --autocopy")

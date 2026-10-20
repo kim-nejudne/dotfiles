@@ -160,6 +160,7 @@ xorg-xinit
 xorg-xinput
 xorg-xkill
 xorg-xrandr                 # monitor layout scripts, autorandr
+xorg-xset                   # i3's monitor-off key and idle timeout
 xss-lock
 xterm
 yay

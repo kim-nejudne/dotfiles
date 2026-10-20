@@ -188,6 +188,8 @@ mode "exit: [y]es, [n]o" {
         bindsym Escape mode "default"
 }
 bindsym $mod+Shift+x mode "exit: [y]es, [n]o"
+# turn the monitor off; any input wakes it, so wait for these keys to be released
+bindsym $mod+Shift+Escape exec --no-startup-id sleep 1 && xset dpms force off
 
 # resize window (you can also use the mouse for that)
 mode "resize" {
@@ -265,6 +267,9 @@ exec_always --no-startup-id dunst
 # Wallpaper from the ArchPapers clone (repos.txt). --bg-max fits the whole image,
 # letterboxed in #171718, on any number of monitors.
 exec --no-startup-id sleep 1 && feh --no-fehbg --bg-max --image-bg '#171718' ~/Pictures/ArchPapers/img/5.png
+# Blank and turn off the monitor after 15 idle minutes, like hypridle (X's default
+# is 10). On the laptop, xss-lock locks when the screen blanks.
+exec --no-startup-id xset s 900 dpms 900 900 900
 # Monitor layout and mouse settings are per machine: see i3/hosts/
 
 #############################
