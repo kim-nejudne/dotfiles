@@ -185,7 +185,7 @@ alias main="cd $HOME/Documents/work/***REMOVED***/***REMOVED***-main"
 alias admin="cd $HOME/Documents/work/***REMOVED***/***REMOVED***-adminpanel-main"
 alias ***REMOVED***="cd $HOME/Documents/work/***REMOVED***/"
 alias vpu="cd $HOME/Documents/work/***REMOVED***-***REMOVED***-***REMOVED***/"
-alias portfolio="cd $HOME/Documents/personal-projects/kimnejudne.dev/"
+alias portfolio="cd $HOME/Documents/personal-projects/portfolio/"
 alias droplet="ssh root@***REMOVED***"
 
 # set default microphone
