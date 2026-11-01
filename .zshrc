@@ -6,6 +6,8 @@ export ZSH="$HOME/.oh-my-zsh"
 export PATH="$PATH:$HOME/.yarn/bin"
 export EDITOR="nvim"
 export GTK_THEME="Arc-Dark"
+export DROPLET="root@***REMOVED***"
+export DEPLOY_HOST="root@***REMOVED***"
 
 if [ -d "$HOME/Documents/my-scripts" ]; then
   export PATH="$HOME/Documents/my-scripts:$PATH"
@@ -184,6 +186,7 @@ alias admin="cd $HOME/Documents/work/***REMOVED***/***REMOVED***-adminpanel-main
 alias ***REMOVED***="cd $HOME/Documents/work/***REMOVED***/"
 alias vpu="cd $HOME/Documents/work/***REMOVED***-***REMOVED***-***REMOVED***/"
 alias portfolio="cd $HOME/Documents/personal-projects/kimnejudne.dev/"
+alias droplet="ssh root@***REMOVED***"
 
 # set default microphone
 # pactl set-default-source 'alsa_input.pci-0000_2d_00.4.analog-stereo'

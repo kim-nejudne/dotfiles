@@ -37,3 +37,7 @@ target for any engagement.
 
 - Primarily uses Neovim as text editor. Factor this into editor-specific advice (LSP, linters, reload steps, plugin/config paths, keybindings); ignore it when the editor is irrelevant to the task.
 - Has the Claude for Chrome extension installed and connected. Browser automation is available via the `claude-in-chrome` skill (`mcp__claude-in-chrome__*` tools) — use it to verify UI work in a real browser rather than only asserting against the DOM. Screenshots come back blank when the Chrome window is not visible/focused; ask Kim to bring it to the front instead of retrying.
+
+# graphify
+- **graphify** (`~/.claude/skills/graphify/SKILL.md`) - any input to knowledge graph. Trigger: `/graphify`
+When the user types `/graphify`, use the installed graphify skill or instructions before doing anything else.

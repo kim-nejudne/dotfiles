@@ -44,7 +44,7 @@ There is no test suite, but most configs have a syntax check. Run these after ed
   - Also note that `bindsym` commands are only parsed when the key is pressed, so `-C` won't catch a typo in one.
 - `Hyprland --verify-config -c ~/.config/hypr/hyprland.lua`: validate the Hyprland config; the verdict (`config ok`, or the errors) is printed after the startup log. Unlike `i3 -C`, it runs the whole file, host file included, so it catches unknown options, bad key names, bad rule fields and bad dispatcher arguments. Code inside a bound Lua function only runs when the key is pressed.
 - `cd hypr && lua-language-server --check .`: type-check the Lua against Hyprland's stubs (`hypr/.luarc.json` points at `/usr/share/hypr/stubs`; Neovim's lua_ls uses the same file).
-- `shellcheck setup.sh setup-hyprland-desktop.sh create-dotfiles-symlinks.sh bin/pkg-drift i3/scripts/* i3/hosts/*.sh i3blocks/scripts/* hypr/scripts/*`
+- `shellcheck setup.sh setup-hyprland-desktop.sh create-dotfiles-symlinks.sh bin/pkg-drift bin/chrome-profile i3/scripts/* i3/hosts/*.sh i3blocks/scripts/* hypr/scripts/*`
 - `zsh -n .zshrc`: parse-check zsh without sourcing it.
 - `./setup.sh --dry-run`, `pkg-drift` and `./create-dotfiles-symlinks.sh --check`: does the machine match the repo?
 - Individual i3blocks blocks are just executables: run `i3blocks/scripts/<name>` directly to see what the bar will render.
@@ -65,6 +65,7 @@ Each app directory maps to one tool's config, named after its `~/.config/<name>`
 
   `i3/hosts/archlinux.conf` is an untracked local alias kept only until the desktop is renamed; it is excluded via `.git/info/exclude`.
 - **`i3/scripts/`**: helpers bound to keys. `volume-osd` and `brightness-osd` are self-replacing dunst OSDs; each has a matching `[…-osd]` rule in `dunst/dunstrc`.
+- **`bin/chrome-profile`** (`$mod+b` in both sessions; Hyprland passes it the glass theme): a rofi list of Chrome profiles, numbered so a number key opens one without the mouse. It reads them from Chrome's `Local State` on each run, so each machine shows its own. The `pinned` accounts at the top of the script come first, in that order; the rest follow Chrome's menu order. Only personal accounts go in `pinned`: client accounts must not be named in this repo.
 - **`i3blocks/`**: the status bar. `config` defines the blocks; `scripts/` holds the per-block commands.
   - The default command is `scripts/$BLOCK_NAME`.
   - `net_speed.sh` uses the interface that holds the default route.

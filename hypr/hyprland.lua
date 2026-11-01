@@ -59,6 +59,8 @@ hl.env("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1")
 hl.config({
 	input = {
 		kb_layout = "us",
+		-- Hyprland starts its own keyboard state, so GDM's NumLock doesn't carry over
+		numlock_by_default = true,
 		-- i3 default: focus follows the mouse
 		follow_mouse = 1,
 	},
@@ -313,7 +315,8 @@ hl.bind(mod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
 -- apps
-exec(mod .. " + B", "google-chrome-stable")
+-- pick a Chrome profile by number (bin/chrome-profile)
+exec(mod .. " + B", "~/.local/bin/chrome-profile -theme ~/.config/rofi/glass.rasi")
 exec(mod .. " + M", "alacritty -e yazi")
 
 -- alt tab & alt shift tab (wraps around, like i3's focus wrapping)

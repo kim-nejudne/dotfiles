@@ -1,0 +1,71 @@
+#!/bin/bash
+# chrome-profile — pick a Chrome profile in rofi and open a window in it
+# ($mod+b in i3 and Hyprland).
+#
+# Profiles are numbered 1-9, then 0: press a profile's number to open it, or
+# move to it and press Enter. The profile used last starts selected, so
+# $mod+b Enter opens the one plain `google-chrome-stable` would. The list is
+# read from Chrome's Local State on every run, so it's per machine and follows
+# new, renamed and deleted profiles. Arguments are passed on to rofi (Hyprland
+# adds its theme).
+
+set -euo pipefail
+
+# Profiles signed in to these accounts come first, in this order; the rest
+# follow in the order of Chrome's own profile menu. Personal accounts only:
+# client accounts don't go in this repo.
+pinned=(
+    ***REMOVED***
+    ***REMOVED***
+    ***REMOVED***
+)
+
+state="$HOME/.config/google-chrome/Local State"
+# Chrome has never run here, so there are no profiles to pick from.
+[[ -r $state ]] || exec google-chrome-stable
+
+# One "folder<TAB>name<TAB>account" line per profile.
+mapfile -t profiles < <(jq -r '.profile as $p
+    | [($p.profiles_order // ($p.info_cache | keys))[] as $dir
+        | $p.info_cache[$dir] // empty
+        | [$dir, .name, .user_name // ""]]
+    | to_entries
+    | sort_by((.value[2] as $account | $ARGS.positional | index($account)) // 1e9, .key)
+    | .[].value | @tsv' "$state" --args "${pinned[@]}")
+last=$(jq -r '.profile.last_used // "Default"' "$state")
+
+# Rows are Pango markup, so names need escaping.
+escape() {
+    local s=${1//&/&amp;}
+    s=${s//</&lt;}
+    printf '%s' "${s//>/&gt;}"
+}
+
+keys=(1 2 3 4 5 6 7 8 9 0)
+rows=() bindings=() selected=0
+for i in "${!profiles[@]}"; do
+    IFS=$'\t' read -r dir name account <<<"${profiles[i]}"
+    if [[ $dir == "$last" ]]; then
+        selected=$i
+    fi
+    rows+=("${keys[i]:- }  $(escape "$name")  <span alpha=\"50%\">$(escape "$account")</span>")
+    # kb-custom-N makes rofi exit with status 9+N
+    if (( i < ${#keys[@]} )); then
+        bindings+=(-kb-custom-$((i + 1)) "${keys[i]}")
+    fi
+done
+
+status=0
+index=$(printf '%s\n' "${rows[@]}" |
+    rofi -dmenu -p Chrome -markup-rows -no-custom -format i \
+        -selected-row "$selected" "${bindings[@]}" "$@") || status=$?
+
+case $status in
+    0) ;;                        # Enter: rofi printed the row's index
+    1) exit 0 ;;                 # Escape
+    *) index=$((status - 10)) ;; # a number key
+esac
+(( index >= 0 && index < ${#profiles[@]} )) || exit 1
+
+IFS=$'\t' read -r dir _ <<<"${profiles[index]}"
+exec google-chrome-stable --profile-directory="$dir"
