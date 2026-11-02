@@ -55,9 +55,14 @@ inputbar {
 }
 
 message {
-    padding: 0;
+    padding: 2px 14px 6px 14px;
     border-color: @primary;
     border: 0px 1px 1px 1px;
+}
+
+// the -mesg line (e.g. bin/snippets' Ctrl+E hint); unset, it renders near-black
+textbox {
+    text-color: #c0caf5;
 }
 
 entry, prompt, case-indicator {
