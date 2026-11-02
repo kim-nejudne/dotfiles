@@ -63,6 +63,7 @@ LINKS=(
   "claude/CLAUDE.md|${HOME}/.claude/CLAUDE.md"
   "claude/RTK.md|${HOME}/.claude/RTK.md"
   "claude/skills/karpathy-guidelines|${HOME}/.claude/skills/karpathy-guidelines"
+  "claude/skills/bootstrap-autopilot|${HOME}/.claude/skills/bootstrap-autopilot"
 )
 
 # Hyprland session: only on machines with a hypr/hosts/<uname -n>.lua
