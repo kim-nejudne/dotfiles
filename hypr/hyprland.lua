@@ -226,6 +226,9 @@ end
 -- sanitize clipboard: strip ANSI escapes + control chars (fixes Slack paste freeze from terminals)
 exec(mod .. " + SHIFT + V", scripts .. "/clipboard-sanitize")
 
+-- snippets: pick text you often type by number and copy it (bin/snippets)
+exec(mod .. " + G", "~/.local/bin/snippets -theme ~/.config/rofi/glass.rasi")
+
 -- split h / split v: choose where the next window opens
 hl.bind(mod .. " + V", hl.dsp.layout("preselect r"))
 hl.bind(mod .. " + N", hl.dsp.layout("preselect d"))
@@ -364,7 +367,7 @@ exec(mod .. " + SHIFT + W", "waypaper")
 -- small tools and dialogs float, centred
 hl.window_rule({
 	name = "float-tools",
-	match = { class = "^(org.pulseaudio.pavucontrol|nwg-look|waypaper|polkit-gnome-authentication-agent-1)$" },
+	match = { class = "^(org.pulseaudio.pavucontrol|nwg-look|waypaper|polkit-gnome-authentication-agent-1|snippets-edit)$" },
 	float = true,
 	center = true,
 })

@@ -58,6 +58,8 @@ LINKS=(
   "mouse-tweak/mouse-tweak.desktop|${HOME}/.local/share/applications/mouse-tweak.desktop"
   "bin/pkg-drift|${HOME}/.local/bin/pkg-drift"
   "bin/chrome-profile|${HOME}/.local/bin/chrome-profile"
+  "bin/snippets|${HOME}/.local/bin/snippets"
+  "snippets/shared.txt|${HOME}/.config/snippets/shared.txt"
 
   # Claude Code (settings.json is copied by setup.sh instead: Claude Code rewrites it)
   "claude/CLAUDE.md|${HOME}/.claude/CLAUDE.md"

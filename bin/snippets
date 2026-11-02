@@ -1,0 +1,86 @@
+#!/bin/bash
+# snippets — pick a piece of text you often type, in rofi, and copy it to the
+# clipboard ($mod+g in i3 and Hyprland).
+#
+# Snippets are numbered 1-9, then 0: press a snippet's number to copy it, or
+# move to it and press Enter (rows past the tenth have no number; type to
+# filter). Ctrl+E opens both snippet files side by side in Neovim. The copy has
+# no trailing newline, so pasting into a terminal doesn't run anything.
+#
+# Snippets come from two files, read on every run, shared ones first:
+#   ~/.config/snippets/shared.txt  linked from the dotfiles repo (snippets/)
+#   ~/.config/snippets/local.txt   per machine, untracked
+# Client material goes only in local.txt: the shared file is in a public repo.
+# In both, snippets are separated by a blank line, so a snippet can span lines
+# but can't contain an empty one. There are no comments: every line is text.
+# Arguments are passed on to rofi (Hyprland adds its theme).
+
+set -euo pipefail
+
+dir="$HOME/.config/snippets"
+shared="$dir/shared.txt"
+local="$dir/local.txt"
+
+files=()
+for f in "$shared" "$local"; do
+    [[ -r $f ]] && files+=("$f")
+done
+
+# awk's paragraph mode: one record per blank-line-separated block, with runs of
+# blank lines collapsed and outer ones dropped. NUL-separated, newlines kept.
+snippets=()
+if (( ${#files[@]} )); then
+    mapfile -d '' snippets < <(awk 'BEGIN { RS = ""; ORS = "\0" } 1' "${files[@]}")
+fi
+
+# Rows are Pango markup, so text needs escaping.
+escape() {
+    local s=${1//&/&amp;}
+    s=${s//</&lt;}
+    printf '%s' "${s//>/&gt;}"
+}
+
+keys=(1 2 3 4 5 6 7 8 9 0)
+rows=() bindings=()
+for i in "${!snippets[@]}"; do
+    rows+=("${keys[i]:- }  $(escape "${snippets[i]//$'\n'/ ↵ }")")
+    # kb-custom-N makes rofi exit with status 9+N
+    if (( i < ${#keys[@]} )); then
+        bindings+=(-kb-custom-$((i + 1)) "${keys[i]}")
+    fi
+done
+
+mesg="Ctrl+E: edit the snippets files"
+if (( ${#snippets[@]} == 0 )); then
+    mesg="No snippets yet. Ctrl+E: add some"
+fi
+
+# Ctrl+E is rofi's kb-move-end by default; unbind that to free it (End is
+# kb-row-last, so it can't move there).
+status=0
+index=$({ (( ${#rows[@]} )) && printf '%s\n' "${rows[@]}"; true; } |
+    rofi -dmenu -p Snippets -markup-rows -no-custom -format i -i \
+        -kb-move-end "" -kb-custom-11 Control+e \
+        -mesg "$mesg" "${bindings[@]}" "$@") || status=$?
+
+case $status in
+    0) ;;                        # Enter: rofi printed the row's index
+    1) exit 0 ;;                 # Escape
+    20)                          # Ctrl+E: edit both files
+        mkdir -p "$dir"
+        touch "$local"
+        exec alacritty --class snippets-edit,snippets-edit -e nvim -O "$shared" "$local" ;;
+    *) index=$((status - 10)) ;; # a number key
+esac
+[[ $index =~ ^[0-9]+$ ]] && (( index < ${#snippets[@]} )) || exit 1
+
+text=${snippets[index]}
+if [[ -n ${WAYLAND_DISPLAY:-} ]]; then
+    printf '%s' "$text" | wl-copy
+else
+    printf '%s' "$text" | xclip -selection clipboard
+fi
+
+first=${text%%$'\n'*}
+(( ${#first} > 60 || ${#first} < ${#text} )) && first="${first:0:60}…"
+notify-send -a snippets -t 2000 Copied "$first"

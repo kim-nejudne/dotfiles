@@ -115,6 +115,9 @@ bindsym $mod+Shift+Right move right
 # sanitize clipboard: strip ANSI escapes + control chars (fixes Slack paste freeze from terminals)
 bindsym $mod+Shift+v exec --no-startup-id sh -c "xclip -selection clipboard -o | sed -r 's/\\x1B\\[[0-9;?]*[a-zA-Z]//g' | tr -d '\\000-\\010\\013\\014\\016-\\037' | xclip -selection clipboard -i"
 
+# snippets: pick text you often type by number and copy it (bin/snippets)
+bindsym $mod+g exec --no-startup-id ~/.local/bin/snippets
+
 # split in horizontal orientation
 bindsym $mod+v split h
 
@@ -230,6 +233,8 @@ hide_edge_borders both
 # smart_gaps on
 
 for_window [class="^.*"] border pixel 8
+# the snippets editor (Ctrl+E in bin/snippets)
+for_window [instance="snippets-edit"] floating enable
 # for_window [class="^.*"] border none
 # for_window [class="smile|feh"] floating enable border none
 
