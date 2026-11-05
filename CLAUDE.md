@@ -48,6 +48,7 @@ There is no test suite, but most configs have a syntax check. Run these after ed
 - `zsh -n .zshrc`: parse-check zsh without sourcing it.
 - `./setup.sh --dry-run`, `pkg-drift` and `./create-dotfiles-symlinks.sh --check`: does the machine match the repo?
 - Individual i3blocks blocks are just executables: run `i3blocks/scripts/<name>` directly to see what the bar will render.
+- `python3 -c "compile(open('bin/launcher').read(), 'launcher', 'exec')"` (a syntax check that writes no `__pycache__`), then `ROFI_RETV=0 bin/launcher` prints the launcher's rows (`\0`/`\x1f`-separated rofi script output).
 - For anything under `nvim/`, use the checks in `nvim/CLAUDE.md` (`stylua --check .`, `nvim --headless "+Lazy! sync" +qa`).
 
 ## Layout
@@ -70,6 +71,10 @@ Each app directory maps to one tool's config, named after its `~/.config/<name>`
   - The snippets come from `~/.config/snippets/shared.txt`, linked from `snippets/shared.txt`, and then `~/.config/snippets/local.txt`, which is per machine and untracked. Both are re-read on every run.
   - Snippets are separated by blank lines, so a snippet can span lines but can't contain an empty one. There are no comments.
   - **Client material goes only in `local.txt`**: `shared.txt` is in this repo.
+- **`bin/launcher`** (Hyprland's `$mod+d`; i3 keeps `rofi -show drun`): a rofi script mode in Python (GIO lists the desktop entries, `gtk-launch` starts them). Starred apps come first, marked ★, in file order; the rest follow by launch count. Alt+P stars or unstars the highlighted app, Alt+Up/Down reorder favorites; the bind passes these as `-kb-custom-1..3`. Rofi runs it with `-no-sort -matching normal`, so typing filters without re-sorting and a matching favorite stays on top.
+  - Favorites are desktop IDs from `rofi/favorites` (reached through the `~/.config/rofi` link) and then `~/.local/state/launcher/favorites`, per machine and untracked. Alt+P adds to the shared file; unstarring removes from whichever has it. IDs not installed on a machine are skipped but kept.
+  - **Client apps go only in the local file**: `rofi/favorites` is in this repo.
+  - Launch counts are per machine in `~/.local/state/launcher/usage`, seeded on first run from rofi's `~/.cache/rofi3.druncache`.
 - **`i3blocks/`**: the status bar. `config` defines the blocks; `scripts/` holds the per-block commands.
   - The default command is `scripts/$BLOCK_NAME`.
   - `net_speed.sh` uses the interface that holds the default route.

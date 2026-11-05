@@ -210,7 +210,15 @@ hl.animation({ leaf = "workspaces", enabled = true, speed = 3.5, bezier = "easeO
 exec(mod .. " + Return", "alacritty", { description = "Apps: terminal" })
 hl.bind(mod .. " + SHIFT + Q", hl.dsp.window.close(), { description = "Windows: close window" })
 
-exec(mod .. " + D", menu .. " -show drun", { description = "Apps: app launcher" })
+-- app launcher: starred favorites first, then most used (bin/launcher); Alt+P stars,
+-- Alt+Up/Down reorders favorites. No sorting, so matches keep that order while typing.
+exec(
+	mod .. " + D",
+	menu
+		.. " -show apps -modi apps:$HOME/.local/bin/launcher -no-sort -matching normal"
+		.. " -kb-custom-1 Alt+p -kb-custom-2 Alt+Up -kb-custom-3 Alt+Down",
+	{ description = "Apps: app launcher" }
+)
 exec(mod .. " + SHIFT + D", menu .. " -show run", { description = "Apps: run command" })
 
 -- change focus, and move the focused window (into and out of tab groups, like i3 containers)

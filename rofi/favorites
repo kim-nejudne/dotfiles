@@ -1,0 +1,8 @@
+# Starred apps for the Hyprland launcher ($mod+d, bin/launcher), in display order.
+# One desktop ID per line (e.g. firefox.desktop). Alt+P in the launcher adds or
+# removes one; Alt+Up/Down reorders. Hand edits are fine.
+# This repo is public: client apps go in ~/.local/state/launcher/favorites instead.
+com.anthropic.Claude.desktop
+chrome-cfammbeebmjdpoppachopcohfchgjapd-Default.desktop
+org.es_de.frontend.desktop
+org.gnome.Nautilus.desktop
