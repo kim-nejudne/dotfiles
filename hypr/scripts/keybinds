@@ -1,0 +1,111 @@
+#!/bin/bash
+# keybinds — list Hyprland's shortcuts in rofi ($mod+/; $mod+/ again closes it).
+#
+# Reads the live binds from `hyprctl binds -j`, so it always matches the loaded
+# config, host file included. Hyprland reports every Lua bind as an opaque
+# function, so the text comes from each bind's `description` in hyprland.lua:
+#   "Category: text"  a top-level bind (Apps, Windows, Workspaces, Media, System)
+#   "text"            a key inside a submap, listed indented under the bind
+#                     that enters it (hyprctl keeps config order)
+# Binds with the same description merge into one row (the hjkl and workspace
+# loops). A bind without a description shows in red. View only: Enter and
+# Escape close it. Typing filters on the key names too (super, shift, …), so
+# the symbols can be searched by name. Arguments are passed on to rofi.
+
+set -euo pipefail
+
+prompt=Shortcuts
+# $mod+/ while it's open: close it
+if pkill -INT -f "^rofi -dmenu -p $prompt( |$)"; then
+    exit 0
+fi
+
+# One row per line: Pango markup, then rofi's hidden search words (meta).
+# Piped, not stored: the rows hold NUL bytes, which bash variables drop.
+hyprctl binds -j | jq -j '
+    def esc: gsub("&"; "&amp;") | gsub("<"; "&lt;") | gsub(">"; "&gt;");
+    def pad($n): . + (" " * ([$n - length, 0] | max));
+    def bit($b): (.modmask / $b | floor) % 2 == 1;
+
+    # [glyph, search word] per modifier, in display order
+    def mods: [
+        (select(bit(64)) | ["❖", "super"]),
+        (select(bit(4)) | ["⌃", "ctrl"]),
+        (select(bit(8)) | ["⌥", "alt"]),
+        (select(bit(1)) | ["⇧", "shift"])
+    ];
+
+    def glyph: {
+        Return: "↵", Escape: "⎋", Tab: "⇥", space: "␣", grave: "`",
+        equal: "=", minus: "-", slash: "/",
+        Left: "←", Down: "↓", Up: "↑", Right: "→",
+        "mouse:272": "󰍽 left drag", "mouse:273": "󰍽 right drag",
+        XF86AudioRaiseVolume: "󰝝", XF86AudioLowerVolume: "󰝞",
+        XF86AudioMute: "󰝟", XF86AudioPlay: "󰐎", XF86AudioPause: "󰏤",
+        XF86AudioNext: "󰒭", XF86AudioPrev: "󰒮",
+        XF86MonBrightnessUp: "󰃠", XF86MonBrightnessDown: "󰃞"
+    }[.] // .;
+
+    # loops bind in Lua pairs() order, which is random: put keys back in order
+    def rank: {H: 0, J: 1, K: 2, L: 3, Left: 4, Down: 5, Up: 6, Right: 7,
+               "1": 11, "2": 12, "3": 13, "4": 14, "5": 15, "6": 16, "7": 17,
+               "8": 18, "9": 19, "0": 20}[.] // 99;
+    def arrow: IN("Left", "Down", "Up", "Right");
+
+    # keys sharing the same modifiers: H J K L / ←↓↑→, 1–0
+    def keylist:
+        map(.key) as $k
+        | if ($k | join("")) == "1234567890" then "1–0"
+          else [($k | map(select(arrow | not) | glyph) | join(" ")),
+                ($k | map(select(arrow) | glyph) | join(""))]
+               | map(select(. != "")) | join(" / ")
+          end;
+
+    def combo: (mods | map(.[0])) + [.key | glyph] | join(" ");
+
+    {Apps: "#7aa2f7", Windows: "#bb9af7", Workspaces: "#9ece6a",
+     Media: "#e0af68", System: "#c0caf5"} as $colour
+
+    | to_entries
+    | map(.value + {i: .key})
+    # an undescribed bind never merges with another
+    | (map(select(.submap != "")) | group_by(.submap)
+       | map({key: .[0].submap, value: (map(.i) | min)}) | from_entries) as $subfirst
+    | group_by([.submap, (if .description == "" then .i else .description end)])
+    # config order; a submap stays in one block, its keys in key order (hjkl first)
+    | sort_by(.[0] as $b | if $b.submap == "" then [$b.i, 0, 0]
+              else [$subfirst[$b.submap], (map(.key | rank) | min), $b.i] end)
+    | map(
+        sort_by(.key | rank) as $g
+        | $g[0] as $b
+        | ($b.submap != "") as $sub
+        | ($b.description | capture("^(?<cat>[A-Z][A-Za-z]*): (?<text>.*)$")
+           // {cat: "", text: .}) as $d
+        | (if ($g | map(.modmask) | unique | length) == 1
+           then ($b | mods | map(.[0])) + [$g | keylist] | join(" ")
+           else $g | map(combo) | join(" / ") end) as $keys
+        | {
+            cat: (if $sub then "" else $d.cat end),
+            keys: ((if $sub then "  " else "" end) + $keys),
+            text: $d.text,
+            missing: ($b.description == ""),
+            meta: ([$g[] | mods[][1]] + [$g[] | .key] + [$b.submap, $d.cat, $d.text]
+                   | unique | join(" ") | ascii_downcase)
+          }
+      )
+    | (map(.keys | length) | max + 3) as $w
+    | .[]
+    | "<span font_family=\"FiraCode Nerd Font Mono\">"
+      + "<span foreground=\"\($colour[.cat] // "#c0caf5")\">\(.cat | pad(12) | esc)</span>"
+      + (.keys | pad($w) | esc)
+      + (if .missing then "<span foreground=\"#f7768e\"><i>(no description)</i></span>"
+         else .text | esc end)
+      + "</span>\u0000meta\u001f\(.meta)\n"
+' |
+    rofi -dmenu -p "$prompt" -markup-rows -no-custom -i \
+        -theme ~/.config/rofi/glass.rasi \
+        -theme-str '* { font: "FiraCode Nerd Font Mono 13"; }' \
+        -theme-str 'window { width: 1100px; } listview { lines: 20; }' \
+        -theme-str 'element-icon { enabled: false; } element { padding: 4px 10px; }' \
+        -theme-str 'element selected.normal { background-color: rgba(122, 162, 247, 0.22); color: #c0caf5; }' \
+        -kb-cancel 'Escape,Super+slash' "$@" >/dev/null || true

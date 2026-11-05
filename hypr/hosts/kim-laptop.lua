@@ -24,9 +24,16 @@ hl.config({
 hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
 
 -- Brightness keys, with a swayosd popup (i3 uses i3/scripts/brightness-osd).
-local held = { locked = true, repeating = true }
-hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("swayosd-client --brightness raise"), held)
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("swayosd-client --brightness lower"), held)
+hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("swayosd-client --brightness raise"), {
+	locked = true,
+	repeating = true,
+	description = "Media: brightness up",
+})
+hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("swayosd-client --brightness lower"), {
+	locked = true,
+	repeating = true,
+	description = "Media: brightness down",
+})
 
 -- Wi-Fi tray icon (NetworkManager). Locking on suspend is hypridle's job (hyprland.lua).
 hl.on("hyprland.start", function()
