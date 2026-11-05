@@ -5,6 +5,11 @@
 -- Monitor. X calls this port DP-0; Hyprland uses the kernel's name, DP-1.
 -- Its preferred mode is 60 Hz, so the refresh rate has to be explicit.
 hl.monitor({ output = "DP-1", mode = "3440x1440@144", position = "0x0", scale = 1 })
+-- Don't switch DP-1 to HDR/wide gamut when a fullscreen app (an HDR YouTube
+-- video) asks for it: the output is 8-bit, so Hyprland only shows "wide color
+-- gamut is enabled but the display is not in 10-bit mode". HDR content is
+-- tone-mapped to SDR instead. To use HDR, set bitdepth = 10 on the monitor.
+hl.config({ render = { cm_auto_hdr = 0 } })
 -- anything else that gets plugged in: its preferred mode, to the right
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
 
