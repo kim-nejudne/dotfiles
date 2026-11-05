@@ -136,6 +136,8 @@ hl.config({
 		preserve_split = true,
 		-- new windows open right/below the focused one, like i3's default split
 		force_split = 2,
+		-- $mod+drag drops a window on the target's edge nearest the cursor
+		precise_mouse_move = true,
 	},
 
 	group = {
@@ -341,7 +343,8 @@ hl.define_submap("resize", function()
 	hl.bind("Escape", hl.dsp.submap("reset"), { description = "leave" })
 end)
 
--- drag floating windows with $mod + mouse (i3 floating_modifier), right button resizes
+-- drag windows with $mod + mouse (i3 floating_modifier), right button resizes;
+-- a tiled window dropped on another splits toward the cursor (precise_mouse_move)
 hl.bind(mod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true, description = "Windows: move window" })
 hl.bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true, description = "Windows: resize window" })
 
