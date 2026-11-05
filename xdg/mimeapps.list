@@ -27,6 +27,9 @@ application/pdf=google-chrome.desktop
 x-scheme-handler/flywheel-local=local.desktop
 x-scheme-handler/claude=com.anthropic.Claude.desktop
 image/webp=nsxiv.desktop
+x-scheme-handler/discord-455712169795780630=discord-455712169795780630.desktop
+x-scheme-handler/discord-1345366770436800533=discord-1345366770436800533.desktop
+x-scheme-handler/discord-460807638964371468=discord-460807638964371468.desktop
 
 [Added Associations]
 image/png=feh.desktop;eom.desktop;mpv.desktop;
