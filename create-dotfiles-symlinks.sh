@@ -80,6 +80,7 @@ if [[ -f "${DOTFILEDIR}/hypr/hosts/${host}.lua" ]]; then
     "swayosd|${CONFIGDIR}/swayosd"
     "wlogout|${CONFIGDIR}/wlogout"
     "satty|${CONFIGDIR}/satty"
+    "hypr/environment.d/hyprland-no-rt.conf|${CONFIGDIR}/environment.d/hyprland-no-rt.conf"
   )
 fi
 
