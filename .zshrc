@@ -242,3 +242,4 @@ _prompt_sp_after_first_prompt() {
   add-zsh-hook -d precmd _prompt_sp_after_first_prompt
 }
 add-zsh-hook precmd _prompt_sp_after_first_prompt
+alias philo='node ~/.local/share/philo/repo/cli/bin/philo.js'
