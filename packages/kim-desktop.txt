@@ -105,3 +105,6 @@ obs-studio
 openshot-bin
 drawio-desktop
 figma-linux-bin
+
+# Android builds (bootstrap-autopilot; JDK 27 stays the default)
+jdk21-openjdk
