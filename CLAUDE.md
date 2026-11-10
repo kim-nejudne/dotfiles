@@ -49,6 +49,7 @@ There is no test suite, but most configs have a syntax check. Run these after ed
 - `./setup.sh --dry-run`, `pkg-drift` and `./create-dotfiles-symlinks.sh --check`: does the machine match the repo?
 - Individual i3blocks blocks are just executables: run `i3blocks/scripts/<name>` directly to see what the bar will render.
 - `python3 -c "compile(open('bin/launcher').read(), 'launcher', 'exec')"` (a syntax check that writes no `__pycache__`), then `ROFI_RETV=0 bin/launcher` prints the launcher's rows (`\0`/`\x1f`-separated rofi script output).
+- `claude/skills/bootstrap-autopilot/tests/run.sh`: renders the skill's templates (standalone, monorepo, Android) and shellchecks each `autopilot.sh`, then runs the runner's scenarios (push guard, blocked features, env check, deploy-log reading, early deploy) against fake `claude` and `gh`, a local bare origin and a local web server. About two minutes; no network.
 - For anything under `nvim/`, use the checks in `nvim/CLAUDE.md` (`stylua --check .`, `nvim --headless "+Lazy! sync" +qa`).
 
 ## Layout

@@ -16,6 +16,7 @@ bluez
 bluez-utils
 brave-bin
 btrfs-progs
+bubblewrap
 caffeinate
 chromium
 claude-desktop
