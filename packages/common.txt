@@ -134,8 +134,10 @@ tmux
 totem
 transmission-gtk
 tree-sitter-cli
+ttf-crimson-pro             # reading-companion PDFs
 ttf-fira-code
 ttf-firacode-nerd           # alacritty font
+ttf-ibm-plex                # reading-companion PDFs
 ttf-jetbrains-mono-nerd
 ttf-ms-fonts
 ttf-vista-fonts
