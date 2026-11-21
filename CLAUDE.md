@@ -24,7 +24,7 @@ Both machines also have a **Hyprland** session next to i3 (picked in GDM), with 
   7. the symlink script, then the GDM login screen's cursor and mouse speed (generated from `mouse-tweak/settings.ini`)
   8. oh-my-zsh, tmux plugins, Volta (`packages/volta.txt`), and the claude and bun installers
   9. Neovim's first launch, run headlessly: plugins at the versions in `lazy-lock.json` (`Lazy! restore`, never `sync`), treesitter parsers and Mason tools
-  10. repo clones from `repos.txt`
+  10. repo clones from `repos.txt`, then `~/Documents/claude-skills/install.sh`, which links the Claude Code skills and autopilots
 
   Service lists are at the top of the script.
 - **`create-dotfiles-symlinks.sh`** symlinks config into place from its `LINKS` table (`"repo path|target"`; to deploy a new file, add a line). A real file or directory at a target is **moved aside to `<target>.pre-dotfiles`, never deleted**. `--check` reports links that are missing or were replaced by an app saving over them (LXAppearance, `xdg-mime` and flameshot do this). A few links are conditional, added after the table: Hyprland's (on machines with a `hypr/hosts/<host>.lua`) and libinput-gestures' (where it's installed, i.e. the laptop). Dropping an entry doesn't remove a link that already exists; delete it by hand.
@@ -49,7 +49,6 @@ There is no test suite, but most configs have a syntax check. Run these after ed
 - `./setup.sh --dry-run`, `pkg-drift` and `./create-dotfiles-symlinks.sh --check`: does the machine match the repo?
 - Individual i3blocks blocks are just executables: run `i3blocks/scripts/<name>` directly to see what the bar will render.
 - `python3 -c "compile(open('bin/launcher').read(), 'launcher', 'exec')"` (a syntax check that writes no `__pycache__`), then `ROFI_RETV=0 bin/launcher` prints the launcher's rows (`\0`/`\x1f`-separated rofi script output).
-- `claude/skills/bootstrap-autopilot/tests/run.sh`: renders the skill's templates (standalone, monorepo, Android) and shellchecks each `autopilot.sh`, then runs the runner's scenarios (push guard, blocked features, env check, deploy-log reading, early deploy) against fake `claude` and `gh`, a local bare origin and a local web server. About two minutes; no network.
 - For anything under `nvim/`, use the checks in `nvim/CLAUDE.md` (`stylua --check .`, `nvim --headless "+Lazy! sync" +qa`).
 
 ## Layout
@@ -108,7 +107,7 @@ Each app directory maps to one tool's config, named after its `~/.config/<name>`
   - `git/` (`.gitconfig`, global ignore)
   - `flameshot/`, `yazi/`
   - `mouse-tweak/` (settings for `bin/mouse-tweak`, which rewrites the GTK, Xresources and cursor files in place, through the symlinks; plus its "Mouse & Cursor" desktop entry). The same GUI and `settings.ini` work under Hyprland: there it uses `hyprctl` instead of `xinput`/`xrdb`, and also sets the GTK cursor gsettings, which Wayland GTK apps read instead of `settings.ini`. The GDM login screen follows it too, but only through `./setup.sh` (it needs root). After you save, the GUI says when the login screen is out of date.
-  - `claude/` (`CLAUDE.md`, `RTK.md` for `~/.claude`; `skills/karpathy-guidelines/` for `~/.claude/skills`, vendored from multica-ai/andrej-karpathy-skills at 2c60614 and frozen, with local edits listed in its header; a `settings.json` placed here is copied, not linked, by `setup.sh`)
+  - `claude/` (`CLAUDE.md`, `RTK.md` for `~/.claude`; a `settings.json` placed here is copied, not linked, by `setup.sh`). Kim's own skills and their autopilots (`reading-autopilot`, `fiction-autopilot`) are not here: they live in the public repo `~/Documents/claude-skills` (cloned from `repos.txt`, linked by its own `install.sh`, tested by its README's commands). That repo is public, so private values stay out of it: bootstrap-autopilot reads the droplet IP and domain from `BOOTSTRAP_DROPLET_IP` / `BOOTSTRAP_DOMAIN` in `secrets.zsh`.
 - **`alacritty/`**: the terminal. Colours are inline in `alacritty.toml`; there's no theme import or submodule. The font is FiraCode Nerd Font Mono (`ttf-firacode-nerd`).
 - **`.tmux.conf`** stays at the repo root. `tmux/` (linked to `~/.config/tmux`) holds only `cheatsheet.md`, which `prefix ?` shows in a popup through `bat`. The sheet is hand-written, so update it whenever a binding changes (tmux-sensible, tpm and resurrect add bindings too). `prefix r` reloads the config.
 - **`repos.txt`**: personal repos only, cloned by `setup.sh`. **Client engagement repos must never be added**: they're cloned by hand per engagement with that engagement's own credentials.

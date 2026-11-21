@@ -2,6 +2,7 @@
 # Client engagement repos are deliberately NOT listed here. Each engagement
 # gets cloned by hand with its own credentials (see README.md).
 
+~/Documents/claude-skills                           git@github.com:kim-nejudne/claude-skills.git
 ~/Documents/my-scripts                              git@github.com:kim-nejudne/my-scripts.git
 ~/Documents/personal-notes                          git@github.com:kim-nejudne/personal-notes.git
 ~/Documents/personal-projects/kimnejudne.dev        git@github.com:kim-nejudne/kimnejudne-dev.git

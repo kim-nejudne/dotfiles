@@ -51,7 +51,7 @@ In GDM, click the gear and pick **i3** once; GDM remembers it.
 These are deliberately not automated: they're credentials or per-device.
 
 - Sign in to Chrome/Brave/Firefox (sync brings bookmarks and extensions), Slack, Zoom.
-- `claude` and log in. Reinstall skills: `~/.claude/skills` entries point into `~/.agents/skills`, which isn't in this repo.
+- `claude` and log in. Reinstall skills: `~/.claude/skills` entries point into `~/.agents/skills`, which isn't in this repo. Kim's own skills come from `~/Documents/claude-skills` (cloned and linked by `setup.sh`).
 - Secrets: `install -Dm600 secrets.zsh.example ~/.config/zsh/secrets.zsh`, then fill in the values from your password manager.
 - Printer: add it once in CUPS (http://localhost:631).
 - VPN: generate **new** Surfshark WireGuard configs for this device into `/etc/wireguard/`. Don't copy another machine's private keys.

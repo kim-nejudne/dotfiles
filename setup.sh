@@ -359,6 +359,16 @@ clone_repos() {
   done < <(sed -e 's/#.*//' -e '/^[[:space:]]*$/d' "$DOTFILEDIR/repos.txt")
 }
 
+link_claude_skills() { # Claude Code skills and their autopilots live in their own repo
+  local repo="$HOME/Documents/claude-skills"
+  if [[ ! -x $repo/install.sh ]]; then
+    warn "skipping Claude skills: $repo isn't cloned yet. Re-run after adding your GitHub key."
+    return
+  fi
+  log "linking Claude skills from $repo"
+  run "$repo/install.sh"
+}
+
 main() {
   preflight
   configure_pacman
@@ -377,6 +387,7 @@ main() {
   setup_nvim
   setup_claude_settings
   clone_repos
+  link_claude_skills
   log "done. New machine? Reboot, then pick the i3 session in GDM once."
 }
 
