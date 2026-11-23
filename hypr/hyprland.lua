@@ -364,6 +364,7 @@ exec(
 	{ description = "Apps: Chrome profile" }
 )
 exec(mod .. " + M", "nautilus --new-window", { description = "Apps: file manager (Files)" })
+exec(mod .. " + SHIFT + M", "alacritty -e yazi", { description = "Apps: file manager (yazi)" })
 
 -- alt tab & alt shift tab (wraps around, like i3's focus wrapping)
 hl.bind(mod .. " + Tab", hl.dsp.window.cycle_next(), { description = "Windows: next window" })
