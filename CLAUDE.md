@@ -103,7 +103,7 @@ Each app directory maps to one tool's config, named after its `~/.config/<name>`
 - **Other linked config**:
   - `x11/` (`.xprofile`, `.Xresources`; `.xprofile` also merges `x11/<host>.Xresources`)
   - `gtk/` (GTK 2/3/4 theme and cursor: Vimix jade, and the `Vimix-cursors` cursor theme at 48)
-  - `xdg/` (`mimeapps.list`, `user-dirs.dirs`)
+  - `xdg/` (`mimeapps.list`, `user-dirs.dirs`; `applications/org.gnome.Nautilus.desktop` shadows the system entry without `DBusActivatable`, so launching Files opens a new window instead of focusing the open one)
   - `git/` (`.gitconfig`, global ignore)
   - `flameshot/`, `yazi/`
   - `mouse-tweak/` (settings for `bin/mouse-tweak`, which rewrites the GTK, Xresources and cursor files in place, through the symlinks; plus its "Mouse & Cursor" desktop entry). The same GUI and `settings.ini` work under Hyprland: there it uses `hyprctl` instead of `xinput`/`xrdb`, and also sets the GTK cursor gsettings, which Wayland GTK apps read instead of `settings.ini`. The GDM login screen follows it too, but only through `./setup.sh` (it needs root). After you save, the GUI says when the login screen is out of date.

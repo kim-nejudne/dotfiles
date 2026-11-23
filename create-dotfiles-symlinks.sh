@@ -48,6 +48,7 @@ LINKS=(
   # default apps and user dirs
   "xdg/mimeapps.list|${CONFIGDIR}/mimeapps.list"
   "xdg/user-dirs.dirs|${CONFIGDIR}/user-dirs.dirs"
+  "xdg/applications/org.gnome.Nautilus.desktop|${HOME}/.local/share/applications/org.gnome.Nautilus.desktop"
 
   # git
   "git/.gitconfig|${HOME}/.gitconfig"
