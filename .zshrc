@@ -8,6 +8,7 @@ export EDITOR="nvim"
 export GTK_THEME="Arc-Dark"
 export DROPLET="root@***REMOVED***"
 export DEPLOY_HOST="root@***REMOVED***"
+export PATH="$HOME/.cargo/bin:$PATH"
 
 if [ -d "$HOME/Documents/my-scripts" ]; then
   export PATH="$HOME/Documents/my-scripts:$PATH"
@@ -186,7 +187,9 @@ alias admin="cd $HOME/Documents/work/***REMOVED***/***REMOVED***-adminpanel-main
 alias ***REMOVED***="cd $HOME/Documents/work/***REMOVED***/"
 alias vpu="cd $HOME/Documents/work/***REMOVED***-***REMOVED***-***REMOVED***/"
 alias portfolio="cd $HOME/Documents/personal-projects/portfolio/"
+alias projects="cd $HOME/Documents/personal-projects/"
 alias droplet="ssh root@***REMOVED***"
+alias penguin-gym="cargo run --release --manifest-path $HOME/Projects/penguin-gym/Cargo.toml --"
 
 # set default microphone
 # pactl set-default-source 'alsa_input.pci-0000_2d_00.4.analog-stereo'
@@ -242,4 +245,4 @@ _prompt_sp_after_first_prompt() {
   add-zsh-hook -d precmd _prompt_sp_after_first_prompt
 }
 add-zsh-hook precmd _prompt_sp_after_first_prompt
-alias philo='node ~/.local/share/philo/repo/cli/bin/philo.js'
+
