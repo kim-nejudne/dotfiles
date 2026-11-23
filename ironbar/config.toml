@@ -8,6 +8,8 @@ height = 32
 margin.top = 6
 margin.left = 16
 margin.right = 16
+# close popups (the volume mixer, etc.) on a click outside them
+popup_autohide = true
 
 # ---- left: workspaces and i3's mode indicator ------------------------------
 
