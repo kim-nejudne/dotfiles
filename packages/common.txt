@@ -129,6 +129,8 @@ smartmontools
 smile
 snixembed
 systemd-resolvconf
+thunar                      # $mod+m file manager
+thunar-archive-plugin
 tig
 tmux
 totem
@@ -142,6 +144,7 @@ ttf-jetbrains-mono-nerd
 ttf-ms-fonts
 ttf-vista-fonts
 ttyper
+tumbler                     # thunar thumbnails
 vim
 vimix-cursors
 vimix-gtk-themes

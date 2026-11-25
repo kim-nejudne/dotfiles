@@ -282,7 +282,7 @@ exec --no-startup-id xset s 900 dpms 900 900 900
 #############################
 # pick a Chrome profile by number (bin/chrome-profile)
 bindsym $mod+b exec --no-startup-id ~/.local/bin/chrome-profile
-bindsym $mod+m exec --no-startup-id nautilus --new-window
+bindsym $mod+m exec --no-startup-id thunar
 bindsym $mod+Shift+m exec --no-startup-id alacritty -e yazi
 
 # alt tab & alt shift tab

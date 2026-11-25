@@ -363,7 +363,7 @@ exec(
 	"~/.local/bin/chrome-profile -theme ~/.config/rofi/glass.rasi",
 	{ description = "Apps: Chrome profile" }
 )
-exec(mod .. " + M", "nautilus --new-window", { description = "Apps: file manager (Files)" })
+exec(mod .. " + M", "thunar", { description = "Apps: file manager (Thunar)" })
 exec(mod .. " + SHIFT + M", "alacritty -e yazi", { description = "Apps: file manager (yazi)" })
 
 -- alt tab & alt shift tab (wraps around, like i3's focus wrapping)

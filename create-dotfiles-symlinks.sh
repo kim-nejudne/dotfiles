@@ -37,6 +37,7 @@ LINKS=(
   "feh|${CONFIGDIR}/feh"
   "flameshot|${CONFIGDIR}/flameshot"
   "yazi|${CONFIGDIR}/yazi"
+  "thunar/uca.xml|${CONFIGDIR}/Thunar/uca.xml"
   "mouse-tweak|${CONFIGDIR}/mouse-tweak"
 
   # GTK theme and cursor
@@ -49,6 +50,7 @@ LINKS=(
   "xdg/mimeapps.list|${CONFIGDIR}/mimeapps.list"
   "xdg/user-dirs.dirs|${CONFIGDIR}/user-dirs.dirs"
   "xdg/applications/org.gnome.Nautilus.desktop|${HOME}/.local/share/applications/org.gnome.Nautilus.desktop"
+  "dbus/services/org.freedesktop.FileManager1.service|${HOME}/.local/share/dbus-1/services/org.freedesktop.FileManager1.service"
 
   # git
   "git/.gitconfig|${HOME}/.gitconfig"
