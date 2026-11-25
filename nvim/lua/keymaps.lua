@@ -123,12 +123,22 @@ vim.keymap.set('n', '<leader>bd', function()
   end
 end, { desc = '[B]uffer [D]elete Current' })
 
+-- Delete listed buffers except `keep`. Skips terminals (a running job, e.g. Claude Code,
+-- makes :bd fail with E89) and unsaved buffers.
+local function delete_buffers(keep)
+  for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+    if buf ~= keep and vim.bo[buf].buflisted and vim.bo[buf].buftype ~= 'terminal' and not vim.bo[buf].modified then
+      vim.api.nvim_buf_delete(buf, {})
+    end
+  end
+end
+
 vim.keymap.set('n', '<leader>ba', function()
-  vim.cmd '%bd'
+  delete_buffers()
 end, { desc = '[B]uffer Delete [A]ll' })
 
 vim.keymap.set('n', '<leader>bo', function()
-  vim.cmd '%bd|e#|bd#'
+  delete_buffers(vim.api.nvim_get_current_buf())
 end, { desc = '[B]uffer Delete [O]thers' })
 
 vim.keymap.set('n', '<Tab>', function()
