@@ -2,25 +2,19 @@
 
 # Engagements
 
-Kim runs several **unrelated** engagements from this machine. They are separate clients and
-separate work, and they must not be conflated:
-
-| Engagement | Working directory |
-| --- | --- |
-| *****REMOVED*** Properties** — ***REMOVED***; contracted to Kim personally | `~/Documents/work/***REMOVED***-properties` |
-| *****REMOVED***** | `~/Documents/work/***REMOVED***/` |
+Kim has **no current client engagements** (as of 2026-11-26). Former clients ended and are
+not to be brought up in conversation, advice or job-fit assessments unless Kim raises them.
 
 *****REMOVED*** Technologies** is a former client. That covers the ***REMOVED***.com WordPress site and the
 ***REMOVED*** / ***REMOVED*** POC, which moved to ***REMOVED*** and was then paused. The engagement ended in
 October 2026, and its material is archived at `~/Documents/archive/***REMOVED***-2026-10-09/`. It
-stays confidential: none of it goes into the current engagements.
+stays confidential: none of it goes into any other work.
 
-Standing rules, in every direction:
+Standing rules for any future engagement, in every direction:
 
 - **Never share accounts, hosting, credentials, registries, deploy targets or SSH access
-  between them.** Each has its own repository, its own hosting and its own secrets. In
-  particular, the `d-launch` Vercel team is the only Vercel team on the account — it is *not*
-  a default deploy target for anything else.
+  between them.** Each has its own repository, its own hosting and its own secrets. No Vercel
+  team or account already configured on this machine is a default deploy target; ask.
 - **Never carry one engagement's name, domain, branding or address** into another's commits,
   deployments or client-facing documents.
 - **Confidentiality runs both ways.** One client's material never enters another's repository
