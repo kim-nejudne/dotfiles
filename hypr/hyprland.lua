@@ -347,6 +347,8 @@ hl.define_submap("resize", function()
 			{ repeating = true, description = #key == 1 and "resize 5%" or "resize 10%" }
 		)
 	end
+	-- ratio 1 is dwindle's 50/50; only the focused window's split changes
+	hl.bind("equal", hl.dsp.layout("splitratio 1 exact"), { description = "even out split" })
 	hl.bind("Return", hl.dsp.submap("reset"), { description = "leave" })
 	hl.bind("Escape", hl.dsp.submap("reset"), { description = "leave" })
 end)
