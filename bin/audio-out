@@ -1,0 +1,119 @@
+#!/bin/bash
+# audio-out — pick the audio output in rofi ($mod+a in i3 and Hyprland).
+#
+# Outputs are numbered 1-9, then 0: press an output's number to switch to it,
+# or move to it and press Enter. The current one is marked ● and starts
+# selected. Switching makes it the default and moves every playing stream to
+# it, then shows an OSD (swayosd under Hyprland, dunst under i3) and refreshes
+# the i3blocks volume block. Arguments are passed on to rofi (Hyprland adds
+# its theme).
+#
+# `audio-out --label` prints only the current output's label, for the bars.
+#
+# Labels and the hide list come from ~/.config/audio-out/outputs (linked from
+# audio-out/outputs), read on every run: one `glob|label|hide` line per
+# output, matched against the PipeWire sink name, first match wins. Listed
+# outputs come first, in file order; the rest follow in PipeWire's order and
+# show PipeWire's short name. A hidden output is still listed while it is the
+# current one, so the list always shows where the sound goes.
+
+set -euo pipefail
+
+outputs="$HOME/.config/audio-out/outputs"
+
+rules=()
+if [[ -r $outputs ]]; then
+    while IFS= read -r line; do
+        [[ $line =~ ^[[:space:]]*(#|$) ]] || rules+=("$line")
+    done <"$outputs"
+fi
+
+# Sets rank, label and hidden for sink name $1 from the first matching rule.
+lookup() {
+    local glob hide i
+    for i in "${!rules[@]}"; do
+        IFS='|' read -r glob label hide <<<"${rules[i]}"
+        # shellcheck disable=SC2053 # the right side is a glob on purpose
+        if [[ $1 == $glob ]]; then
+            rank=$i hidden=$hide
+            return
+        fi
+    done
+    rank=${#rules[@]} label='' hidden=''
+}
+
+# One "name<TAB>short name" line per sink, in PipeWire's order.
+mapfile -t sinks < <(pactl -f json list sinks |
+    jq -r '.[] | [.name, (.properties["node.nick"] // .description)] | @tsv')
+current=$(pactl get-default-sink)
+
+# One "rank<TAB>name<TAB>label" line per output to list.
+entries=()
+for sink in "${sinks[@]}"; do
+    IFS=$'\t' read -r name nick <<<"$sink"
+    lookup "$name"
+    label=${label:-$nick}
+    if [[ ${1-} == --label ]]; then
+        [[ $name == "$current" ]] && printf '%s\n' "$label"
+        continue
+    fi
+    if [[ $hidden != hide || $name == "$current" ]]; then
+        entries+=("$rank"$'\t'"$name"$'\t'"$label")
+    fi
+done
+[[ ${1-} == --label ]] && exit 0
+# -s keeps PipeWire's order among unlisted outputs (they share a rank)
+mapfile -t entries < <(printf '%s\n' "${entries[@]}" | sort -s -t $'\t' -n -k1,1)
+
+# Rows are Pango markup, so labels need escaping.
+escape() {
+    local s=${1//&/&amp;}
+    s=${s//</&lt;}
+    printf '%s' "${s//>/&gt;}"
+}
+
+keys=(1 2 3 4 5 6 7 8 9 0)
+rows=() bindings=() selected=0
+for i in "${!entries[@]}"; do
+    IFS=$'\t' read -r _ name label <<<"${entries[i]}"
+    mark=' '
+    if [[ $name == "$current" ]]; then
+        selected=$i mark='●'
+    fi
+    rows+=("${keys[i]:- }  $mark  $(escape "$label")")
+    # kb-custom-N makes rofi exit with status 9+N
+    if (( i < ${#keys[@]} )); then
+        bindings+=(-kb-custom-$((i + 1)) "${keys[i]}")
+    fi
+done
+
+status=0
+index=$(printf '%s\n' "${rows[@]}" |
+    rofi -dmenu -p Output -markup-rows -no-custom -format i \
+        -selected-row "$selected" "${bindings[@]}" "$@") || status=$?
+
+case $status in
+    0) ;;                        # Enter: rofi printed the row's index
+    1) exit 0 ;;                 # Escape
+    *) index=$((status - 10)) ;; # a number key
+esac
+(( index >= 0 && index < ${#entries[@]} )) || exit 1
+
+IFS=$'\t' read -r _ name label <<<"${entries[index]}"
+pactl set-default-sink "$name"
+# Streams that picked a device themselves don't follow the default; move them.
+# A stream can end between listing and moving, so a failed move is fine.
+for id in $(pactl -f json list sink-inputs | jq -r '.[].index'); do
+    pactl move-sink-input "$id" "$name" || true
+done
+
+if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE-} ]]; then
+    swayosd-client --custom-message "$label" --custom-icon audio-speakers
+else
+    # Same app name and stack tag as i3/scripts/volume-osd: its dunst rule
+    # styles this, and it replaces a volume popup instead of stacking.
+    dunstify --app-name=volume-osd --expire-time=1200 \
+        --hint=string:x-dunst-stack-tag:volume "󰕾  $label"
+fi
+# Refresh the i3blocks volume block (signal=10); nothing to do without i3blocks.
+pkill --signal RTMIN+10 -x i3blocks || true

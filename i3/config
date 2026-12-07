@@ -305,6 +305,9 @@ bindsym $mod+minus           exec --no-startup-id ~/.config/i3/scripts/volume-os
 bindsym $mod+Shift+equal     exec --no-startup-id ~/.config/i3/scripts/volume-osd set 100
 bindsym $mod+Shift+minus     exec --no-startup-id ~/.config/i3/scripts/volume-osd mute
 
+# pick the audio output by number (bin/audio-out)
+bindsym $mod+a exec --no-startup-id ~/.local/bin/audio-out
+
 # notifications (dunst)
 bindsym $mod+c exec --no-startup-id dunstctl close
 bindsym $mod+Ctrl+c exec --no-startup-id dunstctl close-all

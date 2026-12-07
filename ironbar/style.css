@@ -64,6 +64,7 @@ button:hover {
 }
 
 #network,
+#audio-out,
 .sysinfo .item {
     padding: 0 8px;
 }
@@ -72,6 +73,7 @@ button:hover {
 #cpu     { color: #bb9af7; }
 #memory  { color: #7aa2f7; }
 #disk    { color: #ff899d; }
+#audio-out,
 .volume  { color: #73daca; }
 .clock   { color: #e0af68; }
 #power   { color: #f7768e; }

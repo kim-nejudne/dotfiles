@@ -397,6 +397,13 @@ exec(
 )
 exec(mod .. " + SHIFT + minus", osd .. " --output-volume mute-toggle", { description = "Media: mute" })
 
+-- pick the audio output by number (bin/audio-out)
+exec(
+	mod .. " + A",
+	"~/.local/bin/audio-out -theme ~/.config/rofi/glass.rasi",
+	{ description = "Media: audio output" }
+)
+
 -- media keys
 local playerctl = "swayosd-client --playerctl "
 exec("XF86AudioPlay", playerctl .. "play-pause", { locked = true, description = "Media: play / pause" })

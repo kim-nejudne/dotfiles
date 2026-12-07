@@ -63,6 +63,8 @@ LINKS=(
   "bin/chrome-profile|${HOME}/.local/bin/chrome-profile"
   "bin/snippets|${HOME}/.local/bin/snippets"
   "bin/launcher|${HOME}/.local/bin/launcher"
+  "bin/audio-out|${HOME}/.local/bin/audio-out"
+  "audio-out|${CONFIGDIR}/audio-out"
   "snippets/shared.txt|${HOME}/.config/snippets/shared.txt"
 
   # Claude Code (settings.json is copied by setup.sh instead: Claude Code rewrites it)

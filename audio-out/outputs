@@ -1,0 +1,11 @@
+# audio-out (bin/audio-out, $mod+a): one `glob|label|hide` line per output.
+# The glob matches the PipeWire sink name (`pactl list short sinks`); the first
+# match wins. The label is optional (empty: PipeWire's short name), and `hide`
+# keeps the output out of the list unless it is the current one. Listed
+# outputs come first, in this order.
+
+# kim-desktop
+alsa_output.usb-352f_PD200X_Podcast_Microphone_*|Headphones
+alsa_output.usb-MV-SILICON_Xiaomi_Desktop_Speaker-*|Speaker
+alsa_output.pci-0000_2b_00.1.hdmi-*|Monitor|hide
+alsa_output.pci-0000_2d_00.4.*||hide

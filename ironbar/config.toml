@@ -51,12 +51,21 @@ name = "disk"
 format = ["󰨣 {disk_free#Gi@/:1.0}G"]
 interval.disks = 60
 
+# The current output's label (bin/audio-out); left click picks the output.
+[[end]]
+type = "script"
+name = "audio-out"
+cmd = "printf '󰕾 '; \"$HOME/.local/bin/audio-out\" --label"
+interval = 2000
+on_click_left = "~/.local/bin/audio-out -theme ~/.config/rofi/glass.rasi"
+
 # Left click opens ironbar's mixer (per-app volume); middle click pavucontrol;
 # right click mutes and scrolling changes volume by 2%, through swayosd.
+# The 󰕾 icon is on the audio-out label before it.
 [[end]]
 type = "volume"
-format = "󰕾 {percentage}%"
-mute_format = "󰕾 Muted"
+format = "{percentage}%"
+mute_format = "Muted"
 max_volume = 150
 # the output only, like i3blocks (the mixer still lists apps)
 show_sources = false
