@@ -1,0 +1,55 @@
+# Vimix: Vimix-dark-doder's window grey with Google Material dark colours
+# (300 tones, 200 for bright), Roboto Mono, imported by alacritty/alacritty.toml
+
+[window]
+padding = { x = 12, y = 12 }
+
+[colors.primary]
+background = '#292b2e'
+foreground = '#e8eaed'
+
+[colors.cursor]
+cursor = '#e8eaed'
+text = '#292b2e'
+
+[colors.selection]
+background = '#3c4a63'
+text = '#e8eaed'
+
+[colors.normal]
+black = '#333539'
+red = '#f28b82'
+green = '#81c995'
+yellow = '#fdd663'
+blue = '#8ab4f8'
+magenta = '#c58af9'
+cyan = '#78d9ec'
+white = '#bdc1c6'
+
+[colors.bright]
+black = '#5f6368'
+red = '#f6aea9'
+green = '#a8dab5'
+yellow = '#fde293'
+blue = '#aecbfa'
+magenta = '#d7aefb'
+cyan = '#a1e4f2'
+white = '#ffffff'
+
+[[colors.indexed_colors]]
+index = 16
+color = '#fcad70'
+
+[[colors.indexed_colors]]
+index = 17
+color = '#ee675c'
+
+[font]
+size = 12.0
+
+[font.normal]
+family = "RobotoMono Nerd Font Mono"
+
+[font.offset]
+x = 0
+y = 4

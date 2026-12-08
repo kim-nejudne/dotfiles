@@ -78,3 +78,8 @@ yaru-icon-theme                   # fallback for icons cathode-phosphor lacks
 # base is adw-gtk-theme above. Indigo folders: sudo papirus-folders -C indigo --theme Papirus-Dark
 papirus-icon-theme
 papirus-folders
+
+# Vimix desktop theme (bin/theme, themes/vimix); GTK, icons and cursor are the
+# vimix-* packages in common.txt
+ttf-roboto                        # UI font
+ttf-roboto-mono-nerd              # Alacritty, keybinds popup

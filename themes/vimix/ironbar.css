@@ -1,0 +1,93 @@
+/* Vimix: imported at the end of ironbar/style.css, so these win over the
+   Tokyo Night rules with the same selectors. Flat and opaque like
+   Vimix-dark-doder; icons and values white and grey, blue only for the focused
+   workspace and the notification dot, red only for alerts. */
+
+* {
+    font-family: "Roboto", "RobotoMono Nerd Font", sans-serif;
+}
+
+#bar {
+    background-color: #292b2e;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 6px;
+    color: #e8eaed;
+}
+
+button {
+    border-radius: 4px;
+}
+
+button:hover {
+    background-color: #333539;
+}
+
+.workspaces .item {
+    color: #bdc1c6;
+}
+
+.workspaces .item.focused {
+    background-color: #4285f4;
+    color: #ffffff;
+}
+
+.workspaces .item.urgent {
+    background-color: #f28b82;
+    color: #292b2e;
+}
+
+.bindmode {
+    border-radius: 4px;
+    background-color: #4285f4;
+    color: #ffffff;
+}
+
+/* icons white, values grey; the clock white, the one block read most */
+#network-icon,
+#cpu-icon,
+#memory-icon,
+#disk-icon,
+#audio-out-icon,
+#clock-icon,
+.clock {
+    color: #e8eaed;
+}
+
+#network,
+#cpu,
+#memory,
+#disk,
+#audio-out,
+.volume {
+    color: #bdc1c6;
+}
+
+#power {
+    color: #f28b82;
+}
+
+/* fixed widths, so values changing length don't shift the bar */
+#network { min-width: 190px; }
+#cpu .item { min-width: 36px; }
+#memory .item { min-width: 90px; }
+
+/* unread notifications: a small blue dot instead of a red count */
+.notifications .count {
+    min-width: 6px;
+    min-height: 6px;
+    padding: 0;
+    font-size: 1px;
+    color: transparent;
+    background-color: #4285f4;
+}
+
+.popup {
+    background-color: #292b2e;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 6px;
+    color: #e8eaed;
+}
+
+.popup-clock .calendar-clock {
+    color: #8ab4f8;
+}

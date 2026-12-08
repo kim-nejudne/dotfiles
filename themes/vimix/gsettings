@@ -1,0 +1,5 @@
+# org.gnome.desktop.interface keys bin/theme sets: key, then value
+gtk-theme Vimix-dark-doder
+icon-theme Vimix
+color-scheme prefer-dark
+font-name Roboto 10

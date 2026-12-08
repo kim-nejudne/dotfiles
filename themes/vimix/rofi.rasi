@@ -1,0 +1,39 @@
+/*
+ * Vimix: imported at the end of rofi/glass.rasi (every Hyprland rofi menu).
+ * Flat and opaque like a Vimix-dark-doder dialog: Roboto, a 1px light frame,
+ * 6px corners, the selected row filled blue with white text.
+ */
+
+* {
+    font: "Roboto 12";
+    bg: #292b2e;
+    hv: #4285f4;
+    kl: #e8eaed;
+    black: #ffffff;
+    primary: #292b2e;
+}
+
+window {
+    background-color: #292b2e;
+    border: 1px;
+    border-color: rgba(255, 255, 255, 0.12);
+    border-radius: 6px;
+}
+
+inputbar {
+    color: #8ab4f8;
+    border-radius: 6px 6px 0px 0px;
+}
+
+listview {
+    border-radius: 0px 0px 6px 6px;
+}
+
+element {
+    border-radius: 4px;
+    padding: 4px;
+}
+
+textbox {
+    text-color: #9aa0a6;
+}

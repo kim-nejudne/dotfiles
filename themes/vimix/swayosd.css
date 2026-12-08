@@ -1,0 +1,23 @@
+/* Vimix: imported at the end of swayosd/style.css. Opaque grey, a blue bar,
+   Roboto. */
+
+window#osd {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #292b2e;
+}
+
+window#osd image,
+window#osd label {
+  color: #e8eaed;
+  font-family: "Roboto", sans-serif;
+}
+
+window#osd trough,
+window#osd segment {
+  background: #3c4043;
+}
+
+window#osd progress,
+window#osd segment.active {
+  background: #4285f4;
+}

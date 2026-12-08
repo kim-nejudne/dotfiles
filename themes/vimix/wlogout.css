@@ -1,0 +1,39 @@
+/* Vimix: imported at the end of wlogout/style.css. A near-opaque grey
+   backdrop (no blur in this theme), flat grey buttons with 6px corners,
+   Roboto, and Storm's line icons in Vimix's text grey (the SVGs in wlogout/
+   here). Blue on focus, red for shutdown. */
+
+* {
+    font-family: "Roboto", sans-serif;
+}
+
+window {
+    background-color: rgba(32, 33, 36, 0.9);
+}
+
+button {
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background-color: #292b2e;
+    color: #bdc1c6;
+    background-size: 20%;
+}
+
+button:focus,
+button:active,
+button:hover {
+    border-color: #4285f4;
+    background-color: #333539;
+}
+
+#shutdown:focus,
+#shutdown:hover {
+    border-color: #f28b82;
+    background-color: #333539;
+}
+
+#lock     { background-image: image(url("/home/kim/.local/state/theme/current/wlogout/lock.svg")); }
+#logout   { background-image: image(url("/home/kim/.local/state/theme/current/wlogout/logout.svg")); }
+#suspend  { background-image: image(url("/home/kim/.local/state/theme/current/wlogout/suspend.svg")); }
+#reboot   { background-image: image(url("/home/kim/.local/state/theme/current/wlogout/reboot.svg")); }
+#shutdown { background-image: image(url("/home/kim/.local/state/theme/current/wlogout/shutdown.svg")); }

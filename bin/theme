@@ -3,7 +3,7 @@
 #
 # Usage: theme              pick one in rofi (arguments starting with - are
 #                           passed on to rofi; Hyprland adds its theme)
-#        theme NAME         switch to themes/NAME (tokyonight, phosphor)
+#        theme NAME         switch to themes/NAME (tokyonight, vimix, phosphor)
 #        theme --wallpaper  set the current theme's wallpaper (Hyprland autostart)
 #
 # A theme is a directory in themes/. Switching points the link
