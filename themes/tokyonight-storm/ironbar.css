@@ -35,11 +35,6 @@ button:hover {
     color: #c0caf5;
 }
 
-/* fixed widths, so values changing length don't shift the bar */
-#network { min-width: 190px; }
-#cpu .item { min-width: 36px; }
-#memory .item { min-width: 90px; }
-
 /* unread notifications: a small blue dot instead of a red count */
 .notifications .count {
     min-width: 6px;

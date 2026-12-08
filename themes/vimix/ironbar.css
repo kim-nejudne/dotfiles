@@ -3,8 +3,10 @@
    Vimix-dark-doder; icons and values white and grey, blue only for the focused
    workspace and the notification dot, red only for alerts. */
 
+/* Propo: each icon as wide as it's drawn. The plain Nerd Font gives every
+   icon one fixed cell, so the gap after an icon changed with its glyph. */
 * {
-    font-family: "Roboto", "RobotoMono Nerd Font", sans-serif;
+    font-family: "Roboto", "RobotoMono Nerd Font Propo", sans-serif;
 }
 
 #bar {
@@ -65,11 +67,6 @@ button:hover {
 #power {
     color: #f28b82;
 }
-
-/* fixed widths, so values changing length don't shift the bar */
-#network { min-width: 190px; }
-#cpu .item { min-width: 36px; }
-#memory .item { min-width: 90px; }
 
 /* unread notifications: a small blue dot instead of a red count */
 .notifications .count {

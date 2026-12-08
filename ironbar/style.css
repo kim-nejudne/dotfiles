@@ -75,10 +75,15 @@ button:hover {
 }
 
 #network,
-#audio-out,
 .sysinfo .item,
 .clock {
     padding: 0 8px 0 0;
+}
+
+/* no right padding: the output's name and the volume after it read as one
+   block, so the gap between them matches an icon's gap to its value */
+#audio-out {
+    padding: 0;
 }
 
 #network-icon,   #network { color: #9ece6a; }
