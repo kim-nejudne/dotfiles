@@ -69,6 +69,10 @@ def dumps(data, title=None):
     for section in ordered(data):
         _table(lines, section, data[section], section)
     for host, hd in sorted(data.get("host", {}).items()):
+        # resetting a machine's last override leaves empty tables: skip them
+        hd = {section: table for section, table in hd.items() if table}
+        if not hd:
+            continue
         lines.append(f"# ---- this machine only: {host}")
         lines.append("")
         for section in ordered(hd):
