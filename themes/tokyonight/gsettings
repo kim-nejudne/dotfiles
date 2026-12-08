@@ -1,0 +1,5 @@
+# org.gnome.desktop.interface keys bin/theme sets: key, then value
+gtk-theme Vimix-dark-doder
+icon-theme Vimix-dark
+color-scheme default
+font-name Sans 10

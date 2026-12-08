@@ -15,3 +15,6 @@ window {
     background-color: rgba(34, 36, 54, 0.82);
     border-radius: 12px;
 }
+
+// the current theme's overrides (bin/theme, themes/<name>/rofi.rasi); optional
+?import "~/.local/state/theme/current/rofi.rasi"

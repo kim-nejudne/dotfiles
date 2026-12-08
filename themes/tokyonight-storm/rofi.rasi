@@ -1,0 +1,39 @@
+/*
+ * Tokyo Night Storm: imported at the end of rofi/glass.rasi (every Hyprland
+ * rofi menu). Storm glass, Inter, the selected row blue with dark text like
+ * the focused workspace, corners that follow the 12px window.
+ */
+
+* {
+    font: "Inter 12";
+    bg: rgba(36, 40, 59, 0);
+    hv: #7aa2f7;
+    kl: #c0caf5;
+    black: #1f2335;
+    primary: rgba(36, 40, 59, 0);
+}
+
+window {
+    background-color: rgba(31, 35, 53, 0.82);
+    border: 1px;
+    border-color: rgba(122, 162, 247, 0.25);
+    border-radius: 12px;
+}
+
+inputbar {
+    color: #7aa2f7;
+    border-radius: 12px 12px 0px 0px;
+}
+
+listview {
+    border-radius: 0px 0px 12px 12px;
+}
+
+element {
+    border-radius: 8px;
+    padding: 4px;
+}
+
+textbox {
+    text-color: #a9b1d6;
+}

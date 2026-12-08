@@ -1,0 +1,5 @@
+# org.gnome.desktop.interface keys bin/theme sets: key, then value
+gtk-theme Phosphor
+icon-theme cathode-phosphor
+color-scheme prefer-dark
+font-name 3270 Nerd Font Propo 11

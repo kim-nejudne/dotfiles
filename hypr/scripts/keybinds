@@ -20,9 +20,20 @@ if pkill -INT -f "^rofi -dmenu -p $prompt( |$)"; then
     exit 0
 fi
 
+# Colours and font: Tokyo Night, unless the current theme (bin/theme) sets
+# its own in rofi.env
+font="FiraCode Nerd Font Mono"
+fg="#c0caf5"
+red="#f7768e"
+selected="rgba(122, 162, 247, 0.22)"
+categories='{"Apps": "#7aa2f7", "Windows": "#bb9af7", "Workspaces": "#9ece6a", "Media": "#e0af68", "System": "#c0caf5"}'
+theme_env=~/.local/state/theme/current/rofi.env
+# shellcheck source=/dev/null
+if [[ -f $theme_env ]]; then source "$theme_env"; fi
+
 # One row per line: Pango markup, then rofi's hidden search words (meta).
 # Piped, not stored: the rows hold NUL bytes, which bash variables drop.
-hyprctl binds -j | jq -j '
+hyprctl binds -j | jq -j --arg font "$font" --arg fg "$fg" --arg red "$red" --argjson colour "$categories" '
     def esc: gsub("&"; "&amp;") | gsub("<"; "&lt;") | gsub(">"; "&gt;");
     def pad($n): . + (" " * ([$n - length, 0] | max));
     def bit($b): (.modmask / $b | floor) % 2 == 1;
@@ -63,10 +74,7 @@ hyprctl binds -j | jq -j '
 
     def combo: (mods | map(.[0])) + [.key | glyph] | join(" ");
 
-    {Apps: "#7aa2f7", Windows: "#bb9af7", Workspaces: "#9ece6a",
-     Media: "#e0af68", System: "#c0caf5"} as $colour
-
-    | to_entries
+    to_entries
     | map(.value + {i: .key})
     # an undescribed bind never merges with another
     | (map(select(.submap != "")) | group_by(.submap)
@@ -95,17 +103,17 @@ hyprctl binds -j | jq -j '
       )
     | (map(.keys | length) | max + 3) as $w
     | .[]
-    | "<span font_family=\"FiraCode Nerd Font Mono\">"
-      + "<span foreground=\"\($colour[.cat] // "#c0caf5")\">\(.cat | pad(12) | esc)</span>"
+    | "<span font_family=\"\($font)\">"
+      + "<span foreground=\"\($colour[.cat] // $fg)\">\(.cat | pad(12) | esc)</span>"
       + (.keys | pad($w) | esc)
-      + (if .missing then "<span foreground=\"#f7768e\"><i>(no description)</i></span>"
+      + (if .missing then "<span foreground=\"\($red)\"><i>(no description)</i></span>"
          else .text | esc end)
       + "</span>\u0000meta\u001f\(.meta)\n"
 ' |
     rofi -dmenu -p "$prompt" -markup-rows -no-custom -i \
         -theme ~/.config/rofi/glass.rasi \
-        -theme-str '* { font: "FiraCode Nerd Font Mono 13"; }' \
+        -theme-str "* { font: \"$font 13\"; }" \
         -theme-str 'window { width: 1100px; } listview { lines: 20; }' \
         -theme-str 'element-icon { enabled: false; } element { padding: 4px 10px; }' \
-        -theme-str 'element selected.normal { background-color: rgba(122, 162, 247, 0.22); color: #c0caf5; }' \
+        -theme-str "element selected.normal { background-color: $selected; color: $fg; }" \
         -kb-cancel 'Escape,Super+slash' "$@" >/dev/null || true

@@ -41,7 +41,19 @@ LOCAL_FAVS = STATE / "favorites"
 USAGE = STATE / "usage"
 DRUN_CACHE = Path(os.environ.get("XDG_CACHE_HOME", HOME / ".cache")) / "rofi3.druncache"
 
-STAR = '<span color="#e0af68">★</span>'
+
+def theme_accent(default):
+    """The current desktop theme's accent (bin/theme, themes/<name>/rofi.env)."""
+    try:
+        for line in (HOME / ".local/state/theme/current/rofi.env").read_text().splitlines():
+            if line.startswith("accent="):
+                return line.split("=", 1)[1].strip("\"'")
+    except OSError:
+        pass
+    return default
+
+
+STAR = f'<span color="{theme_accent("#e0af68")}">★</span>'
 HINT = "Alt+P: star · Alt+↑/↓: reorder favorites"
 
 

@@ -66,3 +66,15 @@ figma-linux-bin
 
 # Android builds (bootstrap-autopilot; JDK 27 stays the default)
 jdk21-openjdk
+
+# Phosphor desktop theme (bin/theme, themes/phosphor)
+adw-gtk-theme                     # GTK3 base, recoloured by themes/phosphor/gtk
+cathode-phosphor-icon-theme-git
+ttf-3270-nerd
+xcursor-chicago95-git
+yaru-icon-theme                   # fallback for icons cathode-phosphor lacks
+
+# Tokyo Night Storm desktop theme (bin/theme, themes/tokyonight-storm); its GTK3
+# base is adw-gtk-theme above. Indigo folders: sudo papirus-folders -C indigo --theme Papirus-Dark
+papirus-icon-theme
+papirus-folders

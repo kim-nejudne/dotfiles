@@ -1,0 +1,6 @@
+/* Tokyo Night Storm: imported at the end of swayosd/style.css. The colours are
+   already Storm; only the label font differs. */
+
+window#osd label {
+  font-family: "Inter", sans-serif;
+}

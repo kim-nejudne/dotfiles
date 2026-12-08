@@ -1,0 +1,5 @@
+# org.gnome.desktop.interface keys bin/theme sets: key, then value
+gtk-theme TokyoNight-Storm
+icon-theme Papirus-Dark
+color-scheme prefer-dark
+font-name Inter 10

@@ -488,6 +488,13 @@ def do_apply():
         size = cp.getint("cursor", "size", fallback=None)
     except ValueError:
         size = None
+    # Under Hyprland a desktop theme (bin/theme) can name its own cursor;
+    # settings.ini and the GUI keep the everyday one.
+    if HYPRLAND:
+        try:
+            theme = (HOME / ".local/state/theme/current/cursor").read_text().strip() or theme
+        except OSError:
+            pass
     if theme and size:
         apply_cursor_live(theme, size)
 

@@ -26,3 +26,10 @@ hl.env("NVD_BACKEND", "direct")
 -- The UGREEN mouse's speed and profile are applied by mouse-tweak (see
 -- hyprland.lua), not here: Hyprland names it ugreen-mouse or ugreen-mouse-1
 -- depending on the order its interfaces appear, which mouse-tweak looks up.
+
+-- theme picker (bin/theme, themes/); desktop only
+hl.bind(
+	"SUPER + SHIFT + T",
+	hl.dsp.exec_cmd("~/.local/bin/theme -theme ~/.config/rofi/glass.rasi"),
+	{ description = "System: theme picker" }
+)

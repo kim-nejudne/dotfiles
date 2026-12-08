@@ -1,0 +1,123 @@
+#!/bin/bash
+# theme — switch the desktop theme ($mod+Shift+t in Hyprland on kim-desktop).
+#
+# Usage: theme              pick one in rofi (arguments starting with - are
+#                           passed on to rofi; Hyprland adds its theme)
+#        theme NAME         switch to themes/NAME (tokyonight, phosphor)
+#        theme --wallpaper  set the current theme's wallpaper (Hyprland autostart)
+#
+# A theme is a directory in themes/. Switching points the link
+# ~/.local/state/theme/current at it, and every themed config reads its files
+# through that link: Tokyo Night is the tracked configs themselves, so its
+# files are mostly empty, and another theme overrides what differs. Nothing
+# in the repo changes. Then everything that's open is reloaded: Hyprland (and
+# with it the cursor, through mouse-tweak --apply), ironbar, swayosd, SwayNC,
+# Alacritty, tmux, Neovim, GTK settings and the wallpaper. GTK4 apps pick up
+# their colours when restarted.
+#
+# The picker numbers themes 1-9, then 0, like audio-out; the current one is
+# marked ● and starts selected. Its label is the theme's `name` file.
+
+set -euo pipefail
+
+repo=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
+state="$HOME/.local/state/theme"
+current="$state/current"
+
+wallpaper() {
+    if [[ -f $current/wallpaper ]]; then
+        awww clear "$(<"$current/wallpaper")"
+    else
+        waypaper --restore >/dev/null
+    fi
+}
+
+# Stop a daemon Hyprland started and start it again as Hyprland's child, so
+# it outlives this script.
+restart() {
+    if pkill -x "$1"; then
+        for _ in {1..50}; do
+            pgrep -x "$1" >/dev/null || break
+            sleep 0.1
+        done
+    fi
+    hyprctl dispatch "hl.dsp.exec_cmd(\"$1\")" >/dev/null
+}
+
+switch() {
+    local name=$1 dir="$repo/themes/$1" key value sock
+    if [[ ! $name =~ ^[a-z0-9_-]+$ || ! -d $dir ]]; then
+        printf 'theme: no theme %s in %s/themes\n' "$name" "$repo" >&2
+        exit 2
+    fi
+    mkdir -p "$state"
+    ln -sfn "$dir" "$current"
+
+    # GTK: settings for running apps, GTK4's user CSS for new ones
+    while read -r key value; do
+        [[ $key == \#* || -z $key ]] && continue
+        gsettings set org.gnome.desktop.interface "$key" "$value"
+    done <"$current/gsettings"
+    mkdir -p "$HOME/.config/gtk-4.0"
+    ln -sfn "$current/gtk-4.0.css" "$HOME/.config/gtk-4.0/gtk.css"
+
+    # Each step on its own: one that fails (an app not running) mustn't stop the rest
+    if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE-} ]]; then
+        hyprctl reload >/dev/null || true
+        restart ironbar || true
+        restart swayosd-server || true
+        swaync-client --reload-css >/dev/null 2>&1 || true
+        wallpaper || true
+    fi
+    # Alacritty reloads open windows when its config changes; this changes
+    # only the file's time, so git sees nothing
+    touch "$HOME/.config/alacritty/alacritty.toml"
+    for sock in "${TMUX_TMPDIR:-/tmp}/tmux-$UID"/*; do
+        [[ -S $sock ]] || continue
+        tmux -S "$sock" source-file "$HOME/.tmux.conf" >/dev/null 2>&1 || true
+    done
+    # The theme's name is also its Neovim colorscheme
+    for sock in "${XDG_RUNTIME_DIR:-/run/user/$UID}"/nvim.*.0; do
+        [[ -S $sock ]] || continue
+        timeout 2 nvim --server "$sock" --remote-expr "execute('colorscheme $name')" >/dev/null 2>&1 || true
+    done
+}
+
+pick() {
+    local dirs=() rows=() bindings=() keys=(1 2 3 4 5 6 7 8 9 0)
+    local selected=0 active="" i name label mark index status=0
+    active=$(basename "$(readlink "$current" 2>/dev/null)" 2>/dev/null) || true
+    for dir in "$repo"/themes/*/; do
+        dirs+=("$(basename "$dir")")
+    done
+    for i in "${!dirs[@]}"; do
+        name=${dirs[i]} mark=' '
+        label=$(head -n1 "$repo/themes/$name/name" 2>/dev/null) || label=$name
+        if [[ $name == "$active" ]]; then
+            selected=$i mark='●'
+        fi
+        rows+=("${keys[i]:- }  $mark  $label")
+        # kb-custom-N makes rofi exit with status 9+N
+        if (( i < ${#keys[@]} )); then
+            bindings+=(-kb-custom-$((i + 1)) "${keys[i]}")
+        fi
+    done
+
+    index=$(printf '%s\n' "${rows[@]}" |
+        rofi -dmenu -p Theme -no-custom -format i \
+            -selected-row "$selected" "${bindings[@]}" "$@") || status=$?
+    case $status in
+        0) ;;                        # Enter: rofi printed the row's index
+        1) exit 0 ;;                 # Escape
+        *) index=$((status - 10)) ;; # a number key
+    esac
+    (( index >= 0 && index < ${#dirs[@]} )) || exit 1
+    switch "${dirs[index]}"
+}
+
+case "${1-}" in
+    --wallpaper) wallpaper ;;
+    -h | --help) sed -n '2,/^$/s/^# \{0,1\}//p' "$0" ;;
+    "" | -*) pick "$@" ;;
+    *) switch "$1" ;;
+esac

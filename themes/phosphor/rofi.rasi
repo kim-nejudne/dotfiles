@@ -1,0 +1,32 @@
+/*
+ * Phosphor: imported at the end of rofi/glass.rasi (every Hyprland rofi menu).
+ * Opaque, square, a 2 px green frame; the selected row is reverse video.
+ */
+
+* {
+    font: "3270 Nerd Font Mono 14";
+    bg: #000c00;
+    hv: #33ff33;
+    kl: #33ff33;
+    black: #000c00;
+    primary: #000c00;
+}
+
+window {
+    background-color: #000c00;
+    border: 2px;
+    border-color: #33ff33;
+    border-radius: 0px;
+}
+
+inputbar {
+    border-radius: 0px;
+}
+
+listview {
+    border-radius: 0px;
+}
+
+textbox {
+    text-color: #1f991f;
+}

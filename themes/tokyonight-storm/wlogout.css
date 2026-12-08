@@ -1,0 +1,22 @@
+/* Tokyo Night Storm: imported at the end of wlogout/style.css. A Storm
+   backdrop, Inter labels, and line icons in the theme's fg (the SVGs in wlogout/
+   here) in place of wlogout's white PNGs. */
+
+* {
+    font-family: "Inter", sans-serif;
+}
+
+window {
+    background-color: rgba(31, 35, 53, 0.55);
+}
+
+button {
+    color: #a9b1d6;
+    background-size: 20%;
+}
+
+#lock     { background-image: image(url("/home/kim/.local/state/theme/current/wlogout/lock.svg")); }
+#logout   { background-image: image(url("/home/kim/.local/state/theme/current/wlogout/logout.svg")); }
+#suspend  { background-image: image(url("/home/kim/.local/state/theme/current/wlogout/suspend.svg")); }
+#reboot   { background-image: image(url("/home/kim/.local/state/theme/current/wlogout/reboot.svg")); }
+#shutdown { background-image: image(url("/home/kim/.local/state/theme/current/wlogout/shutdown.svg")); }

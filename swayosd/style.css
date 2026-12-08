@@ -52,3 +52,6 @@ window#osd segment {
 window#osd segment:first-child {
   margin-left: 0;
 }
+
+/* the current theme's overrides (bin/theme, themes/<name>/swayosd.css) */
+@import url("file:///home/kim/.local/state/theme/current/swayosd.css");

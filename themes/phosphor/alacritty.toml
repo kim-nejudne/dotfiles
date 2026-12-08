@@ -1,0 +1,52 @@
+# Phosphor: green shades only, plus red for errors. Imported by
+# alacritty/alacritty.toml.
+
+[colors.primary]
+background = '#000c00'
+foreground = '#33ff33'
+
+[colors.cursor]
+cursor = '#33ff33'
+text = '#000c00'
+
+[colors.selection]
+background = '#0a3a0a'
+text = 'CellForeground'
+
+[colors.normal]
+black = '#051a05'
+red = '#ff3333'
+green = '#33ff33'
+yellow = '#a0ffa0'
+blue = '#1f991f'
+magenta = '#66ff66'
+cyan = '#7fff7f'
+white = '#33ff33'
+
+[colors.bright]
+black = '#1f991f'
+red = '#ff6666'
+green = '#66ff66'
+yellow = '#c8ffc8'
+blue = '#33cc33'
+magenta = '#88ff88'
+cyan = '#a0ffa0'
+white = '#a0ffa0'
+
+[[colors.indexed_colors]]
+index = 16
+color = '#a0ffa0'
+
+[[colors.indexed_colors]]
+index = 17
+color = '#ff3333'
+
+[font]
+size = 16.0
+
+[font.normal]
+family = "3270 Nerd Font Mono"
+
+[font.offset]
+x = 0
+y = 4

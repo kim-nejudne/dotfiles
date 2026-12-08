@@ -1,0 +1,32 @@
+/* Phosphor: imported at the end of swayosd/style.css. Square and opaque. */
+
+window#osd {
+  border-radius: 0;
+  border: 2px solid #33ff33;
+  background: #000c00;
+}
+
+window#osd image,
+window#osd label {
+  color: #33ff33;
+  font-family: "3270 Nerd Font", sans-serif;
+}
+
+window#osd progressbar,
+window#osd segmentedprogress,
+window#osd trough,
+window#osd segment,
+window#osd progress,
+window#osd segment.active {
+  border-radius: 0;
+}
+
+window#osd trough,
+window#osd segment {
+  background: #0a3a0a;
+}
+
+window#osd progress,
+window#osd segment.active {
+  background: #33ff33;
+}

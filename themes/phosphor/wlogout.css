@@ -1,0 +1,44 @@
+/* Phosphor: imported at the end of wlogout/style.css. Opaque and square,
+   with the Cathode Phosphor icon theme's green icons in place of wlogout's
+   white ones (it has none for suspend, so that's its power-manager bolt).
+   Red is kept for shutdown. */
+
+* {
+    font-family: "3270 Nerd Font", sans-serif;
+}
+
+window {
+    background-color: #000c00;
+}
+
+button {
+    border-radius: 0;
+    border: 2px solid #1f991f;
+    background-color: #000c00;
+    color: #33ff33;
+    font-size: 20px;
+    transition: none;
+}
+
+button:focus,
+button:active,
+button:hover {
+    border-color: #33ff33;
+    background-color: #0a3a0a;
+}
+
+#shutdown {
+    color: #ff3333;
+}
+
+#shutdown:focus,
+#shutdown:hover {
+    border-color: #ff3333;
+    background-color: #3a0a0a;
+}
+
+#lock     { background-image: image(url("/usr/share/icons/cathode-phosphor/256x256/categories/system-lock-screen.png")); }
+#logout   { background-image: image(url("/usr/share/icons/cathode-phosphor/256x256/actions/system-log-out.png")); }
+#suspend  { background-image: image(url("/usr/share/icons/cathode-phosphor/256x256/categories/gnome-power-manager.png")); }
+#reboot   { background-image: image(url("/usr/share/icons/cathode-phosphor/256x256/actions/system-reboot.png")); }
+#shutdown { background-image: image(url("/usr/share/icons/cathode-phosphor/256x256/actions/system-shutdown.png")); }

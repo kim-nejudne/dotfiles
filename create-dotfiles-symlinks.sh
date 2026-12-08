@@ -85,6 +85,10 @@ if [[ -f "${DOTFILEDIR}/hypr/hosts/${host}.lua" ]]; then
     "wlogout|${CONFIGDIR}/wlogout"
     "satty|${CONFIGDIR}/satty"
     "hypr/environment.d/hyprland-no-rt.conf|${CONFIGDIR}/environment.d/hyprland-no-rt.conf"
+    # desktop themes (bin/theme); their GTK3 themes are found by name
+    "bin/theme|${HOME}/.local/bin/theme"
+    "themes/phosphor/gtk|${HOME}/.local/share/themes/Phosphor"
+    "themes/tokyonight-storm/gtk|${HOME}/.local/share/themes/TokyoNight-Storm"
   )
 fi
 
@@ -146,5 +150,21 @@ for entry in "${LINKS[@]}"; do
   ln -s "$src" "$dest"
   echo "linked:      $dest -> $src"
 done
+
+# The current desktop theme: Alacritty, tmux, Neovim, rofi and the Hyprland
+# apps read their colours through this link, which bin/theme repoints, so
+# only a missing one is set (to Tokyo Night); which theme it names is not
+# checked.
+theme_link="${HOME}/.local/state/theme/current"
+if [[ ! -L "$theme_link" ]]; then
+  if $check_only; then
+    echo "missing:     $theme_link"
+    status=1
+  else
+    mkdir -p "$(dirname "$theme_link")"
+    ln -s "${DOTFILEDIR}/themes/tokyonight" "$theme_link"
+    echo "linked:      $theme_link -> ${DOTFILEDIR}/themes/tokyonight"
+  fi
+fi
 
 exit "$status"

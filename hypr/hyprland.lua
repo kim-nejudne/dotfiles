@@ -45,6 +45,13 @@ if mouse_tweak_ini then
 	end
 	mouse_tweak_ini:close()
 end
+-- a theme can name its own cursor (bin/theme; mouse-tweak --apply reads it too)
+local theme_dir = os.getenv("HOME") .. "/.local/state/theme/current"
+local theme_cursor = io.open(theme_dir .. "/cursor")
+if theme_cursor then
+	cursor_theme = theme_cursor:read("l") or cursor_theme
+	theme_cursor:close()
+end
 hl.env("XCURSOR_THEME", cursor_theme)
 hl.env("XCURSOR_SIZE", cursor_size)
 hl.env("HYPRCURSOR_SIZE", cursor_size)
@@ -514,9 +521,10 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("ironbar")
 	hl.exec_cmd("swayosd-server")
 	hl.exec_cmd("awww-daemon")
-	-- the wallpaper waypaper last set, then Bing's image of the day once it's new
-	-- (hypr/scripts/daily-wallpaper; remove that line for a fixed wallpaper)
-	hl.exec_cmd("sleep 1 && waypaper --restore")
+	-- the theme's wallpaper: the one waypaper last set, or a theme's solid colour;
+	-- then Bing's image of the day once it's new (hypr/scripts/daily-wallpaper;
+	-- remove that line for a fixed wallpaper)
+	hl.exec_cmd("sleep 1 && ~/.local/bin/theme --wallpaper")
 	hl.exec_cmd("sleep 2 && " .. scripts .. "/daily-wallpaper --watch")
 	hl.exec_cmd("wl-paste --type text --watch cliphist store")
 	hl.exec_cmd("wl-paste --type image --watch cliphist store")
@@ -535,6 +543,18 @@ end)
 hl.on("config.reloaded", function()
 	hl.exec_cmd(mouse_tweak_apply)
 end)
+
+------------------------------
+-- THEME
+------------------------------
+-- Everything above is Tokyo Night. bin/theme points ~/.local/state/theme/current
+-- at themes/<name>/; a theme with a hyprland.lua overrides the look from there.
+local theme_file = theme_dir .. "/hyprland.lua"
+local theme_handle = io.open(theme_file)
+if theme_handle then
+	theme_handle:close()
+	dofile(theme_file)
+end
 
 ------------------------------
 -- PER-MACHINE

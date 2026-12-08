@@ -83,6 +83,9 @@ wallhaven_fetch() {
 # Set the image that's due, if it isn't already. Fails (for a retry) when the
 # source can't be reached, e.g. before the network is up at login.
 update() {
+    # a theme with its own wallpaper (bin/theme) keeps it; an image that came
+    # due meanwhile is set on the watcher's next check after switching back
+    if [[ -f $HOME/.local/state/theme/current/wallpaper ]]; then return 0; fi
     KEY="" URL="" NAME="" TITLE="" CREDIT="" ID=""
     "${PROVIDER}_fetch" || return 1
     if already_set "$KEY"; then return 0; fi

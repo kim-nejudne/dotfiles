@@ -43,3 +43,6 @@ button:hover {
 #suspend  { background-image: image(url("/usr/share/wlogout/icons/suspend.png")); }
 #reboot   { background-image: image(url("/usr/share/wlogout/icons/reboot.png")); }
 #shutdown { background-image: image(url("/usr/share/wlogout/icons/shutdown.png")); }
+
+/* the current theme's overrides (bin/theme, themes/<name>/wlogout.css) */
+@import url("file:///home/kim/.local/state/theme/current/wlogout.css");

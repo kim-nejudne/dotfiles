@@ -31,3 +31,6 @@
 .notification-group.critical {
   border: 1px solid #f7768e;
 }
+
+/* the current theme's overrides (bin/theme, themes/<name>/swaync.css) */
+@import url("file:///home/kim/.local/state/theme/current/swaync.css");

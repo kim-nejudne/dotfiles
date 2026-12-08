@@ -1,0 +1,81 @@
+/* Phosphor: imported at the end of ironbar/style.css, so these win over the
+   Tokyo Night rules with the same selectors. Square, opaque, green; red only
+   for power and the notification count. */
+
+* {
+    font-family: "3270 Nerd Font", sans-serif;
+    font-size: 15px;
+}
+
+#bar {
+    background-color: #000c00;
+    border: 2px solid #1f991f;
+    border-radius: 0;
+    color: #33ff33;
+}
+
+button {
+    border-radius: 0;
+    transition: none;
+}
+
+button:hover {
+    background-color: #0a3a0a;
+}
+
+.workspaces .item {
+    transition: none;
+}
+
+.workspaces .item.focused {
+    background-color: #33ff33;
+    color: #000c00;
+}
+
+.workspaces .item.urgent {
+    background-color: #a0ffa0;
+    color: #000c00;
+}
+
+.bindmode {
+    border-radius: 0;
+    background-color: #33ff33;
+    color: #000c00;
+}
+
+#network-icon,
+#network,
+#cpu-icon,
+#cpu,
+#memory-icon,
+#memory,
+#disk-icon,
+#disk,
+#audio-out-icon,
+#audio-out,
+.volume,
+#clock-icon,
+.clock {
+    color: #33ff33;
+}
+
+#power {
+    color: #ff3333;
+}
+
+.notifications .count {
+    border-radius: 0;
+    background-color: #ff3333;
+    color: #000c00;
+}
+
+.popup {
+    background-color: #000c00;
+    border: 2px solid #33ff33;
+    border-radius: 0;
+    color: #33ff33;
+}
+
+.popup-clock .calendar-clock {
+    color: #a0ffa0;
+}

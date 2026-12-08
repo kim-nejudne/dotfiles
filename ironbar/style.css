@@ -63,19 +63,31 @@ button:hover {
     color: #1f2335;
 }
 
-#network,
-#audio-out,
-.sysinfo .item {
-    padding: 0 8px;
+/* each block's icon is its own label (<name>-icon in config.toml), right
+   before its value: the pair is padded like one block */
+#network-icon,
+#cpu-icon,
+#memory-icon,
+#disk-icon,
+#audio-out-icon,
+#clock-icon {
+    padding: 0 0 0 8px;
 }
 
-#network { color: #9ece6a; }
-#cpu     { color: #bb9af7; }
-#memory  { color: #7aa2f7; }
-#disk    { color: #ff899d; }
+#network,
 #audio-out,
-.volume  { color: #73daca; }
-.clock   { color: #e0af68; }
+.sysinfo .item,
+.clock {
+    padding: 0 8px 0 0;
+}
+
+#network-icon,   #network { color: #9ece6a; }
+#cpu-icon,       #cpu     { color: #bb9af7; }
+#memory-icon,    #memory  { color: #7aa2f7; }
+#disk-icon,      #disk    { color: #ff899d; }
+#audio-out-icon, #audio-out,
+.volume                   { color: #73daca; }
+#clock-icon,     .clock   { color: #e0af68; }
 #power   { color: #f7768e; }
 
 .notifications .count {
@@ -104,3 +116,6 @@ button:hover {
 .popup-clock .calendar {
     background-color: transparent;
 }
+
+/* the current theme's overrides (bin/theme, themes/<name>/ironbar.css) */
+@import url("file:///home/kim/.local/state/theme/current/ironbar.css");

@@ -1,0 +1,56 @@
+/* Tokyo Night Storm: imported at the end of ironbar/style.css, so these win
+   over the Tokyo Night rules with the same selectors. Glass like rofi and
+   SwayNC (themes/tokyonight-storm/hyprland.lua blurs the bar's layer); icons
+   keep their colours, values are muted; blue for focus, red only for alerts. */
+
+#bar {
+    background-color: rgba(31, 35, 53, 0.88);
+    border: 1px solid rgba(122, 162, 247, 0.25);
+}
+
+button:hover {
+    background-color: #292e42;
+}
+
+.workspaces .item {
+    color: #a9b1d6;
+}
+
+.workspaces .item.focused {
+    background-color: #7aa2f7;
+    color: #1f2335;
+}
+
+/* values in fg_dark; the clock in fg, the one block read most */
+#network,
+#cpu,
+#memory,
+#disk,
+#audio-out,
+.volume {
+    color: #a9b1d6;
+}
+
+.clock {
+    color: #c0caf5;
+}
+
+/* fixed widths, so values changing length don't shift the bar */
+#network { min-width: 190px; }
+#cpu .item { min-width: 36px; }
+#memory .item { min-width: 90px; }
+
+/* unread notifications: a small blue dot instead of a red count */
+.notifications .count {
+    min-width: 6px;
+    min-height: 6px;
+    padding: 0;
+    font-size: 1px;
+    color: transparent;
+    background-color: #7aa2f7;
+}
+
+.popup {
+    background-color: rgba(31, 35, 53, 0.85);
+    border: 1px solid rgba(122, 162, 247, 0.25);
+}
