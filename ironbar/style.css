@@ -70,12 +70,14 @@ button:hover {
 #memory-icon,
 #disk-icon,
 #audio-out-icon,
+#battery-icon,
 #clock-icon {
     padding: 0 0 0 8px;
 }
 
 #network,
 .sysinfo .item,
+#battery,
 .clock {
     padding: 0 8px 0 0;
 }
@@ -92,6 +94,7 @@ button:hover {
 #disk-icon,      #disk    { color: #ff899d; }
 #audio-out-icon, #audio-out,
 .volume                   { color: #73daca; }
+#battery-icon,   #battery { color: #c0caf5; }
 #clock-icon,     .clock   { color: #e0af68; }
 #power   { color: #f7768e; }
 

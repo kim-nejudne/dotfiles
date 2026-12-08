@@ -27,7 +27,8 @@ button:hover {
 #memory,
 #disk,
 #audio-out,
-.volume {
+.volume,
+#battery {
     color: #a9b1d6;
 }
 

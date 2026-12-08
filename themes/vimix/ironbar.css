@@ -50,6 +50,7 @@ button:hover {
 #memory-icon,
 #disk-icon,
 #audio-out-icon,
+#battery-icon,
 #clock-icon,
 .clock {
     color: #e8eaed;
@@ -60,7 +61,8 @@ button:hover {
 #memory,
 #disk,
 #audio-out,
-.volume {
+.volume,
+#battery {
     color: #bdc1c6;
 }
 

@@ -54,6 +54,8 @@ button:hover {
 #audio-out-icon,
 #audio-out,
 .volume,
+#battery-icon,
+#battery,
 #clock-icon,
 .clock {
     color: #33ff33;

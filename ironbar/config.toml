@@ -109,6 +109,24 @@ on_click_right = "swayosd-client --output-volume mute-toggle"
 on_scroll_up = "swayosd-client --max-volume 150 --output-volume +2"
 on_scroll_down = "swayosd-client --output-volume -2"
 
+# i3blocks [battery]: the same script, run once for the icon and once for the
+# value. Its icon changes with the charge, so the icon is a script, not a label;
+# its third line is a colour when the charge is low, applied to both halves.
+# Hidden on machines without a battery.
+[[end]]
+type = "script"
+name = "battery-icon"
+cmd = """"$HOME/.config/i3blocks/scripts/battery" | awk 'NR == 1 { t = $1 " " } NR == 3 { c = $0 } END { if (c) t = "<span foreground=\\"" c "\\">" t "</span>"; print t }'"""
+interval = 5000
+show_if = "60000:ls -d /sys/class/power_supply/BAT*"
+
+[[end]]
+type = "script"
+name = "battery"
+cmd = """"$HOME/.config/i3blocks/scripts/battery" | awk 'NR == 1 { t = $2 } NR == 3 { c = $0 } END { if (c) t = "<span foreground=\\"" c "\\">" t "</span>"; print t }'"""
+interval = 5000
+show_if = "60000:ls -d /sys/class/power_supply/BAT*"
+
 [[end]]
 type = "label"
 name = "clock-icon"
