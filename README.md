@@ -83,7 +83,8 @@ What's different from i3:
 - **New keys:** `$mod+Escape` locks, `$mod+Shift+e` is the power menu, `$mod+Ctrl+v` is clipboard history, `$mod+Ctrl+p` is the colour picker.
 - **Tabs:** `$mod+w` makes a tab group, and `$mod+e` turns it back into split windows.
 - **Splits:** `$mod+v` / `$mod+n` choose where the *next* window opens.
-- **Mouse and cursor:** "Mouse & Cursor" in `$mod+d` sets the pointer speed and cursor size, the same tool and settings as on i3.
+- **Mouse:** "Mouse" in `$mod+d` sets the pointer speed, the same tool and settings as on i3.
+- **Theme:** `$mod+Shift+t` opens Theme settings: switch themes (number keys preview one), edit colours, borders, blur, animations, fonts, the cursor and the wallpaper live, or make a new theme from the wallpaper's colours. Each theme is one `themes/<name>/theme.toml`; `theme NAME` switches from a terminal.
 
 To set Hyprland up on another machine, add a `hypr/hosts/<host>.lua` (monitors, input devices) like the desktop's, then run `./setup-hyprland-desktop.sh` there.
 
