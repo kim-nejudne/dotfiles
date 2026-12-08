@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
-"""mouse-tweak — adjust pointer speed and cursor theme/size, on X11 and Hyprland.
+"""mouse-tweak — adjust pointer speed and acceleration, on X11 and Hyprland.
 
 Three modes:
     mouse-tweak                 open the GTK3 GUI
     mouse-tweak --apply         re-assert saved settings headlessly, then exit
     mouse-tweak --gdm-keyfile   print the settings as a dconf keyfile for GDM
+
+The cursor theme and size belong to the desktop theme (bin/theme, Theme
+settings): --apply sets that cursor live under Hyprland, and --gdm-keyfile
+passes it to the login screen. The i3 session keeps the cursor in the
+tracked X and GTK files (x11/.Xresources, gtk/).
 
 The --apply mode is what makes settings survive a reboot without touching the
 root-owned /etc/X11/xorg.conf.d config. i3 runs it from exec_always, and
@@ -23,7 +28,6 @@ import json
 import os
 import re
 import shutil
-import struct
 import subprocess
 import sys
 from pathlib import Path
@@ -33,28 +37,11 @@ HYPRLAND = bool(os.environ.get("HYPRLAND_INSTANCE_SIGNATURE")) and bool(shutil.w
 BACKEND = "hyprctl" if HYPRLAND else "xinput"
 CONFIG_FILE = HOME / ".config" / "mouse-tweak" / "settings.ini"
 
-XRESOURCES = HOME / ".Xresources"
-GTK3_INI = HOME / ".config" / "gtk-3.0" / "settings.ini"
-GTK4_INI = HOME / ".config" / "gtk-4.0" / "settings.ini"
-ICONS_DEFAULT = HOME / ".icons" / "default" / "index.theme"
 # written by setup.sh from --gdm-keyfile (system-db:gdm, see system/common/etc/dconf)
 GDM_KEYFILE = Path("/etc/dconf/db/gdm.d/90-mouse-tweak")
 
-ICON_DIRS = [
-    Path("/usr/share/icons"),
-    HOME / ".icons",
-    HOME / ".local/share/icons",
-]
-
-P_SPEED = "libinput Accel Speed"
-P_SPEED_DEF = "libinput Accel Speed Default"
-P_PROFILE = "libinput Accel Profile Enabled"
-P_PROFILE_DEF = "libinput Accel Profile Enabled Default"
-
 # libinput's profile property is a 3-slot mask: adaptive, flat, custom.
 PROFILE_MASKS = {"adaptive": ("1", "0", "0"), "flat": ("0", "1", "0")}
-
-CURSOR_SIZES = [16, 24, 32, 40, 48, 64, 72, 96, 128]
 
 
 # --------------------------------------------------------------------------
@@ -267,66 +254,6 @@ def hypr_apply_cursor(theme, size):
 
 
 # --------------------------------------------------------------------------
-# cursor themes
-# --------------------------------------------------------------------------
-
-
-def list_cursor_themes():
-    themes = set()
-    for base in ICON_DIRS:
-        if not base.is_dir():
-            continue
-        try:
-            for entry in base.iterdir():
-                if (entry / "cursors").is_dir():
-                    themes.add(entry.name)
-        except OSError:
-            continue
-    return sorted(themes, key=str.lower)
-
-
-XCURSOR_IMAGE = 0xFFFD0002
-
-
-def native_cursor_sizes(theme):
-    """Sizes a cursor theme ships, read from its arrow cursor; [] if unknown.
-    X11 shows the nearest of these; Hyprland scales to the exact size asked for,
-    so a size the theme lacks looks bigger (or blurrier) there."""
-    for base in ICON_DIRS:
-        for cursor in ("left_ptr", "default"):
-            try:
-                data = (base / theme / "cursors" / cursor).read_bytes()
-            except OSError:
-                continue
-            if data[:4] != b"Xcur":
-                continue
-            try:
-                (ntoc,) = struct.unpack_from("<I", data, 12)
-                toc = [struct.unpack_from("<III", data, 16 + i * 12) for i in range(ntoc)]
-            except struct.error:
-                return []
-            return sorted({size for kind, size, _pos in toc if kind == XCURSOR_IMAGE})
-    return []
-
-
-def inherited_cursor_themes(theme):
-    """Themes with cursors that `theme` inherits (its index.theme's Inherits=).
-    Hyprland loads those alongside the theme, sorted by path, and keeps the
-    first copy of each shape, so an inherited theme can win: the Vimix icon
-    theme ships cursors but inherits Adwaita, and Hyprland showed Adwaita's."""
-    for base in ICON_DIRS:
-        try:
-            text = (base / theme / "index.theme").read_text(errors="replace")
-        except OSError:
-            continue
-        m = re.search(r"^\s*Inherits\s*=\s*(.*)$", text, re.M)
-        names = [n.strip() for n in m.group(1).split(",")] if m else []
-        return [n for n in names
-                if n and n != theme and any((b / n / "cursors").is_dir() for b in ICON_DIRS)]
-    return []
-
-
-# --------------------------------------------------------------------------
 # config file
 # --------------------------------------------------------------------------
 
@@ -361,93 +288,18 @@ def dev_section(name):
 # --------------------------------------------------------------------------
 
 
-def backup_once(path):
-    bak = path.with_suffix(path.suffix + ".bak")
-    if path.exists() and not bak.exists():
+def theme_cursor():
+    """The desktop theme's cursor: (theme, size) from its generated `cursor`
+    file (bin/theme), this machine's override layer first; (None, None)
+    without one."""
+    for layer in ("host", "current"):
         try:
-            shutil.copy2(path, bak)
+            lines = (HOME / ".local/state/theme" / layer / "cursor").read_text().split()
         except OSError:
-            pass
-
-
-def upsert(path, key, value, sep="=", section=None):
-    """Set `key<sep>value` in `path`, preserving everything else verbatim."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    backup_once(path)
-
-    new_line = f"{key}{sep}{value}"
-    lines = []
-    if path.exists():
-        lines = path.read_text().splitlines()
-
-    pattern = re.compile(r"^\s*" + re.escape(key) + r"\s*" + re.escape(sep.strip()) + r"\s*")
-    for i, line in enumerate(lines):
-        if pattern.match(line):
-            lines[i] = new_line
-            path.write_text("\n".join(lines) + "\n")
-            return
-
-    # key absent — insert under the section header, or append
-    if section:
-        header = f"[{section}]"
-        for i, line in enumerate(lines):
-            if line.strip() == header:
-                lines.insert(i + 1, new_line)
-                path.write_text("\n".join(lines) + "\n")
-                return
-        if lines and lines[-1].strip():
-            lines.append("")
-        lines.extend([header, new_line])
-    else:
-        lines.append(new_line)
-
-    path.write_text("\n".join(lines) + "\n")
-
-
-def write_cursor_files(theme, size):
-    """Write theme+size to all four locations so the toolkits finally agree."""
-    upsert(XRESOURCES, "Xcursor.theme", theme, sep=": ")
-    upsert(XRESOURCES, "Xcursor.size", str(size), sep=": ")
-
-    for ini in (GTK3_INI, GTK4_INI):
-        upsert(ini, "gtk-cursor-theme-name", theme, sep="=", section="Settings")
-        upsert(ini, "gtk-cursor-theme-size", str(size), sep="=", section="Settings")
-
-    backup_once(ICONS_DEFAULT)
-    ICONS_DEFAULT.parent.mkdir(parents=True, exist_ok=True)
-    ICONS_DEFAULT.write_text(
-        "[Icon Theme]\n"
-        f"Name=Default\n"
-        f"Comment=Default cursor theme\n"
-        f"Inherits={theme}\n"
-    )
-
-
-def apply_cursor_live(theme, size):
-    """Nudge X (or Hyprland) to pick up the new cursor. Returns a human-readable caveat."""
-    if HYPRLAND:
-        return hypr_apply_cursor(theme, size)
-    if XRESOURCES.exists():
-        run(["xrdb", "-merge", str(XRESOURCES)])
-    if shutil.which("xsetroot"):
-        run(["xsetroot", "-cursor_name", "left_ptr"])
-        return "Cursor saved. Restart apps or re-login to see it everywhere."
-    return ("Cursor saved. Restart apps or re-login to see it "
-            "(install xorg-xsetroot for a live root-window refresh).")
-
-
-def read_current_cursor():
-    """Best-effort read of the cursor theme/size already configured."""
-    theme, size = None, None
-    if XRESOURCES.exists():
-        for line in XRESOURCES.read_text().splitlines():
-            m = re.match(r"^\s*Xcursor\.theme\s*:\s*(\S+)", line)
-            if m:
-                theme = m.group(1)
-            m = re.match(r"^\s*Xcursor\.size\s*:\s*(\d+)", line)
-            if m:
-                size = int(m.group(1))
-    return theme, size
+            continue
+        if len(lines) >= 2 and lines[1].isdigit():
+            return lines[0], int(lines[1])
+    return None, None
 
 
 # --------------------------------------------------------------------------
@@ -483,20 +335,10 @@ def do_apply():
             except ValueError:
                 pass
 
-    theme = cp.get("cursor", "theme", fallback=None)
-    try:
-        size = cp.getint("cursor", "size", fallback=None)
-    except ValueError:
-        size = None
-    # Under Hyprland a desktop theme (bin/theme) can name its own cursor;
-    # settings.ini and the GUI keep the everyday one.
-    if HYPRLAND:
-        try:
-            theme = (HOME / ".local/state/theme/current/cursor").read_text().strip() or theme
-        except OSError:
-            pass
-    if theme and size:
-        apply_cursor_live(theme, size)
+    # the desktop theme's cursor; the i3 session's stays in the X and GTK files
+    theme, size = theme_cursor()
+    if HYPRLAND and theme:
+        hypr_apply_cursor(theme, size)
 
     print(f"mouse-tweak: applied settings for {applied} device(s)")
     return 0
@@ -518,16 +360,13 @@ def gvariant_str(text):
 
 
 def gdm_keyfile(cp):
-    """settings.ini as a dconf keyfile for GDM, or None if it sets nothing.
-    GNOME has one speed for every mouse, so this takes one saved device,
-    preferring one that names itself a mouse, as the GUI does."""
+    """settings.ini and the desktop theme's cursor as a dconf keyfile for GDM,
+    or None if they set nothing. GNOME has one speed for every mouse, so this
+    takes one saved device, preferring one that names itself a mouse, as the
+    GUI does."""
     blocks = []
 
-    theme = cp.get("cursor", "theme", fallback=None)
-    try:
-        size = cp.getint("cursor", "size", fallback=None)
-    except ValueError:
-        size = None
+    theme, size = theme_cursor()
     if theme and size:
         blocks.append(
             "[org/gnome/desktop/interface]\n"
@@ -558,8 +397,9 @@ def gdm_keyfile(cp):
     if not blocks:
         return None
     return (
-        "# Generated from ~/.config/mouse-tweak/settings.ini by mouse-tweak --gdm-keyfile;\n"
-        "# setup.sh installs it. Change settings in mouse-tweak, then re-run ./setup.sh.\n"
+        "# Generated from ~/.config/mouse-tweak/settings.ini and the desktop theme's cursor\n"
+        "# by mouse-tweak --gdm-keyfile; setup.sh installs it. Change them in mouse-tweak\n"
+        "# or Theme settings, then re-run ./setup.sh.\n"
         + "\n\n".join(blocks) + "\n"
     )
 
@@ -600,7 +440,6 @@ def run_gui():
         return 1
 
     cp = load_config()
-    themes = list_cursor_themes()
 
     # xinput returns devices in id order, which can put a keyboard's pointer
     # function ahead of the actual mouse. Prefer a device we already have
@@ -616,7 +455,7 @@ def run_gui():
 
     class Window(Gtk.Window):
         def __init__(self):
-            super().__init__(title="Mouse & Cursor")
+            super().__init__(title="Mouse")
             self.set_border_width(18)
             self.set_resizable(False)
             self.loading = True
@@ -663,35 +502,6 @@ def run_gui():
             grid.attach(box, 1, row, 2, 1)
             row += 1
 
-            grid.attach(Gtk.Separator(), 0, row, 3, 1)
-            row += 1
-
-            # ---- cursor -------------------------------------------------
-            grid.attach(self._heading("Cursor"), 0, row, 3, 1)
-            row += 1
-
-            grid.attach(self._label("Theme"), 0, row, 1, 1)
-            self.theme_combo = Gtk.ComboBoxText()
-            for t in themes:
-                self.theme_combo.append_text(t)
-            self.theme_combo.connect("changed", self.on_theme_changed)
-            grid.attach(self.theme_combo, 1, row, 2, 1)
-            row += 1
-
-            grid.attach(self._label("Size"), 0, row, 1, 1)
-            self.size = Gtk.Scale.new_with_range(
-                Gtk.Orientation.HORIZONTAL, 0, len(CURSOR_SIZES) - 1, 1
-            )
-            self.size.set_size_request(280, -1)
-            self.size.set_draw_value(False)
-            for i, px in enumerate(CURSOR_SIZES):
-                self.size.add_mark(i, Gtk.PositionType.BOTTOM, str(px))
-            self.size.connect("value-changed", self.on_size_changed)
-            grid.attach(self.size, 1, row, 1, 1)
-            self.size_label = Gtk.Label(label="48 px", xalign=0)
-            grid.attach(self.size_label, 2, row, 1, 1)
-            row += 1
-
             # ---- status + buttons ---------------------------------------
             self.status = Gtk.Label(xalign=0)
             self.status.set_line_wrap(True)
@@ -710,10 +520,10 @@ def run_gui():
             btns.pack_start(save, False, False, 0)
             grid.attach(btns, 0, row, 3, 1)
 
-            self.load_cursor_state(themes)
             self.load_device_state()
             self.loading = False
-            self.set_status("Speed applies instantly. Cursor needs an app restart.")
+            self.set_status("Speed applies instantly. The cursor is part of the desktop "
+                            "theme: Theme settings ($mod+Shift+t), Fonts & GTK.")
 
         # -- helpers ------------------------------------------------------
         @staticmethod
@@ -752,25 +562,6 @@ def run_gui():
             self.speed.set_value(speed)
             (self.rb_flat if profile == "flat" else self.rb_adaptive).set_active(True)
 
-        def load_cursor_state(self, themes):
-            theme, size = read_current_cursor()
-            if cp.has_section("cursor"):
-                theme = cp.get("cursor", "theme", fallback=theme)
-                try:
-                    size = int(cp.get("cursor", "size", fallback=size or 48))
-                except (ValueError, TypeError):
-                    pass
-            if theme in themes:
-                self.theme_combo.set_active(themes.index(theme))
-            elif themes:
-                self.theme_combo.set_active(0)
-
-            size = size or 48
-            nearest = min(range(len(CURSOR_SIZES)),
-                          key=lambda i: abs(CURSOR_SIZES[i] - size))
-            self.size.set_value(nearest)
-            self.size_label.set_text(f"{CURSOR_SIZES[nearest]} px")
-
         # -- handlers -----------------------------------------------------
         def on_device_changed(self, _w):
             if self.loading:
@@ -798,40 +589,6 @@ def run_gui():
             else:
                 self.set_status(f"Failed to set profile ({BACKEND} error).")
 
-        def on_size_changed(self, scale):
-            px = CURSOR_SIZES[int(round(scale.get_value()))]
-            self.size_label.set_text(f"{px} px")
-            if not self.loading:
-                self.show_native_sizes()
-
-        def on_theme_changed(self, _w):
-            if not self.loading:
-                self.show_native_sizes()
-
-        def show_native_sizes(self):
-            theme = self.theme_combo.get_active_text()
-            if not theme:
-                return
-            inherited = inherited_cursor_themes(theme)
-            warning = (f"{theme} inherits {', '.join(inherited)}'s cursors; Hyprland shows "
-                       "those instead of some of its own. Pick a dedicated cursor theme. "
-                       if inherited else "")
-            native = native_cursor_sizes(theme)
-            if not native:
-                if warning:
-                    self.set_status(warning.strip())
-                return
-            px = CURSOR_SIZES[int(round(self.size.get_value()))]
-            sizes = ", ".join(map(str, native))
-            if px in native:
-                self.set_status(warning + f"{theme} ships {sizes} px. Save & Apply to use {px} px.")
-            elif HYPRLAND:
-                self.set_status(warning + f"{theme} ships {sizes} px, so {px} px is scaled from "
-                                f"{min(native, key=lambda n: abs(n - px))} px.")
-            else:
-                self.set_status(warning + f"{theme} ships {sizes} px; X11 shows the nearest, "
-                                f"{min(native, key=lambda n: abs(n - px))} px.")
-
         def on_reset(self, _w):
             dev = self.device
             self.loading = True
@@ -857,17 +614,8 @@ def run_gui():
             cp.set(section, "profile",
                    "flat" if self.rb_flat.get_active() else "adaptive")
 
-            theme = self.theme_combo.get_active_text()
-            px = CURSOR_SIZES[int(round(self.size.get_value()))]
-            if theme:
-                if not cp.has_section("cursor"):
-                    cp.add_section("cursor")
-                cp.set("cursor", "theme", theme)
-                cp.set("cursor", "size", str(px))
-                write_cursor_files(theme, px)
-
             save_config(cp)
-            note = apply_cursor_live(theme, px) if theme else "Saved."
+            note = "Saved."
             if gdm_outdated(cp):
                 note += " Run ./setup.sh to update the login screen too."
             self.set_status(f"Saved to {CONFIG_FILE}. {note}")

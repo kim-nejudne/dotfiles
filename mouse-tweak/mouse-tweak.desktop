@@ -1,10 +1,10 @@
 [Desktop Entry]
 Type=Application
-Name=Mouse & Cursor
+Name=Mouse
 GenericName=Pointer Settings
-Comment=Adjust mouse speed and cursor theme/size
+Comment=Adjust mouse speed and acceleration
 Exec=/home/kim/.local/bin/mouse-tweak
 Icon=input-mouse
 Terminal=false
 Categories=Settings;DesktopSettings;HardwareSettings;
-Keywords=mouse;pointer;cursor;speed;sensitivity;acceleration;
+Keywords=mouse;pointer;speed;sensitivity;acceleration;
