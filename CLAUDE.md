@@ -17,7 +17,7 @@ Both machines also have a **Hyprland** session next to i3 (picked in GDM), with 
 - **`setup.sh`** brings a machine in line with the repo, and is safe to re-run: every step checks first and only changes what differs. `./setup.sh --dry-run` prints what it would do and runs no sudo. Steps, in order:
   1. `pacman.conf` tweaks
   2. yay bootstrap
-  3. `yay -S --needed` from `packages/common.txt` + `packages/<host>.txt`, then marks every listed package as explicitly installed
+  3. `yay -S --needed` from `packages/common.txt` + `packages/<host>.txt`, then marks every listed package as explicitly installed; on Hyprland machines, builds ironbar from `pkgbuilds/ironbar` when the installed one is older
   4. `/etc` files from `system/common/` + `system/<host>/`
   5. services and groups
   6. zsh login shell and the hBlock `/etc/hosts` blocklist
@@ -109,6 +109,7 @@ Each app directory maps to one tool's config, named after its `~/.config/<name>`
   - `wlogout/`, `satty/`
   - `rofi/glass.rasi`: a translucent overlay of the rofi theme, used only by Hyprland
   - `waypaper/config.ini`: **copied once** by `setup-hyprland-desktop.sh`, not linked, because waypaper rewrites it
+- **`pkgbuilds/ironbar/`**: Arch's ironbar PKGBUILD plus a patch (see Gotchas); `setup.sh` copies it to `~/.cache/makepkg/ironbar/` and builds it there.
 - **`packages/`**: `common.txt`, `kim-desktop.txt`, `kim-laptop.txt`, `hyprland.txt` (repo and AUR mixed; `#` comments allowed), and `volta.txt` (`volta install` arguments, in order; the last node or yarn listed becomes the default).
 - **`system/`**: files for `/etc`, as `system/<common|host>/etc/...`. Includes the libinput mouse config (matches the UGREEN mouse) and the laptop touchpad config.
 - **Other linked config**:
@@ -142,7 +143,8 @@ Each app directory maps to one tool's config, named after its `~/.config/<name>`
 - `.zshrc` aliases assume sibling repos exist under `~/Documents/`. They're personal shortcuts, not part of this repo.
 - Removing `lightdm` used to take `xorg-server` with it (lightdm was its only dependent). `xorg-server` is now listed in `packages/common.txt`, and `setup.sh` marks listed packages explicit.
 - `pacman.conf` holds `IgnorePkg = flameshot` (the desktop stays on 13.x). A hold only blocks upgrades: a fresh install still gets the current version.
-- On kim-desktop, ironbar is a local build, `0.19.1-2.1` (PKGBUILD and patch in `~/.cache/makepkg/ironbar/`). It stops the focused workspace turning urgent (orange) and staying urgent when Chrome opens, which is upstream PR JakeStanger/ironbar#1633. The next official ironbar package replaces it with no hold, even a same-version rebuild (`0.19.1-2` did this), so if the PR hasn't landed by then, the bug returns: set the local `pkgrel` to the official one plus `.1` and rebuild (`makepkg -f --nocheck`, over 10 minutes).
+- Both machines run ironbar as a local build, `0.19.1-2.1`, from `pkgbuilds/ironbar/` (Arch's PKGBUILD plus upstream PR JakeStanger/ironbar#1633, which stops the focused workspace turning urgent (orange) and staying urgent when Chrome opens). The PR is merged but not in a release yet. `setup.sh` builds it (over 10 minutes) only when the installed ironbar is older (`vercmp`), so it never downgrades a newer official package.
+  - The next official ironbar package replaces it with no hold, even a same-version rebuild (`0.19.1-2` did this). If that release includes the PR, delete `pkgbuilds/ironbar/`. If it doesn't, the bug returns: update the PKGBUILD from Arch's, set `pkgrel` to the official one plus `.1`, and re-run `./setup.sh` on each machine.
 - **Hyprland's config is Lua** (`hyprland.lua`). The hyprlang `hyprland.conf` format is dropped in Hyprland 0.57.
   - When both files exist, Hyprland loads the `.lua` one.
   - With a Lua config, `hyprctl dispatch` takes Lua (`hyprctl dispatch 'hl.dsp.exit()'`), and `hyprctl keyword` doesn't work (use `hyprctl eval`). `hypridle.conf` and `wlogout/layout` use this form.
