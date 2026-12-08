@@ -40,15 +40,22 @@ nwg-look
 playerctl
 wlogout                       # AUR
 
+# Theme settings (bin/theme-settings: GTK4/libadwaita; Pillow pulls a palette
+# from an image)
+python-gobject
+libadwaita
+python-pillow
+
 # Phosphor desktop theme (bin/theme, themes/phosphor)
-adw-gtk-theme                     # GTK3 base, recoloured by themes/phosphor/gtk
+adw-gtk-theme                     # GTK3 base of every generated ("generated") GTK3 theme
 cathode-phosphor-icon-theme-git
 ttf-3270-nerd
 xcursor-chicago95-git
 yaru-icon-theme                   # fallback for icons cathode-phosphor lacks
 
 # Tokyo Night Storm desktop theme (bin/theme, themes/tokyonight-storm); its GTK3
-# base is adw-gtk-theme above. Indigo folders: sudo papirus-folders -C indigo --theme Papirus-Dark
+# base is adw-gtk-theme above. Its indigo folders: bin/theme runs papirus-folders
+# through pkexec when a theme's colour differs from the system's
 papirus-icon-theme
 papirus-folders
 

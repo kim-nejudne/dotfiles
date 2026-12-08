@@ -85,8 +85,11 @@ if [[ -f "${DOTFILEDIR}/hypr/hosts/${host}.lua" ]]; then
     "wlogout|${CONFIGDIR}/wlogout"
     "satty|${CONFIGDIR}/satty"
     "hypr/environment.d/hyprland-no-rt.conf|${CONFIGDIR}/environment.d/hyprland-no-rt.conf"
-    # desktop themes: bin/theme switches and rebuilds them
+    # desktop themes: bin/theme switches and rebuilds them, Theme settings
+    # ($mod+Shift+t) edits them
     "bin/theme|${HOME}/.local/bin/theme"
+    "bin/theme-settings|${HOME}/.local/bin/theme-settings"
+    "themes/theme-settings.desktop|${HOME}/.local/share/applications/theme-settings.desktop"
   )
   # a theme's generated GTK3 theme (themes/<name>/gtk) is found by its name
   for index in "${DOTFILEDIR}"/themes/*/gtk/index.theme; do

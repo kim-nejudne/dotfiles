@@ -1,0 +1,1138 @@
+#!/usr/bin/env python3
+"""Theme settings: switch, edit and create desktop themes ($mod+Shift+t).
+
+The sidebar lists the themes (number keys 1-0 pick one); selecting one shows
+it on the desktop while the window is open, and closing without "Use this
+theme" goes back to the theme you had. Edits show live; Save writes the
+theme's theme.toml (and so its generated files), Revert goes back to the last
+save. A field's computer toggle keeps the value for this machine only
+([host.<uname -n>] in theme.toml).
+
+Everything here goes through lib/themekit, the same code as bin/theme.
+"""
+
+import os
+import queue
+import re
+import subprocess
+import sys
+import threading
+from pathlib import Path
+
+REPO = Path(os.path.realpath(__file__)).parents[1]
+sys.path.insert(0, str(REPO / "lib"))
+sys.dont_write_bytecode = True  # no __pycache__ in the repo
+
+import gi  # noqa: E402
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Adw", "1")
+from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
+
+from themekit import apply, generate, manage  # noqa: E402
+from themekit.color import Color, fmt_num  # noqa: E402
+from themekit.cursors import inherited_cursor_themes, list_cursor_themes, native_cursor_sizes  # noqa: E402
+from themekit.model import Theme, hostname, theme_ids  # noqa: E402
+from themekit.schema import (DEFAULT_LEAVES, FIELDS, LEAF_HELP, PAGES, STYLES)  # noqa: E402
+
+HOST = hostname()
+HOME = Path.home()
+APP_ID = "dotfiles.ThemeSettings"
+PAGE_ICONS = {"Colours": "applications-graphics-symbolic", "Window": "focus-windows-symbolic",
+              "Animations": "media-playback-start-symbolic", "Fonts & GTK": "font-x-generic-symbolic",
+              "Bar & Terminal": "utilities-terminal-symbolic", "Wallpaper": "preferences-desktop-wallpaper-symbolic"}
+
+CSS = b"""
+.swatch { min-width: 14px; min-height: 14px; border-radius: 4px; border: 1px solid alpha(currentColor, 0.25); }
+.theme-num { font-family: monospace; opacity: 0.6; }
+.expr { font-family: monospace; }
+.expr.error { color: @error_color; }
+.drop-above { box-shadow: inset 0 2px @accent_bg_color; }
+"""
+
+
+# ------------------------------------------------------------ choices --
+def dirs_with(*parts, bases):
+    out = set()
+    for base in bases:
+        base = Path(base).expanduser()
+        if not base.is_dir():
+            continue
+        for d in base.iterdir():
+            if (d.joinpath(*parts)).exists():
+                out.add(d.name)
+    return sorted(out, key=str.lower)
+
+
+THEME_BASES = ["/usr/share/themes", "~/.local/share/themes", "~/.themes"]
+ICON_BASES = ["/usr/share/icons", "~/.local/share/icons", "~/.icons"]
+
+
+def choices_for(key):
+    if key == "gtk.theme":
+        return ["generated"] + dirs_with("gtk-3.0", bases=THEME_BASES)
+    if key == "gtk.gtk4":
+        return ["palette"] + dirs_with("gtk-4.0", "gtk.css", bases=THEME_BASES)
+    if key == "gtk.icon_theme":
+        icons = [n for n in dirs_with("index.theme", bases=ICON_BASES)
+                 if any((Path(b).expanduser() / n / sub).exists() for b in ICON_BASES
+                        for sub in ("scalable", "48x48", "symbolic", "16x16", "256x256"))]
+        return icons
+    if key == "cursor.theme":
+        return list_cursor_themes()
+    if key == "nvim.colorscheme":
+        names = {"generated"}
+        globs = [REPO / "nvim/colors", HOME / ".local/share/nvim/lazy", Path("/usr/share/nvim/runtime/colors")]
+        for p in (REPO / "nvim/colors").glob("*.lua"):
+            names.add(p.stem)
+        for p in (HOME / ".local/share/nvim/lazy").glob("*/colors/*"):
+            names.add(p.stem)
+        for p in globs[2].glob("*.*"):
+            if p.suffix in (".vim", ".lua"):
+                names.add(p.stem)
+        return ["generated"] + sorted(names - {"generated"})
+    if key == "gtk.papirus_folders":
+        try:
+            out = subprocess.run(["papirus-folders", "-l", "--theme", "Papirus-Dark"],
+                                 capture_output=True, text=True, timeout=5).stdout
+            cols = [re.sub(r"^[\s>]+", "", line).strip() for line in out.splitlines()[1:]]
+            return [""] + [c for c in cols if c]
+        except (OSError, subprocess.SubprocessError):
+            return ["", "blue", "indigo", "violet", "green", "red", "grey"]
+    return None
+
+
+# --------------------------------------------------------- helpers --
+def gdk_rgba(c: Color):
+    rgba = Gdk.RGBA()
+    rgba.red, rgba.green, rgba.blue, rgba.alpha = c.r / 255, c.g / 255, c.b / 255, c.a
+    return rgba
+
+
+def color_from_rgba(rgba):
+    c = Color(round(rgba.red * 255), round(rgba.green * 255), round(rgba.blue * 255), round(rgba.alpha, 3))
+    return c.hex()
+
+
+def gradient_text(raw):
+    if isinstance(raw, str):
+        return raw
+    return " ".join(raw["colors"]) + f" {raw.get('angle', 0)}deg"
+
+
+def parse_gradient(text):
+    tokens = [t for t in re.split(r"[\s,]+", text.strip()) if t]
+    # keep "mix(…)" and "rgba(…)" together
+    joined, buf = [], ""
+    for t in tokens:
+        buf = f"{buf} {t}".strip() if buf else t
+        if buf.count("(") == buf.count(")"):
+            joined.append(buf)
+            buf = ""
+    angle = 0
+    if joined and re.fullmatch(r"-?\d+(deg)?", joined[-1]):
+        angle = int(joined.pop().removesuffix("deg"))
+    if len(joined) == 1:
+        return joined[0]
+    return {"colors": joined, "angle": angle}
+
+
+class Worker:
+    """One background thread for reloads, so the window never stalls; queued
+    jobs of the same kind collapse into the last one."""
+
+    def __init__(self):
+        self.q = queue.Queue()
+        threading.Thread(target=self.loop, daemon=True).start()
+
+    def loop(self):
+        while True:
+            fn, done = self.q.get()
+            try:
+                result, error = fn(), None
+            except Exception as e:  # noqa: BLE001 — reported in the window
+                result, error = None, e
+            if done:
+                GLib.idle_add(done, result, error)
+
+    def run(self, fn, done=None):
+        self.q.put((fn, done))
+
+
+# ----------------------------------------------------------- a field --
+class FieldRow:
+    """One setting: an Adw.ActionRow with the editor, reset and host toggle."""
+
+    def __init__(self, win, key):
+        self.win, self.key, self.f = win, key, FIELDS[key]
+        f = self.f
+        self.row = Adw.ActionRow(title=f.label)
+        self.row.set_tooltip_text(key)
+        self.loading = False
+        self.editor = None
+        t = f.type
+        if t in ("color", "gradient"):
+            self.swatch = Gtk.ColorDialogButton(dialog=Gtk.ColorDialog(with_alpha=True), valign=Gtk.Align.CENTER)
+            self.swatch.connect("notify::rgba", self.on_swatch)
+            self.entry = Gtk.Entry(valign=Gtk.Align.CENTER, width_chars=22 if t == "color" else 30)
+            self.entry.add_css_class("expr")
+            self.entry.set_placeholder_text("not set" if f.nullable else "")
+            self.entry.connect("activate", self.on_entry)
+            focus = Gtk.EventControllerFocus()
+            focus.connect("leave", lambda *_: self.on_entry(self.entry))
+            self.entry.add_controller(focus)
+            self.row.add_suffix(self.entry)
+            self.row.add_suffix(self.swatch)
+        elif t in ("int", "float"):
+            digits = 0 if t == "int" else (2 if f.step < 0.1 else 1)
+            adj = Gtk.Adjustment(lower=f.min, upper=f.max, step_increment=f.step,
+                                 page_increment=f.step * 10)
+            self.spin = Gtk.SpinButton(adjustment=adj, digits=digits, valign=Gtk.Align.CENTER, width_chars=6)
+            self.spin.connect("value-changed", self.on_spin)
+            if f.nullable:
+                self.enable = Gtk.Switch(valign=Gtk.Align.CENTER, tooltip_text="Set")
+                self.enable.connect("notify::active", self.on_enable)
+                self.row.add_suffix(self.enable)
+            self.row.add_suffix(self.spin)
+        elif t == "bool":
+            self.switch = Gtk.Switch(valign=Gtk.Align.CENTER)
+            self.switch.connect("notify::active", self.on_switch)
+            self.row.add_suffix(self.switch)
+            self.row.set_activatable_widget(self.switch)
+        elif t == "enum":
+            self.drop = Gtk.DropDown.new_from_strings(list(f.choices))
+            self.drop.set_valign(Gtk.Align.CENTER)
+            self.drop.connect("notify::selected", self.on_drop)
+            self.row.add_suffix(self.drop)
+        else:  # str, font
+            self.choices = choices_for(key)
+            if self.choices is not None:
+                self.drop = Gtk.DropDown.new_from_strings(["(none)" if c == "" else c for c in self.choices])
+                self.drop.set_enable_search(True)
+                self.drop.set_valign(Gtk.Align.CENTER)
+                self.drop.connect("notify::selected", self.on_choice)
+                self.row.add_suffix(self.drop)
+            else:
+                self.entry = Gtk.Entry(valign=Gtk.Align.CENTER, width_chars=26)
+                self.entry.set_placeholder_text("not set" if f.nullable else "")
+                self.entry.connect("activate", self.on_text)
+                focus = Gtk.EventControllerFocus()
+                focus.connect("leave", lambda *_: self.on_text(self.entry))
+                self.entry.add_controller(focus)
+                self.row.add_suffix(self.entry)
+                if t == "font":
+                    fb = Gtk.FontDialogButton(dialog=Gtk.FontDialog(), valign=Gtk.Align.CENTER,
+                                              level=Gtk.FontLevel.FAMILY)
+                    fb.connect("notify::font-desc", self.on_font)
+                    self.fontbtn = fb
+                    self.row.add_suffix(fb)
+        self.reset = Gtk.Button(icon_name="edit-undo-symbolic", valign=Gtk.Align.CENTER,
+                                tooltip_text="Back to the default")
+        self.reset.add_css_class("flat")
+        self.reset.connect("clicked", self.on_reset)
+        self.row.add_suffix(self.reset)
+        self.hostbtn = Gtk.ToggleButton(icon_name="computer-symbolic", valign=Gtk.Align.CENTER,
+                                        tooltip_text=f"This machine only ({HOST})")
+        self.hostbtn.add_css_class("flat")
+        self.hostbtn.connect("toggled", self.on_host)
+        self.hostbtn.set_visible(f.host_ok)
+        self.row.add_suffix(self.hostbtn)
+
+    # ---- reading -----------------------------------------------------
+    @property
+    def theme(self):
+        return self.win.theme
+
+    def key_in_host(self):
+        section, name = self.key.split(".", 1)
+        return name in self.theme.host_data().get(section, {})
+
+    def refresh(self):
+        t, f, key = self.theme, self.f, self.key
+        self.loading = True
+        raw = t.raw(key)
+        in_host = self.key_in_host()
+        self.hostbtn.set_active(in_host)
+        overridden = in_host or t.is_set(key)
+        self.reset.set_visible(overridden)
+        default = f.default
+        sub = f.help
+        if not overridden and default is not None:
+            sub = (sub + " · " if sub else "") + "default"
+        elif default is not None and not isinstance(default, dict):
+            shown = ("on" if default else "off") if isinstance(default, bool) else default
+            sub = (sub + " · " if sub else "") + f"default {shown}"
+        self.row.set_subtitle(GLib.markup_escape_text(sub or ""))
+        try:
+            if f.type == "color":
+                self.entry.set_text(raw or "")
+                self.entry.remove_css_class("error")
+                c = t.color(key)
+                self.swatch.set_rgba(gdk_rgba(c or Color(0, 0, 0, 0)))
+            elif f.type == "gradient":
+                self.entry.set_text(gradient_text(raw))
+                self.entry.remove_css_class("error")
+                self.swatch.set_rgba(gdk_rgba(t.gradient(key)[0][0]))
+            elif f.type in ("int", "float"):
+                v = t.value(key)
+                if f.nullable:
+                    self.enable.set_active(v is not None)
+                    self.spin.set_sensitive(v is not None)
+                self.spin.set_value(v if v is not None else f.min if f.min > 0 else 0)
+            elif f.type == "bool":
+                self.switch.set_active(bool(t.value(key)))
+            elif f.type == "enum":
+                self.drop.set_selected(list(f.choices).index(t.value(key)))
+            elif self.choices is not None:
+                v = t.value(key) or ""
+                if v not in self.choices:
+                    self.choices.append(v)
+                    self.drop.get_model().append(v)
+                self.drop.set_selected(self.choices.index(v))
+            else:
+                self.entry.set_text(raw if isinstance(raw, str) else "" if raw is None else str(raw))
+                if hasattr(self, "fontbtn"):
+                    # the button shows the first family of the (resolved) list
+                    v = t.value(key)
+                    if v:
+                        self.fontbtn.set_font_desc(Pango.FontDescription.from_string(v.split(",")[0].strip()))
+        except (ValueError, KeyError) as e:
+            self.row.set_subtitle(GLib.markup_escape_text(f"⚠ {e}"))
+        if self.key == "cursor.theme":
+            self.row.set_subtitle(GLib.markup_escape_text(self.cursor_note()))
+        self.loading = False
+
+    def cursor_note(self):
+        theme, size = self.theme.value("cursor.theme"), self.theme.value("cursor.size")
+        note = []
+        inherited = inherited_cursor_themes(theme)
+        if inherited:
+            note.append(f"inherits {', '.join(inherited)}'s cursors; Hyprland shows those for "
+                        "some shapes. Pick a dedicated cursor theme")
+        native = native_cursor_sizes(theme)
+        if native and size not in native:
+            note.append(f"ships {', '.join(map(str, native))} px; {size} px is scaled")
+        return "; ".join(note) or (f"ships {', '.join(map(str, native))} px" if native else "")
+
+    # ---- writing ------------------------------------------------------
+    def store(self, value):
+        if self.loading:
+            return
+        self.win.set_value(self.key, value, self.hostbtn.get_active())
+
+    def on_entry(self, entry):
+        if self.loading:
+            return
+        text = entry.get_text().strip()
+        if self.f.type == "gradient":
+            value = parse_gradient(text) if text else self.f.default
+        else:
+            value = text or None
+        # check before storing: a typo must not reach the desktop
+        probe = self.theme.copy()
+        probe.set(self.key, value if value is not None or self.f.nullable else self.f.default,
+                  host=self.hostbtn.get_active())
+        try:
+            probe.gradient(self.key) if self.f.type == "gradient" else probe.color(self.key)
+        except (ValueError, KeyError) as e:
+            entry.add_css_class("error")
+            self.win.toast(f"{self.f.label}: {e}")
+            return
+        entry.remove_css_class("error")
+        if value != self.theme.raw(self.key):
+            self.store(value)
+
+    def on_swatch(self, btn, _pspec):
+        if self.loading:
+            return
+        hexv = color_from_rgba(btn.get_rgba())
+        if self.f.type == "gradient":
+            raw = self.theme.raw(self.key)
+            if isinstance(raw, dict):
+                value = {"colors": [hexv] + raw["colors"][1:], "angle": raw.get("angle", 0)}
+            else:
+                value = hexv
+        else:
+            value = hexv
+        self.store(value)
+
+    def on_spin(self, spin):
+        v = spin.get_value()
+        self.store(int(round(v)) if self.f.type == "int" else round(v, 3))
+
+    def on_enable(self, sw, _pspec):
+        if self.loading:
+            return
+        self.spin.set_sensitive(sw.get_active())
+        if sw.get_active():
+            v = self.spin.get_value()
+            self.store(int(round(v)) if self.f.type == "int" else round(v, 3))
+        else:
+            self.store(None)
+
+    def on_switch(self, sw, _pspec):
+        self.store(sw.get_active())
+
+    def on_drop(self, drop, _pspec):
+        self.store(self.f.choices[drop.get_selected()])
+
+    def on_choice(self, drop, _pspec):
+        i = drop.get_selected()
+        if 0 <= i < len(self.choices):
+            self.store(self.choices[i] or None)
+
+    def on_text(self, entry):
+        if self.loading:
+            return
+        text = entry.get_text().strip() or None
+        if text != self.theme.raw(self.key):
+            self.store(text)
+
+    def on_font(self, btn, _pspec):
+        if self.loading or not btn.get_font_desc():
+            return
+        family = btn.get_font_desc().get_family()
+        if family:
+            self.entry.set_text(family)
+            self.store(family)
+
+    def on_reset(self, _btn):
+        self.win.reset_value(self.key, self.hostbtn.get_active())
+
+    def on_host(self, btn):
+        if self.loading:
+            return
+        self.win.toggle_host(self.key, btn.get_active())
+
+
+# ------------------------------------------------------- animations --
+class AnimationsBox:
+    """Curves and per-animation rows; these are tables, not schema fields."""
+
+    def __init__(self, win, page):
+        self.win = win
+        self.loading = False
+        self.curves_group = Adw.PreferencesGroup(title="Curves",
+                                                 description="Cubic béziers: x1, y1, x2, y2")
+        add = Gtk.Button(icon_name="list-add-symbolic", tooltip_text="Add a curve")
+        add.add_css_class("flat")
+        add.connect("clicked", self.on_add_curve)
+        self.curves_group.set_header_suffix(add)
+        page.add(self.curves_group)
+        self.curve_rows = []
+        self.leaves_group = Adw.PreferencesGroup(title="Animations")
+        page.add(self.leaves_group)
+        self.leaf_rows = {}
+        for leaf in DEFAULT_LEAVES:
+            row = Adw.ExpanderRow(title=LEAF_HELP.get(leaf, leaf), subtitle=leaf, show_enable_switch=True)
+            row.connect("notify::enable-expansion", self.on_leaf_change, leaf)
+            speed = Adw.SpinRow.new_with_range(0.1, 200, 0.5)
+            speed.set_title("Speed")
+            speed.set_subtitle("in tenths of a second: lower is faster")
+            speed.set_digits(1)
+            speed.connect("notify::value", self.on_leaf_change, leaf)
+            curve = Adw.ComboRow(title="Curve")
+            curve.connect("notify::selected", self.on_leaf_change, leaf)
+            style = Adw.ComboRow(title="Style", model=Gtk.StringList.new(
+                [s or "(default)" for s in STYLES.get(leaf, [""])]))
+            style.set_visible(leaf in STYLES)
+            style.connect("notify::selected", self.on_leaf_change, leaf)
+            for r in (speed, curve, style):
+                row.add_row(r)
+            self.leaves_group.add(row)
+            self.leaf_rows[leaf] = (row, speed, curve, style)
+
+    def refresh(self):
+        self.loading = True
+        t = self.win.theme
+        for r in self.curve_rows:
+            self.curves_group.remove(r)
+        self.curve_rows = []
+        curves = t.curves()
+        custom = t.data.get("anim", {}).get("curves", {})
+        for name, pts in curves.items():
+            row = Adw.EntryRow(title=name, text=", ".join(fmt_num(p) for p in pts),
+                               show_apply_button=True)
+            row.add_css_class("expr")
+            row.connect("apply", self.on_curve, name)
+            if name in custom:
+                rm = Gtk.Button(icon_name="user-trash-symbolic", valign=Gtk.Align.CENTER,
+                                tooltip_text="Remove this curve")
+                rm.add_css_class("flat")
+                rm.connect("clicked", self.on_remove_curve, name)
+                row.add_suffix(rm)
+            self.curves_group.add(row)
+            self.curve_rows.append(row)
+        names = ["default"] + list(curves)
+        for leaf, d in t.leaves().items():
+            row, speed, curve, style = self.leaf_rows[leaf]
+            row.set_enable_expansion(bool(d["enabled"]))
+            speed.set_value(float(d["speed"]))
+            curve.set_model(Gtk.StringList.new(names))
+            curve.set_selected(names.index(d["curve"]) if d["curve"] in names else 0)
+            styles = STYLES.get(leaf, [""])
+            if d["style"] not in styles:
+                styles = styles + [d["style"]]
+                style.set_model(Gtk.StringList.new([s or "(default)" for s in styles]))
+            style.set_selected(styles.index(d["style"]))
+        self.loading = False
+
+    def leaf_table(self, leaf):
+        anim = self.win.theme.data.setdefault("anim", {})
+        return anim.setdefault("leaves", {}).setdefault(leaf, {})
+
+    def on_leaf_change(self, widget, _pspec, leaf):
+        if self.loading:
+            return
+        row, speed, curve, style = self.leaf_rows[leaf]
+        default = dict(zip(("enabled", "speed", "curve", "style"), DEFAULT_LEAVES[leaf]))
+        curves = ["default"] + list(self.win.theme.curves())
+        styles = STYLES.get(leaf, [""])
+        sel = style.get_selected()
+        now = {"enabled": row.get_enable_expansion(), "speed": round(speed.get_value(), 2),
+               "curve": curves[curve.get_selected()] if curve.get_selected() < len(curves) else "default",
+               "style": styles[sel] if sel < len(styles) else default["style"]}
+        table = {k: v for k, v in now.items() if v != default[k]}
+        leaves = self.win.theme.data.setdefault("anim", {}).setdefault("leaves", {})
+        if table:
+            leaves[leaf] = table
+        else:
+            leaves.pop(leaf, None)
+        self.win.changed()
+
+    def on_curve(self, row, name):
+        try:
+            pts = [float(x) for x in re.split(r"[\s,]+", row.get_text().strip()) if x]
+            if len(pts) != 4:
+                raise ValueError
+        except ValueError:
+            self.win.toast("A curve is four numbers: x1, y1, x2, y2")
+            return
+        self.win.theme.data.setdefault("anim", {}).setdefault("curves", {})[name] = pts
+        self.win.changed()
+
+    def on_remove_curve(self, _btn, name):
+        self.win.theme.data.get("anim", {}).get("curves", {}).pop(name, None)
+        self.win.changed()
+        self.refresh()
+
+    def on_add_curve(self, _btn):
+        curves = self.win.theme.data.setdefault("anim", {}).setdefault("curves", {})
+        n = 1
+        while f"curve{n}" in self.win.theme.curves():
+            n += 1
+        curves[f"curve{n}"] = [0.25, 0.1, 0.25, 1]
+        self.win.changed()
+        self.refresh()
+
+
+# ------------------------------------------------------------ window --
+class Window(Adw.ApplicationWindow):
+    def __init__(self, app):
+        super().__init__(application=app, title="Theme settings", default_width=1180, default_height=820)
+        self.worker = Worker()
+        self.original = apply.current_id()     # the theme to go back to on close
+        self.ids = theme_ids()
+        start = self.original if self.original in self.ids else self.ids[0]
+        self.theme = Theme.load(start)
+        self.saved_text = self.toml_text()
+        self.applied = self.original           # the theme on the desktop now
+        self.timer = None
+        self.closing = False
+        self.rows = {}
+
+        self.toasts = Adw.ToastOverlay()
+        split = Adw.OverlaySplitView(min_sidebar_width=250, max_sidebar_width=300)
+        self.toasts.set_child(split)
+        self.set_content(self.toasts)
+
+        # ---- sidebar ----------------------------------------------------
+        side = Adw.ToolbarView()
+        sh = Adw.HeaderBar(show_title=False)
+        add = Gtk.MenuButton(icon_name="list-add-symbolic", tooltip_text="New theme")
+        menu = Gio.Menu()
+        menu.append("Duplicate this theme…", "win.new-duplicate")
+        menu.append("From the wallpaper…", "win.new-wallpaper")
+        menu.append("From three colours…", "win.new-colours")
+        menu.append("Import theme.toml…", "win.import")
+        add.set_menu_model(menu)
+        sh.pack_start(add)
+        more = Gtk.MenuButton(icon_name="view-more-symbolic", tooltip_text="This theme")
+        m2 = Gio.Menu()
+        m2.append("Rename…", "win.rename")
+        m2.append("Export theme.toml…", "win.export")
+        m2.append("Delete…", "win.delete")
+        more.set_menu_model(m2)
+        sh.pack_end(more)
+        side.add_top_bar(sh)
+        self.listbox = Gtk.ListBox(selection_mode=Gtk.SelectionMode.SINGLE)
+        self.listbox.add_css_class("navigation-sidebar")
+        self.listbox.connect("row-selected", self.on_row_selected)
+        scroll = Gtk.ScrolledWindow(vexpand=True)
+        scroll.set_child(self.listbox)
+        side.set_content(scroll)
+        hint = Gtk.Label(label="1–0 preview a theme · drag to reorder", wrap=True,
+                         margin_top=6, margin_bottom=8, margin_start=8, margin_end=8)
+        hint.add_css_class("dim-label")
+        hint.add_css_class("caption")
+        side.add_bottom_bar(hint)
+        split.set_sidebar(side)
+
+        # ---- content ----------------------------------------------------
+        content = Adw.ToolbarView()
+        header = Adw.HeaderBar()
+        self.title = Adw.WindowTitle()
+        header.set_title_widget(self.title)
+        self.revert_btn = Gtk.Button(label="Revert")
+        self.revert_btn.connect("clicked", lambda *_: self.revert())
+        header.pack_start(self.revert_btn)
+        self.save_btn = Gtk.Button(label="Save")
+        self.save_btn.add_css_class("suggested-action")
+        self.save_btn.connect("clicked", lambda *_: self.save())
+        header.pack_end(self.save_btn)
+        self.use_btn = Gtk.Button(label="Use this theme")
+        self.use_btn.connect("clicked", lambda *_: self.use_theme())
+        header.pack_end(self.use_btn)
+        content.add_top_bar(header)
+        self.stack = Adw.ViewStack()
+        top_switcher = Adw.ViewSwitcher(stack=self.stack, policy=Adw.ViewSwitcherPolicy.WIDE)
+        bar = Gtk.Box(halign=Gtk.Align.CENTER, margin_top=4, margin_bottom=4)
+        bar.append(top_switcher)
+        content.add_top_bar(bar)
+        content.set_content(self.stack)
+        split.set_content(content)
+        self.build_pages()
+
+        # ---- actions and keys -------------------------------------------
+        for name, fn in {"new-duplicate": self.new_duplicate, "new-wallpaper": self.new_wallpaper,
+                         "new-colours": self.new_colours, "import": self.import_theme,
+                         "rename": self.rename, "export": self.export, "delete": self.delete}.items():
+            act = Gio.SimpleAction.new(name, None)
+            act.connect("activate", lambda *_a, f=fn: f())
+            self.add_action(act)
+        keys = Gtk.EventControllerKey()
+        keys.connect("key-pressed", self.on_key)
+        self.add_controller(keys)
+        self.connect("close-request", self.on_close)
+
+        self.fill_sidebar()
+        self.refresh_all()
+
+    # ---------------------------------------------------------- pages --
+    def build_pages(self):
+        for page_name in PAGES:
+            page = Adw.PreferencesPage()
+            self.stack.add_titled_with_icon(page, page_name, page_name, PAGE_ICONS[page_name])
+            groups, advanced = {}, {}
+            for key, f in FIELDS.items():
+                if f.page != page_name:
+                    continue
+                row = FieldRow(self, key)
+                self.rows[key] = row
+                gname = f.group or page_name
+                if f.advanced:
+                    if gname not in advanced:
+                        advanced[gname] = Adw.ExpanderRow(title=gname)
+                    advanced[gname].add_row(row.row)
+                else:
+                    if gname not in groups:
+                        groups[gname] = Adw.PreferencesGroup(title=gname if gname != page_name else "")
+                        page.add(groups[gname])
+                    groups[gname].add(row.row)
+            if page_name == "Animations":
+                self.anims = AnimationsBox(self, page)
+            if advanced:
+                adv = Adw.PreferencesGroup(title="Advanced",
+                                           description="Per-app values; each follows the palette until set")
+                for exp in advanced.values():
+                    adv.add(exp)
+                page.add(adv)
+
+    # -------------------------------------------------------- sidebar --
+    def fill_sidebar(self):
+        self.loading_list = True
+        while (row := self.listbox.get_first_child()) is not None:
+            self.listbox.remove(row)
+        self.ids = theme_ids()
+        for i, tid in enumerate(self.ids):
+            t = Theme.load(tid)
+            box = Gtk.Box(spacing=8, margin_top=6, margin_bottom=6, margin_start=4, margin_end=4)
+            num = Gtk.Label(label=str((i + 1) % 10) if i < 10 else " ")
+            num.add_css_class("theme-num")
+            box.append(num)
+            mark = Gtk.Label(label="●" if tid == self.original else " ")
+            mark.set_tooltip_text("the theme in use" if tid == self.original else None)
+            box.append(mark)
+            name = Gtk.Label(label=t.name, xalign=0, hexpand=True, ellipsize=3)
+            box.append(name)
+            for key in ("palette.bg", "palette.accent", "palette.fg"):
+                sw = Gtk.Box()
+                sw.add_css_class("swatch")
+                self.paint(sw, t.color(key))
+                box.append(sw)
+            row = Gtk.ListBoxRow(child=box)
+            row.tid = tid
+            self.add_dnd(row)
+            self.listbox.append(row)
+            if tid == self.theme.id:
+                self.listbox.select_row(row)
+        self.loading_list = False
+
+    swatch_css = {}
+
+    def paint(self, widget, color):
+        """Colour a swatch through one display-wide sheet of .sw-<hex> classes."""
+        name = f"sw-{color.hex8[1:]}"
+        if name not in self.swatch_css:
+            self.swatch_css[name] = f".{name} {{ background-color: {color.css()}; }}"
+            if not hasattr(self, "swatch_provider"):
+                self.swatch_provider = Gtk.CssProvider()
+                Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), self.swatch_provider,
+                                                          Gtk.STYLE_PROVIDER_PRIORITY_USER)
+            self.swatch_provider.load_from_string("\n".join(self.swatch_css.values()))
+        widget.add_css_class(name)
+
+    def add_dnd(self, row):
+        src = Gtk.DragSource(actions=Gdk.DragAction.MOVE)
+        src.connect("prepare", lambda *_: Gdk.ContentProvider.new_for_value(row.tid))
+        row.add_controller(src)
+        drop = Gtk.DropTarget.new(str, Gdk.DragAction.MOVE)
+        drop.connect("enter", lambda *_: (row.add_css_class("drop-above"), Gdk.DragAction.MOVE)[1])
+        drop.connect("leave", lambda *_: row.remove_css_class("drop-above"))
+        drop.connect("drop", self.on_drop, row)
+        row.add_controller(drop)
+
+    def on_drop(self, _target, value, _x, _y, row):
+        row.remove_css_class("drop-above")
+        ids = [i for i in self.ids if i != value]
+        ids.insert(ids.index(row.tid), value)
+        manage.set_order(ids)
+        self.fill_sidebar()
+        return True
+
+    def on_row_selected(self, _lb, row):
+        if self.loading_list or row is None or row.tid == self.theme.id:
+            return
+        self.ask_unsaved(lambda: self.select_theme(row.tid), cancel=self.fill_sidebar)
+
+    def select_theme(self, tid):
+        self.theme = Theme.load(tid)
+        self.saved_text = self.toml_text()
+        self.refresh_all()
+        self.preview(tid)
+
+    def preview(self, tid):
+        """Show a theme on the desktop while the window is open."""
+        if tid == self.applied:
+            return
+        self.applied = tid
+        self.title.set_subtitle("Applying…")
+        self.worker.run(lambda: apply.switch(tid, ask_password=False),
+                        lambda _r, e: (self.toast(f"Couldn't apply: {e}") if e else None, self.update_title()))
+
+    # --------------------------------------------------------- editing --
+    def toml_text(self):
+        from themekit.tomlio import dumps
+        return dumps(self.theme.data)
+
+    @property
+    def dirty(self):
+        return self.toml_text() != self.saved_text
+
+    def set_value(self, key, value, host):
+        self.theme.set(key, value, host=host)
+        self.changed(key)
+
+    def reset_value(self, key, host):
+        section, name = key.split(".", 1)
+        if host:
+            hd = self.theme.host_data()
+            hd.get(section, {}).pop(name, None)
+        else:
+            self.theme.data.get(section, {}).pop(name, None)
+        self.changed(key)
+
+    def toggle_host(self, key, on):
+        section, name = key.split(".", 1)
+        if on:
+            self.theme.data.setdefault("host", {}).setdefault(HOST, {}).setdefault(section, {})[name] = \
+                self.theme.raw(key)
+        else:
+            hd = self.theme.data.get("host", {}).get(HOST, {})
+            hd.get(section, {}).pop(name, None)
+            if section in hd and not hd[section]:
+                hd.pop(section)
+            if HOST in self.theme.data.get("host", {}) and not hd:
+                self.theme.data["host"].pop(HOST)
+            if "host" in self.theme.data and not self.theme.data["host"]:
+                self.theme.data.pop("host")
+        self.changed(key)
+
+    def changed(self, key=None):
+        """A value changed: refresh the rows, then regenerate and reload shortly."""
+        for row in self.rows.values():
+            row.refresh()
+        self.update_title()
+        if self.timer:
+            GLib.source_remove(self.timer)
+        self.timer = GLib.timeout_add(400, self.live_apply)
+
+    def live_apply(self):
+        self.timer = None
+        if self.theme.id != self.applied:
+            return False
+        t = self.theme.copy()
+        tid = t.id
+
+        def job():
+            base = Theme(tid, t.data, None)
+            want = self.build_from(t)
+            try:
+                generate.check_hyprland(want)
+            except generate.HyprlandConfigError as e:
+                # leave the session's Hyprland config alone; the rest still applies
+                want = {p: x for p, x in want.items() if p.name != "hyprland.lua"}
+                GLib.idle_add(self.toast, str(e)[:200])
+            changed = []
+            for path, text in want.items():
+                if not path.exists() or path.read_text() != text:
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text(text)
+                    changed.append(path)
+            apply.set_links(tid)
+            self.reload_changed(changed, base)
+            return changed
+        self.worker.run(job, lambda _r, e: e and self.toast(f"Couldn't apply: {e}"))
+        return False
+
+    @staticmethod
+    def build_from(t):
+        """generate.build() for an edited theme that isn't saved yet."""
+        own = generate.generate(Theme(t.id, t.data, None))
+        out = {t.dir / p: s for p, s in own.items()}
+        for host in sorted(t.data.get("host", {})):
+            mine = generate.generate(Theme(t.id, t.data, host))
+            layer = t.dir / "hosts" / host
+            for p in generate.IMPORTED:
+                out[layer / p] = mine[p] if mine[p] != own[p] else generate.stub(p)
+            for p in generate.STANDALONE:
+                if p in mine and mine.get(p) != own.get(p):
+                    out[layer / p] = mine[p]
+        if Theme(t.id, t.data, None).value("nvim.colorscheme") == "generated":
+            out[REPO / "nvim/colors" / f"{t.id}.lua"] = generate.nvim_colors_lua(Theme(t.id, t.data, None))
+        return out
+
+    def reload_changed(self, changed, _base=None):
+        # ironbar restarts for a bar change: its CSS hot reload doesn't follow
+        # imported sheets, and sheets loaded over IPC didn't reliably update
+        apply.reload(changed)
+
+    # ------------------------------------------------------ save/revert --
+    def save(self, then=None):
+        problems = manage.validate(self.theme.data)
+        if problems:
+            self.toast("Not saved: " + problems[0])
+            return
+        before = Theme.load(self.theme.id)
+        t = self.theme.copy()
+
+        def job():
+            changed = manage.save(t)
+            apply.link_gtk3(t.id)
+            if t.id == self.applied:
+                apply.set_links(t.id)
+                self.reload_changed(changed, t)
+            return changed
+
+        def done(_r, e):
+            if e:
+                self.toast(f"Couldn't save: {e}")
+                return
+            self.saved_text = self.toml_text()
+            self.update_title()
+            self.toast(f"Saved {t.name}")
+            now = Theme.load(t.id)
+            if (now.value("cursor.theme"), now.value("cursor.size")) != \
+                    (before.value("cursor.theme"), before.value("cursor.size")) and t.id == self.original:
+                self.toast("Run ./setup.sh to give the login screen the new cursor too")
+            if now.value("gtk.papirus_folders") != before.value("gtk.papirus_folders") and t.id == self.original:
+                self.worker.run(lambda: apply.apply_papirus(t.id))
+            if then:
+                then()
+        self.worker.run(job, done)
+
+    def revert(self):
+        self.theme = Theme.load(self.theme.id)
+        self.saved_text = self.toml_text()
+        self.refresh_all()
+        tid = self.theme.id
+        if tid == self.applied:
+            def job():
+                changed = generate.write_theme(tid)
+                self.reload_changed(changed, self.theme)
+            self.worker.run(job)
+
+    def use_theme(self):
+        def go():
+            tid = self.theme.id
+            self.original = tid
+            self.applied = None
+            self.preview(tid)
+            self.worker.run(lambda: apply.apply_papirus(tid))
+            self.fill_sidebar()
+            self.update_title()
+            self.toast(f"{self.theme.name} is now the desktop's theme")
+        self.ask_unsaved(go)
+
+    def ask_unsaved(self, then, cancel=None):
+        if not self.dirty:
+            then()
+            return
+        dlg = Adw.AlertDialog(heading=f"Save changes to {self.theme.name}?",
+                              body="Unsaved changes are lost otherwise.")
+        dlg.add_response("cancel", "Cancel")
+        dlg.add_response("discard", "Discard")
+        dlg.add_response("save", "Save")
+        dlg.set_response_appearance("discard", Adw.ResponseAppearance.DESTRUCTIVE)
+        dlg.set_response_appearance("save", Adw.ResponseAppearance.SUGGESTED)
+        dlg.set_default_response("save")
+
+        def on_response(_d, resp):
+            if resp == "save":
+                self.save(then=then)
+            elif resp == "discard":
+                tid = self.theme.id
+                self.revert()
+                if self.theme.id == tid:
+                    then()
+            elif cancel:
+                cancel()
+        dlg.connect("response", on_response)
+        dlg.present(self)
+
+    def on_close(self, _w):
+        if self.closing:
+            return False
+        if self.dirty:
+            self.ask_unsaved(self.finish_close)
+            return True
+        self.finish_close()
+        return True
+
+    def finish_close(self):
+        self.closing = True
+        self.set_visible(False)
+        if self.original and self.applied != self.original:
+            orig = self.original
+            self.worker.run(lambda: apply.switch(orig, ask_password=False),
+                            lambda *_: self.get_application().quit())
+        else:
+            self.worker.run(lambda: None, lambda *_: self.get_application().quit())
+
+    # ---------------------------------------------------------- titles --
+    def refresh_all(self):
+        for row in self.rows.values():
+            row.refresh()
+        self.anims.refresh()
+        self.update_title()
+
+    def update_title(self):
+        t = self.theme
+        self.title.set_title(t.name)
+        state = []
+        if t.id == self.original:
+            state.append("in use")
+        elif t.id == self.applied:
+            state.append("previewing")
+        if self.dirty:
+            state.append("unsaved changes")
+        self.title.set_subtitle(" · ".join(state))
+        self.save_btn.set_sensitive(self.dirty)
+        self.revert_btn.set_sensitive(self.dirty)
+        self.use_btn.set_visible(t.id != self.original)
+
+    def toast(self, text):
+        self.toasts.add_toast(Adw.Toast(title=GLib.markup_escape_text(text), timeout=4))
+
+    # ------------------------------------------------------------ keys --
+    def on_key(self, _ctl, keyval, _code, state):
+        focus = self.get_focus()
+        if isinstance(focus, (Gtk.Text, Gtk.Editable)) or state & (Gdk.ModifierType.CONTROL_MASK |
+                                                                   Gdk.ModifierType.ALT_MASK):
+            if keyval == Gdk.KEY_s and state & Gdk.ModifierType.CONTROL_MASK:
+                self.save()
+                return True
+            return False
+        name = Gdk.keyval_name(keyval) or ""
+        if name.isdigit():
+            i = (int(name) - 1) % 10
+            if i < len(self.ids):
+                row = self.listbox.get_row_at_index(i)
+                self.listbox.select_row(row)
+                return True
+        return False
+
+    # ---------------------------------------------------- management --
+    def ask_text(self, heading, body, initial, then, extra=None):
+        dlg = Adw.AlertDialog(heading=heading, body=body)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+        entry = Gtk.Entry(text=initial, activates_default=True)
+        box.append(entry)
+        if extra:
+            box.append(extra)
+        dlg.set_extra_child(box)
+        dlg.add_response("cancel", "Cancel")
+        dlg.add_response("ok", "OK")
+        dlg.set_response_appearance("ok", Adw.ResponseAppearance.SUGGESTED)
+        dlg.set_default_response("ok")
+        dlg.connect("response", lambda _d, r: r == "ok" and entry.get_text().strip()
+                    and then(entry.get_text().strip()))
+        dlg.present(self)
+
+    def created(self, tid):
+        self.fill_sidebar()
+        for i, t in enumerate(self.ids):
+            if t == tid:
+                self.listbox.select_row(self.listbox.get_row_at_index(i))
+        self.toast("Created; it shows on the desktop now. Save to keep edits, “Use this theme” to keep it.")
+
+    def new_duplicate(self):
+        src = self.theme.id
+        self.ask_unsaved(lambda: self.ask_text(
+            "Duplicate theme", f"A copy of {self.theme.name}, to edit from there.",
+            f"{self.theme.name} copy", lambda name: self.created(manage.duplicate(src, name))))
+
+    def new_wallpaper(self):
+        img = manage.wallpaper_now()
+        chooser = Gtk.Button(label=f"Image: {img.name if img else 'choose…'}")
+        light = Gtk.CheckButton(label="Light theme")
+        extra = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        extra.append(chooser)
+        extra.append(light)
+        picked = {"path": img}
+
+        def choose(_b):
+            fd = Gtk.FileDialog(title="Image for the palette")
+            filt = Gtk.FileFilter()
+            filt.add_pixbuf_formats()
+            store = Gio.ListStore.new(Gtk.FileFilter)
+            store.append(filt)
+            fd.set_filters(store)
+
+            def done(d, res):
+                try:
+                    f = d.open_finish(res)
+                except GLib.Error:
+                    return
+                picked["path"] = Path(f.get_path())
+                chooser.set_label(f"Image: {picked['path'].name}")
+            fd.open(self, None, done)
+        chooser.connect("clicked", choose)
+
+        def make(name):
+            if not picked["path"]:
+                self.toast("Pick an image first")
+                return
+            self.created(manage.from_wallpaper(name, picked["path"], dark=not light.get_active()))
+        self.ask_unsaved(lambda: self.ask_text("Theme from an image",
+                                               "The palette comes from the image's colours; adjust it after.",
+                                               "Wallpaper", make, extra))
+
+    def new_colours(self):
+        btns = {}
+        grid = Gtk.Grid(column_spacing=12, row_spacing=6)
+        for i, (label, val) in enumerate((("Background", "#1e1e2e"), ("Text", "#cdd6f4"),
+                                          ("Accent", "#89b4fa"))):
+            grid.attach(Gtk.Label(label=label, xalign=0), 0, i, 1, 1)
+            b = Gtk.ColorDialogButton(dialog=Gtk.ColorDialog(with_alpha=False))
+            b.set_rgba(gdk_rgba(Color.parse(val)))
+            grid.attach(b, 1, i, 1, 1)
+            btns[label] = b
+
+        def make(name):
+            vals = [color_from_rgba(btns[k].get_rgba()) for k in ("Background", "Text", "Accent")]
+            self.created(manage.from_colours(name, *vals))
+        self.ask_unsaved(lambda: self.ask_text("Theme from three colours",
+                                               "Every other colour is derived from these.",
+                                               "My theme", make, grid))
+
+    def import_theme(self):
+        fd = Gtk.FileDialog(title="Import a theme.toml")
+
+        def done(d, res):
+            try:
+                f = d.open_finish(res)
+            except GLib.Error:
+                return
+            try:
+                self.created(manage.import_file(f.get_path()))
+            except (ValueError, OSError) as e:
+                self.toast(f"Not imported: {e}")
+        self.ask_unsaved(lambda: fd.open(self, None, done))
+
+    def export(self):
+        fd = Gtk.FileDialog(title="Export theme.toml", initial_name=f"{self.theme.id}.toml")
+
+        def done(d, res):
+            try:
+                f = d.save_finish(res)
+            except GLib.Error:
+                return
+            manage.export_file(self.theme.id, f.get_path())
+            self.toast(f"Exported to {f.get_path()}")
+        self.ask_unsaved(lambda: fd.save(self, None, done))
+
+    def rename(self):
+        def go(name):
+            self.theme.data.setdefault("theme", {})["name"] = name
+            self.save(then=self.fill_sidebar)
+        self.ask_text("Rename theme", f"Its folder stays themes/{self.theme.id}.", self.theme.name, go)
+
+    def delete(self):
+        tid = self.theme.id
+        if tid == self.original:
+            self.toast("That's the theme in use: switch to another one first")
+            return
+        dlg = Adw.AlertDialog(heading=f"Delete {self.theme.name}?",
+                              body=f"This removes themes/{tid} (git still has it if it was committed).")
+        dlg.add_response("cancel", "Cancel")
+        dlg.add_response("delete", "Delete")
+        dlg.set_response_appearance("delete", Adw.ResponseAppearance.DESTRUCTIVE)
+
+        def on_response(_d, r):
+            if r != "delete":
+                return
+            self.saved_text = self.toml_text()  # nothing to ask about
+            orig = self.original
+
+            def after(*_):
+                manage.delete(tid)
+                self.theme = Theme.load(orig)
+                self.saved_text = self.toml_text()
+                self.fill_sidebar()
+                self.refresh_all()
+                self.toast("Deleted")
+            self.applied = orig
+            self.worker.run(lambda: apply.switch(orig, ask_password=False), after)
+        dlg.connect("response", on_response)
+        dlg.present(self)
+
+
+class App(Adw.Application):
+    def __init__(self):
+        super().__init__(application_id=APP_ID, flags=Gio.ApplicationFlags.DEFAULT_FLAGS)
+
+    def do_activate(self):
+        win = self.get_active_window()
+        if win:
+            win.present()
+            return
+        prov = Gtk.CssProvider()
+        prov.load_from_data(CSS)
+        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), prov,
+                                                  Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        Window(self).present()
+
+
+if __name__ == "__main__":
+    sys.exit(App().run(sys.argv[:1]))

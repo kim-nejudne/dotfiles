@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Theme Settings
+GenericName=Desktop Theme
+Comment=Switch, edit and create the desktop theme
+Exec=/home/kim/.local/bin/theme-settings
+Icon=preferences-desktop-theme
+Terminal=false
+StartupWMClass=dotfiles.ThemeSettings
+Categories=Settings;DesktopSettings;
+Keywords=theme;colours;colors;palette;fonts;cursor;wallpaper;appearance;

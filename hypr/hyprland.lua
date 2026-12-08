@@ -319,8 +319,8 @@ exec(
 	{ description = "System: monitor off" }
 )
 exec(mod .. " + SHIFT + E", "wlogout --buttons-per-row 5", { description = "System: power menu" })
--- pick the desktop theme by number (bin/theme, themes/)
-exec(mod .. " + SHIFT + T", "~/.local/bin/theme -theme ~/.config/rofi/glass.rasi", { description = "System: theme picker" })
+-- the desktop theme: switch, edit and create themes (bin/theme-settings, themes/)
+exec(mod .. " + SHIFT + T", "~/.local/bin/theme-settings", { description = "System: theme settings" })
 exec(
 	mod .. " + CTRL + V",
 	"cliphist list | " .. menu .. " -dmenu -p Clipboard | cliphist decode | wl-copy",
@@ -336,10 +336,15 @@ exec(mod .. " + SHIFT + W", "waypaper", { description = "Apps: wallpaper" })
 hl.window_rule({
 	name = "float-tools",
 	match = {
-		class = "^(org.pulseaudio.pavucontrol|nwg-look|waypaper|polkit-gnome-authentication-agent-1|snippets-edit)$",
+		class = "^(org.pulseaudio.pavucontrol|nwg-look|waypaper|polkit-gnome-authentication-agent-1|snippets-edit|dotfiles.ThemeSettings)$",
 	},
 	float = true,
 	center = true,
+})
+hl.window_rule({
+	name = "theme-settings-size",
+	match = { class = "^(dotfiles.ThemeSettings)$" },
+	size = "1180 820",
 })
 hl.window_rule({
 	name = "pavucontrol-size",
