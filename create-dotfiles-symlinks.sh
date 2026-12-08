@@ -85,11 +85,16 @@ if [[ -f "${DOTFILEDIR}/hypr/hosts/${host}.lua" ]]; then
     "wlogout|${CONFIGDIR}/wlogout"
     "satty|${CONFIGDIR}/satty"
     "hypr/environment.d/hyprland-no-rt.conf|${CONFIGDIR}/environment.d/hyprland-no-rt.conf"
-    # desktop themes (bin/theme); their GTK3 themes are found by name
+    # desktop themes: bin/theme switches and rebuilds them
     "bin/theme|${HOME}/.local/bin/theme"
-    "themes/phosphor/gtk|${HOME}/.local/share/themes/Phosphor"
-    "themes/tokyonight-storm/gtk|${HOME}/.local/share/themes/TokyoNight-Storm"
   )
+  # a theme's generated GTK3 theme (themes/<name>/gtk) is found by its name
+  for index in "${DOTFILEDIR}"/themes/*/gtk/index.theme; do
+    [[ -f $index ]] || continue
+    gtk_name=$(sed -n 's/^GtkTheme=//p' "$index")
+    gtk_dir=${index%/index.theme}
+    LINKS+=("${gtk_dir#"${DOTFILEDIR}"/}|${HOME}/.local/share/themes/${gtk_name}")
+  done
 fi
 
 # Touchpad gestures: only where libinput-gestures is installed, which is the
@@ -151,20 +156,23 @@ for entry in "${LINKS[@]}"; do
   echo "linked:      $dest -> $src"
 done
 
-# The current desktop theme: Alacritty, tmux, Neovim, rofi and the Hyprland
-# apps read their colours through this link, which bin/theme repoints, so
-# only a missing one is set (to Tokyo Night); which theme it names is not
-# checked.
-theme_link="${HOME}/.local/state/theme/current"
-if [[ ! -L "$theme_link" ]]; then
+# The desktop theme: Alacritty, tmux, Neovim, rofi and the Hyprland apps
+# read their colours through `current`, and then this machine's overrides of
+# the theme through `host` (themes/<name>/hosts/<uname -n>, or the empty
+# themes/_nohost). bin/theme repoints both, so only a missing one is set (to
+# Tokyo Night, without overrides); which theme they name is not checked.
+for pair in "current|themes/tokyonight" "host|themes/_nohost"; do
+  theme_link="${HOME}/.local/state/theme/${pair%%|*}"
+  theme_target="${DOTFILEDIR}/${pair#*|}"
+  [[ -L "$theme_link" ]] && continue
   if $check_only; then
     echo "missing:     $theme_link"
     status=1
   else
     mkdir -p "$(dirname "$theme_link")"
-    ln -s "${DOTFILEDIR}/themes/tokyonight" "$theme_link"
-    echo "linked:      $theme_link -> ${DOTFILEDIR}/themes/tokyonight"
+    ln -s "$theme_target" "$theme_link"
+    echo "linked:      $theme_link -> $theme_target"
   fi
-fi
+done
 
 exit "$status"

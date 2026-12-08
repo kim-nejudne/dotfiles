@@ -27,9 +27,11 @@ fg="#c0caf5"
 red="#f7768e"
 selected="rgba(122, 162, 247, 0.22)"
 categories='{"Apps": "#7aa2f7", "Windows": "#bb9af7", "Workspaces": "#9ece6a", "Media": "#e0af68", "System": "#c0caf5"}'
-theme_env=~/.local/state/theme/current/rofi.env
-# shellcheck source=/dev/null
-if [[ -f $theme_env ]]; then source "$theme_env"; fi
+# (this machine's host/ layer first; bin/theme, themes/<name>/rofi.env)
+for theme_env in ~/.local/state/theme/{host,current}/rofi.env; do
+    # shellcheck source=/dev/null
+    if [[ -f $theme_env ]]; then source "$theme_env"; break; fi
+done
 
 # One row per line: Pango markup, then rofi's hidden search words (meta).
 # Piped, not stored: the rows hold NUL bytes, which bash variables drop.

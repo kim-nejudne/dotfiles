@@ -1,0 +1,40 @@
+# Tokyo Night: the desktop theme bin/theme and Theme settings build from.
+# Values not listed take the defaults in lib/themekit/schema.py.
+
+[theme]
+name = "Tokyo Night"
+notes = "The base look, and the i3 session's (i3 itself stays hard-coded)."
+
+[hypr]
+background = "#171718"  # Empty desktop colour
+groupbar_font = "Fira Code"  # Tab font
+
+[gtk]
+theme = "Vimix-dark-doder"  # GTK3 theme
+gtk4 = "Vimix-dark-doder"  # GTK4 colours
+icon_theme = "Vimix-dark"  # Icon theme
+color_scheme = "default"  # Colour scheme
+font = "Sans 10"  # GTK font
+
+[nvim]
+colorscheme = "tokyonight"  # Neovim colorscheme
+
+[ironbar]
+popup_border = "#3f4f79"  # Popup border
+
+[rofi]
+selected = "#9274ca"  # Selected row
+selected_fg = "#000000"  # Selected row text
+bg_var = "@bg_alt"  # Background variable
+
+[term]
+black = "#15161e"  # Black
+white = "#efefef"  # White
+bright_black = "#414868"  # Bright black
+bright_red = "#ff899d"  # Bright red
+bright_green = "#9fe044"  # Bright green
+bright_yellow = "#faba4a"  # Bright yellow
+bright_blue = "#8db0ff"  # Bright blue
+bright_magenta = "#c7a9ff"  # Bright magenta
+bright_cyan = "#a4daff"  # Bright cyan
+color17 = "#db4b4b"  # Colour 17

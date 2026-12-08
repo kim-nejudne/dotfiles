@@ -1,6 +1,8 @@
 /*
- * Hyprland overlay for the rofi theme: the same look as tokyonight_big1.rasi,
- * with translucent backgrounds so Hyprland's layer blur shows through.
+ * Hyprland overlay for the rofi theme: the layout of tokyonight_big1.rasi,
+ * with backgrounds left to the desktop theme (bin/theme generates
+ * themes/<name>/rofi.rasi from its theme.toml), translucent where it wants
+ * Hyprland's layer blur to show through.
  * i3 doesn't use this file; hypr/hyprland.lua passes it with -theme.
  */
 
@@ -8,13 +10,8 @@
 
 * {
     background-color: transparent;
-    primary: rgba(34, 36, 54, 0);
 }
 
-window {
-    background-color: rgba(34, 36, 54, 0.82);
-    border-radius: 12px;
-}
-
-// the current theme's overrides (bin/theme, themes/<name>/rofi.rasi); optional
+// the desktop theme, then this machine's overrides of it
 ?import "~/.local/state/theme/current/rofi.rasi"
+?import "~/.local/state/theme/host/rofi.rasi"

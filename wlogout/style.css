@@ -1,26 +1,18 @@
 /* wlogout: the power menu ($mod+Shift+e, or the power button in ironbar).
-   Tokyo Night on a translucent backdrop that Hyprland blurs. */
+   Layout only: colours, fonts, corners and the icons come from the desktop
+   theme (bin/theme), imported at the end. Both imports must exist: wlogout's
+   GTK3 drops the whole stylesheet over a missing one, so a machine without
+   overrides gets an empty host/ file. */
 
 * {
     background-image: none;
     box-shadow: none;
-    font-family: "FiraCode Nerd Font", "Fira Code", sans-serif;
-}
-
-window {
-    background-color: rgba(26, 27, 38, 0.55);
 }
 
 button {
     margin: 12px;
-    border-radius: 16px;
-    border: 2px solid rgba(122, 162, 247, 0.25);
-    background-color: rgba(31, 35, 53, 0.8);
     background-repeat: no-repeat;
     background-position: center;
-    background-size: 25%;
-    color: #c0caf5;
-    font-size: 16px;
     transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
@@ -28,21 +20,8 @@ button:focus,
 button:active,
 button:hover {
     outline-style: none;
-    border-color: #7aa2f7;
-    background-color: rgba(122, 162, 247, 0.25);
 }
 
-#shutdown:focus,
-#shutdown:hover {
-    border-color: #f7768e;
-    background-color: rgba(247, 118, 142, 0.25);
-}
-
-#lock     { background-image: image(url("/usr/share/wlogout/icons/lock.png")); }
-#logout   { background-image: image(url("/usr/share/wlogout/icons/logout.png")); }
-#suspend  { background-image: image(url("/usr/share/wlogout/icons/suspend.png")); }
-#reboot   { background-image: image(url("/usr/share/wlogout/icons/reboot.png")); }
-#shutdown { background-image: image(url("/usr/share/wlogout/icons/shutdown.png")); }
-
-/* the current theme's overrides (bin/theme, themes/<name>/wlogout.css) */
+/* the desktop theme, then this machine's overrides of it */
 @import url("file:///home/kim/.local/state/theme/current/wlogout.css");
+@import url("file:///home/kim/.local/state/theme/host/wlogout.css");

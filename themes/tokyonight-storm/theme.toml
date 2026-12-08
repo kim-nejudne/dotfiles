@@ -1,0 +1,95 @@
+# Tokyo Night Storm: the desktop theme bin/theme and Theme settings build from.
+# Values not listed take the defaults in lib/themekit/schema.py.
+
+[theme]
+name = "Tokyo Night Storm"
+notes = "The Storm palette throughout: glass bar with muted values and coloured icons, a still gradient border, dimmed inactive windows, Inter for UI text."
+
+[palette]
+bg_dark = "#1f2335"  # Darker background
+bg_alt = "#24283b"  # Window background
+border = "#3b4261"  # Border
+
+[fonts]
+ui = "Inter"  # Interface font
+
+[hypr]
+border_inactive = "@surface"  # Unfocused border
+dim_inactive = true  # Dim unfocused windows
+dim_strength = 0.08  # Dim strength
+background = "#171718"  # Empty desktop colour
+groupbar_font = "FiraCode Nerd Font"  # Tab font
+
+[anim.leaves.borderangle]
+enabled = false
+
+[gtk]
+theme = "generated"  # GTK3 theme
+generated_name = "TokyoNight-Storm"  # Generated GTK3 theme's name
+font = "Inter 10"  # GTK font
+papirus_folders = "indigo"  # Papirus folder colour
+
+[nvim]
+colorscheme = "tokyonight-storm"  # Neovim colorscheme
+
+[ironbar]
+font = "FiraCode Nerd Font, Fira Code"  # Bar font
+bg = "@bg/0.88"  # Bar background
+blur = true  # Glass bar (blurred)
+border = "@accent/0.25"  # Bar border
+hover = "@surface"  # Button hover
+ws_fg = "@fg_dim"  # Workspace text
+network = "@fg_dim"  # Network value
+cpu = "@fg_dim"  # CPU value
+memory = "@fg_dim"  # Memory value
+disk = "@fg_dim"  # Disk value
+audio = "@fg_dim"  # Volume value
+battery = "@fg_dim"  # Battery value
+clock = "@fg"  # Clock value
+notifications = "dot"  # Unread notifications
+count_bg = "@accent"  # Unread badge
+popup_bg = "@bg/0.85"  # Popup background
+
+[rofi]
+font = "Inter 12"  # Menu font
+bg = "@bg/0.82"  # Menu background
+bg_var = "@bg_alt/0"  # Background variable
+inner_bg = "@bg_alt/0"  # Input and list background
+fg = "@fg"  # Row text
+input = "@accent"  # Input text
+border_width = 1  # Menu border width
+border = "@accent/0.25"  # Menu border
+inner_radius = 12  # Input and list corner radius
+row_radius = 8  # Row corner radius
+row_padding = 4  # Row padding
+message = "@fg_dim"  # Hint text
+
+[swayosd]
+font = "@fonts.ui"  # Popup font
+
+[wlogout]
+fg = "@fg_dim"  # Button text
+icon_size = 20  # Icon size (%)
+icons = "line"  # Icons
+
+[hyprlock]
+inner = "@bg_alt/0.8"  # Field
+show_user = true  # Show user name
+
+[term]
+padding = 12  # Padding
+cursor_text = "@bg_alt"  # Text under cursor
+selection_bg = "#2e3c64"  # Selection
+selection_text = "@fg"  # Selection text
+black = "#1d202f"  # Black
+bright_black = "#414868"  # Bright black
+bright_red = "#ff899d"  # Bright red
+bright_green = "#9fe044"  # Bright green
+bright_yellow = "#faba4a"  # Bright yellow
+bright_blue = "#8db0ff"  # Bright blue
+bright_magenta = "#c7a9ff"  # Bright magenta
+bright_cyan = "#a4daff"  # Bright cyan
+color17 = "#db4b4b"  # Colour 17
+
+[tmux]
+status_bg = "@bg"  # tmux status bar

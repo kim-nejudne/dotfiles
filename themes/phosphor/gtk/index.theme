@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=X-GNOME-Metatheme
 Name=Phosphor
-Comment=Green monochrome CRT (dotfiles themes/phosphor)
+Comment=Phosphor (dotfiles themes/phosphor, generated)
 
 [X-GNOME-Metatheme]
 GtkTheme=Phosphor

@@ -206,9 +206,16 @@ install_hosts_blocklist() {
 }
 
 link_dotfiles() {
+  # the desktop themes' generated files (themes/<name>/, from theme.toml) come
+  # first: the symlink script links their GTK3 themes by name
   if $DRY_RUN; then
+    "$DOTFILEDIR/bin/theme" --check | sed 's/^/    would regenerate: /' || true
     "$DOTFILEDIR/create-dotfiles-symlinks.sh" --check | sed 's/^/    would fix: /' || true
   else
+    if ! "$DOTFILEDIR/bin/theme" --check >/dev/null; then
+      log "regenerating theme files from theme.toml"
+      "$DOTFILEDIR/bin/theme" --build | sed 's/^/    /'
+    fi
     log "linking dotfiles"
     "$DOTFILEDIR/create-dotfiles-symlinks.sh"
   fi
@@ -216,8 +223,9 @@ link_dotfiles() {
 
 # GDM's login screen is gnome-shell on Wayland, running as its own user: it
 # never sees xorg.conf.d or `mouse-tweak --apply`, only its dconf profile. Give it
-# the same cursor and mouse speed as the sessions, from mouse-tweak's
-# settings.ini (read through the link, so this runs after link_dotfiles).
+# the same mouse speed as the sessions, from mouse-tweak's settings.ini, and the
+# desktop theme's cursor (both read through links, so this runs after
+# link_dotfiles).
 # system/common/etc/dconf/profile/gdm is what makes GDM read this database.
 configure_gdm_mouse() {
   local dest=/etc/dconf/db/gdm.d/90-mouse-tweak keyfile
@@ -226,7 +234,7 @@ configure_gdm_mouse() {
     return 0
   fi
   if [[ "$keyfile" != "$(cat "$dest" 2>/dev/null)" ]]; then
-    log "GDM: mouse and cursor from mouse-tweak/settings.ini"
+    log "GDM: mouse speed (mouse-tweak) and the theme's cursor"
     if $DRY_RUN; then
       printf '    would run: sudo tee %s (mouse-tweak --gdm-keyfile) && sudo dconf update\n' "$dest"
       return

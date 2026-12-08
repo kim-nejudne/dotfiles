@@ -3,14 +3,6 @@
 -- API reference: https://wiki.hypr.land and /usr/share/hypr/stubs/hl.meta.lua
 -- (hypr/.luarc.json points lua-language-server at those stubs for Neovim).
 
-------------------------------
--- COLOURS (Tokyo Night, same palette as i3/config)
-------------------------------
-local blue = "rgb(7aa2f7)"
-local bg = "rgb(1f2335)"
-local fg = "rgb(c0caf5)"
-local blue_purple = { colors = { "rgba(7aa2f7ff)", "rgba(bb9af7ff)" }, angle = 45 }
-
 local mod = "SUPER"
 local scripts = "~/.config/hypr/scripts"
 -- rofi with a translucent overlay theme so the layer blur shows through
@@ -26,35 +18,8 @@ end
 ------------------------------
 -- ENVIRONMENT
 ------------------------------
--- Cursor theme and size come from mouse-tweak's settings, shared with i3; its
--- GUI changes them (run `mouse-tweak`, or "Mouse & Cursor" in rofi). This only
--- sets the environment apps start with; `mouse-tweak --apply` (autostart,
--- below) sets the rest.
-local cursor_theme, cursor_size = "Vimix-cursors", "48"
-local mouse_tweak_ini = io.open(os.getenv("HOME") .. "/.config/mouse-tweak/settings.ini")
-if mouse_tweak_ini then
-	local section
-	for line in mouse_tweak_ini:lines() do
-		section = line:match("^%s*%[(.-)%]%s*$") or section
-		local key, value = line:match("^%s*([%w_]+)%s*=%s*(.-)%s*$")
-		if section == "cursor" and key == "theme" then
-			cursor_theme = value
-		elseif section == "cursor" and key == "size" then
-			cursor_size = value
-		end
-	end
-	mouse_tweak_ini:close()
-end
--- a theme can name its own cursor (bin/theme; mouse-tweak --apply reads it too)
-local theme_dir = os.getenv("HOME") .. "/.local/state/theme/current"
-local theme_cursor = io.open(theme_dir .. "/cursor")
-if theme_cursor then
-	cursor_theme = theme_cursor:read("l") or cursor_theme
-	theme_cursor:close()
-end
-hl.env("XCURSOR_THEME", cursor_theme)
-hl.env("XCURSOR_SIZE", cursor_size)
-hl.env("HYPRCURSOR_SIZE", cursor_size)
+-- The cursor (XCURSOR_THEME/SIZE) is part of the desktop theme: its
+-- generated hyprland.lua, loaded at the end, sets it.
 -- Native Wayland for Electron (Slack, Discord) and Qt apps
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
@@ -72,70 +37,18 @@ hl.config({
 		follow_mouse = 1,
 	},
 
+	-- gaps, borders and their colours come from the theme (THEME, below)
 	general = {
-		-- gaps_in pads each side of a window, so windows sit 12 px apart as with
-		-- i3's `gaps inner 12`; screen edges get 16 (i3's inner 12 + outer 4).
-		gaps_in = 16,
-		gaps_out = 32,
-
-		-- i3 used `border pixel 8`; 3 suits the rounded, animated gradient.
-		border_size = 4,
-		col = {
-			active_border = blue_purple,
-			inactive_border = bg,
-		},
-
 		resize_on_border = true,
 		layout = "dwindle",
 	},
 
+	-- rounding, opacity, shadow, blur, glow: the theme
 	decoration = {
-		-- corner radius from picom.conf
-		rounding = 12,
-		rounding_power = 2,
-
-		active_opacity = 1.0,
-		inactive_opacity = 1.0,
-		dim_inactive = false,
-		dim_strength = 0.05,
-
-		-- macOS style: a wide, soft, neutral shadow dropped below the window,
-		-- deep on the focused window and faint on the rest
-		shadow = {
-			enabled = true,
-			range = 56,
-			render_power = 2,
-			offset = { 0, 20 },
-			color = "rgba(0000008c)",
-			color_inactive = "rgba(00000047)",
-		},
-
-		-- roughly picom's dual_kawase at strength 12
 		blur = {
-			enabled = true,
-			size = 8,
-			passes = 3,
-			vibrancy = 0.17,
 			new_optimizations = true,
 			popups = true,
 		},
-
-		-- soft blue halo around the focused window
-		glow = {
-			enabled = true,
-			range = 10,
-			render_power = 3,
-			color = "rgba(7aa2f755)",
-			color_inactive = "rgba(00000000)",
-		},
-
-		motion_blur = {
-			enabled = true,
-		},
-	},
-
-	animations = {
-		enabled = true,
 	},
 
 	------------------------------
@@ -153,32 +66,13 @@ hl.config({
 	group = {
 		-- new windows join a focused tab group, like opening in an i3 tabbed container
 		auto_group = true,
-		col = {
-			border_active = blue_purple,
-			border_inactive = bg,
-		},
-
-		groupbar = {
-			font_family = "Fira Code",
-			font_size = 11,
-			height = 20,
-			gradients = true,
-			rounding = 6,
-			-- focused tab: blue with dark text, like i3bar's focused workspace
-			col = {
-				active = blue,
-				inactive = "rgba(1f2335cc)",
-			},
-			text_color = bg,
-			text_color_inactive = fg,
-		},
+		-- tab bar colours and font: the theme
 	},
 
 	misc = {
 		disable_hyprland_logo = true,
 		force_default_wallpaper = 0,
-		-- the letterbox colour of the old feh line; shows before the wallpaper loads
-		background_color = "rgb(171718)",
+		-- background_color (shows before the wallpaper loads): the theme
 		key_press_enables_dpms = true,
 	},
 
@@ -189,26 +83,6 @@ hl.config({
 		movefocus_cycles_groupfirst = true,
 	},
 })
-
-------------------------------
--- ANIMATIONS
-------------------------------
-hl.curve("easeOutQuint", { type = "bezier", points = { { 0.23, 1 }, { 0.32, 1 } } })
-hl.curve("overshot", { type = "bezier", points = { { 0.05, 0.9 }, { 0.1, 1.05 } } })
-hl.curve("linear", { type = "bezier", points = { { 0, 0 }, { 1, 1 } } })
-hl.curve("quick", { type = "bezier", points = { { 0.15, 0 }, { 0.1, 1 } } })
-
-hl.animation({ leaf = "global", enabled = true, speed = 10, bezier = "default" })
-hl.animation({ leaf = "windowsIn", enabled = true, speed = 4.5, bezier = "overshot", style = "popin 80%" })
-hl.animation({ leaf = "windowsOut", enabled = true, speed = 2, bezier = "linear", style = "popin 80%" })
-hl.animation({ leaf = "windowsMove", enabled = true, speed = 4.5, bezier = "easeOutQuint" })
-hl.animation({ leaf = "border", enabled = true, speed = 5, bezier = "easeOutQuint" })
--- slowly rotating gradient border
-hl.animation({ leaf = "borderangle", enabled = true, speed = 100, bezier = "linear", style = "loop" })
-hl.animation({ leaf = "fade", enabled = true, speed = 3, bezier = "quick" })
-hl.animation({ leaf = "layersIn", enabled = true, speed = 3, bezier = "easeOutQuint", style = "fade" })
-hl.animation({ leaf = "layersOut", enabled = true, speed = 1.5, bezier = "linear", style = "fade" })
-hl.animation({ leaf = "workspaces", enabled = true, speed = 3.5, bezier = "easeOutQuint", style = "slidefade 20%" })
 
 ------------------------------
 -- KEY BINDS (same keys as i3/config)
@@ -552,13 +426,19 @@ end)
 ------------------------------
 -- THEME
 ------------------------------
--- Everything above is Tokyo Night. bin/theme points ~/.local/state/theme/current
--- at themes/<name>/; a theme with a hyprland.lua overrides the look from there.
-local theme_file = theme_dir .. "/hyprland.lua"
-local theme_handle = io.open(theme_file)
-if theme_handle then
-	theme_handle:close()
-	dofile(theme_file)
+-- The look (colours, borders, gaps, rounding, shadow, blur, animations, tab
+-- bar, cursor) is the desktop theme's: bin/theme generates
+-- themes/<name>/hyprland.lua from its theme.toml and points
+-- ~/.local/state/theme/current at the folder. host/ holds this machine's
+-- overrides of it, when the theme has any ([host.<uname -n>] in theme.toml).
+local theme_state = os.getenv("HOME") .. "/.local/state/theme/"
+for _, layer in ipairs({ "current", "host" }) do
+	local file = theme_state .. layer .. "/hyprland.lua"
+	local handle = io.open(file)
+	if handle then
+		handle:close()
+		dofile(file)
+	end
 end
 
 ------------------------------

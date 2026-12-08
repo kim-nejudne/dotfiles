@@ -1,0 +1,178 @@
+# Phosphor: the desktop theme bin/theme and Theme settings build from.
+# Values not listed take the defaults in lib/themekit/schema.py.
+
+[theme]
+name = "Phosphor"
+notes = "Green monochrome CRT: #33ff33 on #000c00, red only for alerts, square and opaque, no animations."
+
+[palette]
+bg = "#000c00"  # Background
+bg_dark = "#000c00"  # Darker background
+bg_alt = "#000c00"  # Window background
+surface = "#0a3a0a"  # Surface
+border = "#1f991f"  # Border
+fg = "#33ff33"  # Text
+fg_dim = "#1f991f"  # Dim text
+muted = "#1f991f"  # Muted text
+accent = "#33ff33"  # Accent
+accent2 = "#33ff33"  # Second accent
+on_accent = "#000c00"  # Text on accent
+red = "#ff3333"  # Red
+red_light = "#ff6666"  # Light red
+orange = "#a0ffa0"  # Orange
+yellow = "#a0ffa0"  # Yellow
+green = "#33ff33"  # Green
+teal = "#33ff33"  # Teal
+cyan = "#7fff7f"  # Cyan
+blue = "#1f991f"  # Blue
+purple = "#66ff66"  # Purple
+
+[fonts]
+ui = "3270 Nerd Font"  # Interface font
+mono = "3270 Nerd Font Mono"  # Monospace font
+
+[hypr]
+border_size = 2  # Border width
+border_active = "@accent"  # Focused border
+border_inactive = "@border"  # Unfocused border
+rounding = 0  # Corner radius
+shadow = false  # Shadow
+blur = false  # Blur
+glow = false  # Glow around the focused window
+motion_blur = false  # Motion blur
+groupbar_gradients = false  # Filled tabs
+groupbar_rounding = 0  # Tab corner radius
+groupbar_inactive = "@bg"  # Other tabs
+
+[anim]
+enabled = false  # Animations
+
+[gtk]
+theme = "generated"  # GTK3 theme
+generated_name = "Phosphor"  # Generated GTK3 theme's name
+icon_theme = "cathode-phosphor"  # Icon theme
+font = "3270 Nerd Font Propo 11"  # GTK font
+
+[cursor]
+theme = "Chicago95_Cursor_White"  # Cursor theme
+
+[nvim]
+colorscheme = "phosphor"  # Neovim colorscheme
+
+[wallpaper]
+mode = "solid"  # Wallpaper
+
+[ironbar]
+font_size = 15  # Bar font size
+border_width = 2  # Bar border width
+radius = 0  # Bar corner radius
+transitions = false  # Hover transitions
+button_radius = 0  # Button corner radius
+hover = "@surface"  # Button hover
+mode_radius = 0  # Mode indicator radius
+mode_bg = "@accent"  # Mode indicator
+network_icon = "@fg"  # Network icon
+cpu_icon = "@fg"  # CPU icon
+memory_icon = "@fg"  # Memory icon
+disk_icon = "@fg"  # Disk icon
+audio_icon = "@fg"  # Volume icon
+clock_icon = "@fg"  # Clock icon
+count_radius = 0  # Unread badge radius
+popup_border_width = 2  # Popup border width
+popup_border = "@accent"  # Popup border
+calendar_clock = "@yellow"  # Calendar clock
+
+[rofi]
+font = "3270 Nerd Font Mono 14"  # Menu font
+bg = "@bg"  # Menu background
+bg_var = "@bg"  # Background variable
+inner_bg = "@bg"  # Input and list background
+border_width = 2  # Menu border width
+border = "@accent"  # Menu border
+radius = 0  # Menu corner radius
+inner_radius = 0  # Input and list corner radius
+message = "@muted"  # Hint text
+list_selected = "@surface"  # Shortcut list selected row
+cat_apps = "@fg"  # Shortcuts: apps
+cat_windows = "@yellow"  # Shortcuts: windows
+cat_workspaces = "@fg"  # Shortcuts: workspaces
+cat_media = "@yellow"  # Shortcuts: media
+
+[swaync]
+cc_bg = "@bg"  # Panel background
+border = "@border"  # Border
+bg_alpha = 1  # Notification opacity
+bg_focus = "@surface"  # Focus
+close_bg = "@surface"  # Close button
+close_hover = "@red"  # Close button hover
+border_width = 2  # Border width
+radius = 0  # Corner radius
+shadow = false  # Shadow
+transitions = false  # Transitions
+font_size_body = 15  # Body size
+font_size_summary = 16  # Summary size
+critical_width = 2  # Critical frame width
+
+[swayosd]
+font = "@fonts.ui"  # Popup font
+radius = 0  # Corner radius
+bar_radius = 0  # Bar corner radius
+border = "@accent"  # Border
+border_width = 2  # Border width
+bg = "@bg"  # Background
+trough = "@surface"  # Bar background
+
+[wlogout]
+icons = "custom"  # Icons
+backdrop = "@bg"  # Backdrop
+radius = 0  # Button corner radius
+border = "@border"  # Button border
+bg = "@bg"  # Button background
+font_size = 20  # Button text size
+transitions = false  # Transitions
+focus_bg = "@surface"  # Focused background
+shutdown_fg = "@red"  # Shutdown text
+shutdown_bg = "#3a0a0a"  # Shutdown focused background
+icon_lock = "/usr/share/icons/cathode-phosphor/256x256/categories/system-lock-screen.png"  # Lock image
+icon_logout = "/usr/share/icons/cathode-phosphor/256x256/actions/system-log-out.png"  # Logout image
+icon_suspend = "/usr/share/icons/cathode-phosphor/256x256/categories/gnome-power-manager.png"  # Suspend image
+icon_reboot = "/usr/share/icons/cathode-phosphor/256x256/actions/system-reboot.png"  # Reboot image
+icon_shutdown = "/usr/share/icons/cathode-phosphor/256x256/actions/system-shutdown.png"  # Shutdown image
+
+[hyprlock]
+blur_passes = 0  # Background blur passes
+brightness = 0.0  # Background brightness
+inner = "@bg"  # Field
+outer = "@accent"  # Field ring
+check = "@yellow"  # Checking
+fail = "@red"  # Wrong password
+
+[term]
+font_size = 16.0  # Terminal font size
+selection_bg = "@surface"  # Selection
+black = "#051a05"  # Black
+white = "@fg"  # White
+bright_black = "@muted"  # Bright black
+bright_red = "@red_light"  # Bright red
+bright_green = "#66ff66"  # Bright green
+bright_yellow = "#c8ffc8"  # Bright yellow
+bright_blue = "#33cc33"  # Bright blue
+bright_magenta = "#88ff88"  # Bright magenta
+bright_cyan = "#a0ffa0"  # Bright cyan
+bright_white = "#a0ffa0"  # Bright white
+color17 = "@red"  # Colour 17
+
+[tmux]
+popup_lines = "single"  # tmux popup border style
+
+[gtk_colors]
+accent_bg_color = "@border"  # Accent bg color
+success_bg_color = "@border"  # Success bg color
+sidebar_bg_color = "#051a05"  # Sidebar bg color
+sidebar_backdrop_color = "#051a05"  # Sidebar backdrop color
+secondary_sidebar_bg_color = "#051a05"  # Secondary sidebar bg color
+secondary_sidebar_backdrop_color = "#051a05"  # Secondary sidebar backdrop color
+card_bg_color = "#051a05"  # Card bg color
+dialog_bg_color = "@bg"  # Dialog bg color
+popover_bg_color = "@bg"  # Popover bg color
+thumbnail_bg_color = "#051a05"  # Thumbnail bg color

@@ -43,13 +43,16 @@ DRUN_CACHE = Path(os.environ.get("XDG_CACHE_HOME", HOME / ".cache")) / "rofi3.dr
 
 
 def theme_accent(default):
-    """The current desktop theme's accent (bin/theme, themes/<name>/rofi.env)."""
-    try:
-        for line in (HOME / ".local/state/theme/current/rofi.env").read_text().splitlines():
+    """The desktop theme's accent (bin/theme, themes/<name>/rofi.env; this
+    machine's host/ layer first)."""
+    for layer in ("host", "current"):
+        try:
+            text = (HOME / f".local/state/theme/{layer}/rofi.env").read_text()
+        except OSError:
+            continue
+        for line in text.splitlines():
             if line.startswith("accent="):
                 return line.split("=", 1)[1].strip("\"'")
-    except OSError:
-        pass
     return default
 
 

@@ -1,19 +1,9 @@
 /* swayosd: the volume and media popup in Hyprland (i3 uses the dunst-based
-   i3/scripts/volume-osd instead). Tokyo Night, translucent for the layer blur. */
-
-window#osd {
-  border-radius: 999px;
-  border: 1px solid rgba(122, 162, 247, 0.35);
-  background: rgba(31, 35, 53, 0.8);
-}
+   i3/scripts/volume-osd instead). Layout only: colours, borders, corners and
+   the font come from the desktop theme (bin/theme), imported at the end. */
 
 window#osd #container {
   margin: 16px;
-}
-
-window#osd image,
-window#osd label {
-  color: #c0caf5;
 }
 
 window#osd progressbar:disabled,
@@ -24,7 +14,6 @@ window#osd image:disabled {
 window#osd progressbar,
 window#osd segmentedprogress {
   min-height: 6px;
-  border-radius: 999px;
   background: transparent;
   border: none;
 }
@@ -34,7 +23,6 @@ window#osd segment {
   min-height: inherit;
   border-radius: inherit;
   border: none;
-  background: rgba(192, 202, 245, 0.2);
 }
 
 window#osd progress,
@@ -42,7 +30,6 @@ window#osd segment.active {
   min-height: inherit;
   border-radius: inherit;
   border: none;
-  background: #7aa2f7;
 }
 
 window#osd segment {
@@ -53,5 +40,6 @@ window#osd segment:first-child {
   margin-left: 0;
 }
 
-/* the current theme's overrides (bin/theme, themes/<name>/swayosd.css) */
+/* the desktop theme, then this machine's overrides of it */
 @import url("file:///home/kim/.local/state/theme/current/swayosd.css");
+@import url("file:///home/kim/.local/state/theme/host/swayosd.css");

@@ -1,36 +1,9 @@
-/* SwayNC: Tokyo Night. The default theme is built on the variables below, so
-   this imports it and only swaps the colours, fonts and radius. The
-   backgrounds are translucent so Hyprland's layer blur shows through. */
+/* SwayNC: the default theme is built on CSS variables, so this imports it
+   and the desktop theme (bin/theme, themes/<name>/swaync.css, generated from
+   its theme.toml) sets them: colours, fonts, radius, the critical frame. */
 
 @import url("file:///etc/xdg/swaync/style.css");
 
-:root {
-  --cc-bg: rgba(31, 35, 53, 0.78);
-  --noti-border-color: rgba(122, 162, 247, 0.35);
-  --noti-bg: 31, 35, 53;
-  --noti-bg-alpha: 0.85;
-  --noti-bg-darker: rgb(26, 27, 38);
-  --noti-bg-hover: rgb(41, 46, 66);
-  --noti-bg-focus: rgba(122, 162, 247, 0.15);
-  --noti-close-bg: rgba(192, 202, 245, 0.1);
-  --noti-close-bg-hover: rgba(247, 118, 142, 0.6);
-  --text-color: rgb(192, 202, 245);
-  --text-color-disabled: rgb(86, 95, 137);
-  --bg-selected: rgb(122, 162, 247);
-  --border-radius: 12px;
-  --font-size-body: 13px;
-  --font-size-summary: 14px;
-}
-
-* {
-  font-family: "FiraCode Nerd Font", "Fira Code", sans-serif;
-}
-
-/* critical notifications (dunst's urgency_critical): red frame, never time out */
-.notification-row .notification-background .notification.critical,
-.notification-group.critical {
-  border: 1px solid #f7768e;
-}
-
-/* the current theme's overrides (bin/theme, themes/<name>/swaync.css) */
+/* the desktop theme, then this machine's overrides of it */
 @import url("file:///home/kim/.local/state/theme/current/swaync.css");
+@import url("file:///home/kim/.local/state/theme/host/swaync.css");

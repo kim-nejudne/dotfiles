@@ -1,0 +1,186 @@
+# Vimix: the desktop theme bin/theme and Theme settings build from.
+# Values not listed take the defaults in lib/themekit/schema.py.
+
+[theme]
+name = "Vimix"
+notes = "The flat Material look of the Vimix-dark-doder GTK theme carried everywhere. Tab-group text and the empty-desktop colour are still Tokyo Night's."
+
+[palette]
+bg = "#292b2e"  # Background
+bg_dark = "#202124"  # Darker background
+bg_alt = "#292b2e"  # Window background
+surface = "#333539"  # Surface
+border = "rgba(255, 255, 255, 0.12)"  # Border
+fg = "#e8eaed"  # Text
+fg_dim = "#bdc1c6"  # Dim text
+muted = "#9aa0a6"  # Muted text
+accent = "#4285f4"  # Accent
+accent2 = "#8ab4f8"  # Second accent
+on_accent = "#ffffff"  # Text on accent
+red = "#f28b82"  # Red
+red_light = "#f6aea9"  # Light red
+orange = "#fcad70"  # Orange
+yellow = "#fdd663"  # Yellow
+green = "#81c995"  # Green
+teal = "#78d9ec"  # Teal
+cyan = "#78d9ec"  # Cyan
+blue = "#8ab4f8"  # Blue
+purple = "#c58af9"  # Purple
+
+[fonts]
+ui = "Roboto"  # Interface font
+mono = "RobotoMono Nerd Font Mono"  # Monospace font
+
+[hypr]
+border_size = 2  # Border width
+border_active = "@accent"  # Focused border
+border_inactive = "@surface"  # Unfocused border
+rounding = 6  # Corner radius
+dim_inactive = true  # Dim unfocused windows
+dim_strength = 0.08  # Dim strength
+blur = false  # Blur
+glow = false  # Glow around the focused window
+motion_blur = false  # Motion blur
+background = "#171718"  # Empty desktop colour
+groupbar_gradients = false  # Filled tabs
+groupbar_inactive = "@surface"  # Other tabs
+groupbar_text = "#1f2335"  # Focused tab text
+groupbar_text_inactive = "#c0caf5"  # Other tab text
+
+[anim.curves]
+emphasized = [0.2, 0, 0, 1]
+
+[anim.leaves.global]
+speed = 7
+curve = "emphasized"
+
+[anim.leaves.windowsIn]
+speed = 3
+curve = "emphasized"
+style = "popin 90%"
+
+[anim.leaves.windowsOut]
+speed = 1.5
+curve = "emphasized"
+style = "popin 90%"
+
+[anim.leaves.windowsMove]
+speed = 3
+curve = "emphasized"
+
+[anim.leaves.border]
+speed = 3
+curve = "emphasized"
+
+[anim.leaves.borderangle]
+enabled = false
+
+[anim.leaves.fade]
+speed = 2
+curve = "emphasized"
+
+[anim.leaves.layersIn]
+speed = 2
+curve = "emphasized"
+
+[anim.leaves.layersOut]
+speed = 1
+curve = "emphasized"
+
+[anim.leaves.workspaces]
+speed = 2.5
+curve = "emphasized"
+style = "slidefade 15%"
+
+[gtk]
+theme = "Vimix-dark-doder"  # GTK3 theme
+icon_theme = "Vimix"  # Icon theme
+font = "Roboto 10"  # GTK font
+
+[nvim]
+colorscheme = "vimix"  # Neovim colorscheme
+
+[ironbar]
+font = "Roboto, RobotoMono Nerd Font Propo"  # Bar font
+radius = 6  # Bar corner radius
+button_radius = 4  # Button corner radius
+hover = "@surface"  # Button hover
+ws_fg = "@fg_dim"  # Workspace text
+ws_urgent_bg = "@red"  # Urgent workspace
+ws_urgent_fg = "@bg"  # Urgent workspace text
+mode_radius = 4  # Mode indicator radius
+mode_bg = "@accent"  # Mode indicator
+notifications = "dot"  # Unread notifications
+count_bg = "@accent"  # Unread badge
+calendar_clock = "@blue"  # Calendar clock
+
+[rofi]
+font = "Roboto 12"  # Menu font
+bg = "@bg"  # Menu background
+bg_var = "@bg"  # Background variable
+fg = "@fg"  # Row text
+inner_bg = "@bg"  # Input and list background
+border_width = 1  # Menu border width
+radius = 6  # Menu corner radius
+input = "@blue"  # Input text
+row_radius = 4  # Row corner radius
+row_padding = 4  # Row padding
+message = "@muted"  # Hint text
+list_selected = "@accent/0.25"  # Shortcut list selected row
+
+[swaync]
+radius = 6  # Corner radius
+cc_bg = "@bg"  # Panel background
+border = "@border"  # Border
+bg = "@surface"  # Notification background
+bg_alpha = 1  # Notification opacity
+bg_darker = "@bg"  # Darker background
+bg_hover = "#3c3e42"  # Hover
+bg_focus = "@accent/0.2"  # Focus
+
+[swayosd]
+font = "@fonts.ui"  # Popup font
+border = "@border"  # Border
+bg = "@bg"  # Background
+trough = "#3c4043"  # Bar background
+
+[wlogout]
+icons = "line"  # Icons
+fg = "@fg_dim"  # Button text
+backdrop = "@bg_dark/0.9"  # Backdrop
+radius = 6  # Button corner radius
+border_width = 1  # Button border width
+border = "@border"  # Button border
+bg = "@bg"  # Button background
+icon_size = 20  # Icon size (%)
+focus_bg = "@surface"  # Focused background
+shutdown_bg = "@surface"  # Shutdown focused background
+
+[hyprlock]
+show_user = true  # Show user name
+inner = "@surface"  # Field
+outer = "@accent"  # Field ring
+check = "@yellow"  # Checking
+fail = "@red"  # Wrong password
+
+[term]
+padding = 12  # Padding
+cursor_text = "@bg_alt"  # Text under cursor
+selection_bg = "#3c4a63"  # Selection
+selection_text = "@fg"  # Selection text
+black = "@surface"  # Black
+bright_black = "#5f6368"  # Bright black
+bright_red = "@red_light"  # Bright red
+bright_green = "#a8dab5"  # Bright green
+bright_yellow = "#fde293"  # Bright yellow
+bright_blue = "#aecbfa"  # Bright blue
+bright_magenta = "#d7aefb"  # Bright magenta
+bright_cyan = "#a1e4f2"  # Bright cyan
+bright_white = "#ffffff"  # Bright white
+color17 = "#ee675c"  # Colour 17
+
+[tmux]
+status_fg = "@blue"  # tmux status text
+
+[gtk_colors]
+view_bg_color = "@surface"  # View bg color

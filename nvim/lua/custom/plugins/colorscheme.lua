@@ -24,9 +24,22 @@ return {
       end,
     })
     -- The desktop theme names the colorscheme: bin/theme in the dotfiles links
-    -- ~/.local/state/theme/current to themes/<name> (tokyonight, or colors/phosphor.lua).
-    local link = vim.uv.fs_readlink(vim.fn.expand '~/.local/state/theme/current')
-    if not (link and pcall(vim.cmd.colorscheme, vim.fs.basename(link))) then
+    -- ~/.local/state/theme/current to themes/<name>, whose `nvim` file holds it
+    -- (this machine's host/ layer first). Older themes without one: the folder name.
+    local scheme
+    for _, layer in ipairs { 'host', 'current' } do
+      local f = io.open(vim.fn.expand('~/.local/state/theme/' .. layer .. '/nvim'))
+      if f then
+        scheme = vim.trim(f:read '*a')
+        f:close()
+        break
+      end
+    end
+    if not scheme then
+      local link = vim.uv.fs_readlink(vim.fn.expand '~/.local/state/theme/current')
+      scheme = link and vim.fs.basename(link)
+    end
+    if not (scheme and pcall(vim.cmd.colorscheme, scheme)) then
       vim.cmd.colorscheme 'tokyonight'
     end
     -- vim.cmd.colorscheme 'monokai-pro'

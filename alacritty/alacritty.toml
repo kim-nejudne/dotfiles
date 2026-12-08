@@ -1,8 +1,8 @@
-# Colours and font come from the current theme (bin/theme, themes/<name>/),
-# through a link outside the repo; bin/theme touches this file to reload
-# open windows.
+# Colours, font and padding come from the desktop theme (bin/theme,
+# themes/<name>/), then this machine's overrides of it, through links outside
+# the repo; bin/theme touches this file to reload open windows.
 [general]
-import = ["~/.local/state/theme/current/alacritty.toml"]
+import = ["~/.local/state/theme/current/alacritty.toml", "~/.local/state/theme/host/alacritty.toml"]
 
 [[keyboard.bindings]]
 key = "Enter"
