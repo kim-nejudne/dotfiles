@@ -68,8 +68,8 @@ hl.config({
 	general = {
 		-- gaps_in pads each side of a window, so windows sit 12 px apart as with
 		-- i3's `gaps inner 12`; screen edges get 16 (i3's inner 12 + outer 4).
-		gaps_in = 6,
-		gaps_out = 16,
+		gaps_in = 16,
+		gaps_out = 32,
 
 		-- i3 used `border pixel 8`; 3 suits the rounded, animated gradient.
 		border_size = 4,
@@ -269,7 +269,11 @@ hl.bind(mod .. " + E", function()
 end, { description = "Windows: tabs off, or flip split" })
 
 -- toggle tiling / floating
-hl.bind(mod .. " + SHIFT + space", hl.dsp.window.float({ action = "toggle" }), { description = "Windows: float on/off" })
+hl.bind(
+	mod .. " + SHIFT + space",
+	hl.dsp.window.float({ action = "toggle" }),
+	{ description = "Windows: float on/off" }
+)
 -- change focus between tiling / floating windows (i3's focus mode_toggle)
 hl.bind(mod .. " + space", function()
 	local win = hl.get_active_window()
@@ -292,7 +296,11 @@ for i = 1, 10 do
 end
 
 -- toggle between current and previously focused workspace
-hl.bind(mod .. " + grave", hl.dsp.focus({ workspace = "previous" }), { description = "Workspaces: last used workspace" })
+hl.bind(
+	mod .. " + grave",
+	hl.dsp.focus({ workspace = "previous" }),
+	{ description = "Workspaces: last used workspace" }
+)
 
 -- go to next or previous workspace
 hl.bind(mod .. " + CTRL + L", hl.dsp.focus({ workspace = "e+1" }), { description = "Workspaces: next workspace" })
@@ -370,7 +378,11 @@ exec(mod .. " + SHIFT + M", "alacritty -e yazi", { description = "Apps: file man
 
 -- alt tab & alt shift tab (wraps around, like i3's focus wrapping)
 hl.bind(mod .. " + Tab", hl.dsp.window.cycle_next(), { description = "Windows: next window" })
-hl.bind(mod .. " + SHIFT + Tab", hl.dsp.window.cycle_next({ next = false }), { description = "Windows: previous window" })
+hl.bind(
+	mod .. " + SHIFT + Tab",
+	hl.dsp.window.cycle_next({ next = false }),
+	{ description = "Windows: previous window" }
+)
 
 -- screenshot: select a region / reuse the last one, then annotate in satty
 exec(mod .. " + P", scripts .. "/screenshot region", { description = "Apps: screenshot region" })
@@ -398,11 +410,7 @@ exec(
 exec(mod .. " + SHIFT + minus", osd .. " --output-volume mute-toggle", { description = "Media: mute" })
 
 -- pick the audio output by number (bin/audio-out)
-exec(
-	mod .. " + A",
-	"~/.local/bin/audio-out -theme ~/.config/rofi/glass.rasi",
-	{ description = "Media: audio output" }
-)
+exec(mod .. " + A", "~/.local/bin/audio-out -theme ~/.config/rofi/glass.rasi", { description = "Media: audio output" })
 
 -- media keys
 local playerctl = "swayosd-client --playerctl "
@@ -441,7 +449,9 @@ exec(mod .. " + SHIFT + W", "waypaper", { description = "Apps: wallpaper" })
 -- small tools and dialogs float, centred
 hl.window_rule({
 	name = "float-tools",
-	match = { class = "^(org.pulseaudio.pavucontrol|nwg-look|waypaper|polkit-gnome-authentication-agent-1|snippets-edit)$" },
+	match = {
+		class = "^(org.pulseaudio.pavucontrol|nwg-look|waypaper|polkit-gnome-authentication-agent-1|snippets-edit)$",
+	},
 	float = true,
 	center = true,
 })
