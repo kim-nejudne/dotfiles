@@ -1,4 +1,4 @@
-# Hyprland session, next to i3 (kim-desktop only for now).
+# Hyprland session, next to i3.
 # One package per line, repo and AUR mixed. setup-hyprland-desktop.sh installs
 # these; on machines with a hypr/hosts/<host>.lua, setup.sh and pkg-drift read
 # this list too.
@@ -39,3 +39,20 @@ hyprsunset
 nwg-look
 playerctl
 wlogout                       # AUR
+
+# Phosphor desktop theme (bin/theme, themes/phosphor)
+adw-gtk-theme                     # GTK3 base, recoloured by themes/phosphor/gtk
+cathode-phosphor-icon-theme-git
+ttf-3270-nerd
+xcursor-chicago95-git
+yaru-icon-theme                   # fallback for icons cathode-phosphor lacks
+
+# Tokyo Night Storm desktop theme (bin/theme, themes/tokyonight-storm); its GTK3
+# base is adw-gtk-theme above. Indigo folders: sudo papirus-folders -C indigo --theme Papirus-Dark
+papirus-icon-theme
+papirus-folders
+
+# Vimix desktop theme (bin/theme, themes/vimix); GTK, icons and cursor are the
+# vimix-* packages in common.txt
+ttf-roboto                        # UI font
+ttf-roboto-mono-nerd              # Alacritty, keybinds popup

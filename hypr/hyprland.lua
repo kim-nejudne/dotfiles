@@ -445,6 +445,8 @@ exec(
 	{ description = "System: monitor off" }
 )
 exec(mod .. " + SHIFT + E", "wlogout --buttons-per-row 5", { description = "System: power menu" })
+-- pick the desktop theme by number (bin/theme, themes/)
+exec(mod .. " + SHIFT + T", "~/.local/bin/theme -theme ~/.config/rofi/glass.rasi", { description = "System: theme picker" })
 exec(
 	mod .. " + CTRL + V",
 	"cliphist list | " .. menu .. " -dmenu -p Clipboard | cliphist decode | wl-copy",

@@ -1,5 +1,5 @@
 #!/bin/bash
-# theme — switch the desktop theme ($mod+Shift+t in Hyprland on kim-desktop).
+# theme — switch the desktop theme ($mod+Shift+t in Hyprland).
 #
 # Usage: theme              pick one in rofi (arguments starting with - are
 #                           passed on to rofi; Hyprland adds its theme)
