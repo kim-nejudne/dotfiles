@@ -5,18 +5,17 @@
 export ZSH="$HOME/.oh-my-zsh"
 export PATH="$PATH:$HOME/.yarn/bin"
 export EDITOR="nvim"
-export GTK_THEME="Arc-Dark"
+# export GTK_THEME="Arc-Dark"
 export DROPLET="root@***REMOVED***"
 export DEPLOY_HOST="root@***REMOVED***"
-export PATH="$HOME/.cargo/bin:$PATH"
-
-if [ -d "$HOME/Documents/my-scripts" ]; then
-  export PATH="$HOME/Documents/my-scripts:$PATH"
-fi
 
 # Add ~/.local/bin to PATH if it exists
 if [ -d "$HOME/.local/bin" ]; then
   export PATH="$HOME/.local/bin:$PATH"
+fi
+
+if [ -e "$HOME/.local/bin" ]; then
+  source "$HOME/.local/bin"
 fi
 
 if [ -e /usr/bin/volta ]; then
@@ -27,8 +26,12 @@ if [ -e "$HOME/.volta/bin/bash-language-server" ]; then
   export PATH="$HOME/.volta/bin/bash-language-server:$PATH"
 fi
 
-if [ -e "$HOME/.local/bin" ]; then
-  source "$HOME/.local/bin"
+if [ -d "$HOME/.cargo/bin" ]; then
+  export PATH="$HOME/.cargo/bin:$PATH"
+fi
+
+if [ -d "$HOME/Documents/my-scripts" ]; then
+  export PATH="$HOME/Documents/my-scripts:$PATH"
 fi
 
 # Set name of the theme to load --- if set to "random", it will
@@ -137,13 +140,13 @@ export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
 
 # pacman/yay stuff
-alias i="sudo pacman -S"
-alias q="sudo pacman -Ss"
-alias u="sudo pacman -R"
-alias update="yay -Syu"
+# alias i="sudo pacman -S"
+# alias q="sudo pacman -Ss"
+# alias u="sudo pacman -R"
+# alias update="yay -Syu"
 alias cleanup='sudo pacman -Rns $(pacman -Qtdq)'
-alias yi="yay -S"
-alias yq="yay -Ss"
+# alias yi="yay -S"
+# alias yq="yay -Ss"
 
 # Shortcuts
 alias vim="nvim"
@@ -169,11 +172,11 @@ alias api="cd $HOME/Documents/work/***REMOVED***/***REMOVED***-api/"
 alias poke="cd $HOME/Documents/personal-projects/poke-project/"
 
 # CLI tool aliases
-alias ls="exa"
-alias ll="exa -lg"
-alias lt="exa -T -L 2"
-alias llt="exa -lgT -L 2"
-alias cat="bat --theme OneHalfDark"
+# alias ls="exa"
+# alias ll="exa -lg"
+# alias lt="exa -T -L 2"
+# alias llt="exa -lgT -L 2"
+# alias cat="bat --theme TwoDark"
 
 alias tarot="evince $HOME/Downloads/rainymoons_tarot.pdf"
 alias cups="firefox http://localhost:631"
