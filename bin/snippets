@@ -51,15 +51,20 @@ for i in "${!snippets[@]}"; do
 done
 
 mesg="Ctrl+E: edit the snippets files"
+# rofi with -no-custom and no rows exits at once without showing anything, so
+# leave it off when there's nothing to list (typed text then fails the index
+# check below).
+no_custom=(-no-custom)
 if (( ${#snippets[@]} == 0 )); then
     mesg="No snippets yet. Ctrl+E: add some"
+    no_custom=()
 fi
 
 # Ctrl+E is rofi's kb-move-end by default; unbind that to free it (End is
 # kb-row-last, so it can't move there).
 status=0
 index=$({ (( ${#rows[@]} )) && printf '%s\n' "${rows[@]}"; true; } |
-    rofi -dmenu -p Snippets -markup-rows -no-custom -format i -i \
+    rofi -dmenu -p Snippets -markup-rows "${no_custom[@]}" -format i -i \
         -kb-move-end "" -kb-custom-11 Control+e \
         -mesg "$mesg" "${bindings[@]}" "$@") || status=$?
 
