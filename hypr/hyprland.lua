@@ -90,7 +90,7 @@ hl.config({
 	},
 
 	decoration = {
-		-- from picom.conf: corner-radius 12, shadow-radius 48 at 0.8 opacity
+		-- corner radius from picom.conf
 		rounding = 12,
 		rounding_power = 2,
 
@@ -99,12 +99,15 @@ hl.config({
 		dim_inactive = false,
 		dim_strength = 0.05,
 
+		-- macOS style: a wide, soft, neutral shadow dropped below the window,
+		-- deep on the focused window and faint on the rest
 		shadow = {
 			enabled = true,
-			range = 48,
-			render_power = 3,
-			offset = { 0, 12 },
-			color = "rgba(16161ecc)",
+			range = 56,
+			render_power = 2,
+			offset = { 0, 20 },
+			color = "rgba(0000008c)",
+			color_inactive = "rgba(00000047)",
 		},
 
 		-- roughly picom's dual_kawase at strength 12

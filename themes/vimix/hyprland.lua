@@ -19,7 +19,6 @@ hl.config({
 		-- the focused window stands out on the ultrawide, as in Storm
 		dim_inactive = true,
 		dim_strength = 0.08,
-		shadow = { color = "rgba(000000aa)" },
 		blur = { enabled = false },
 		glow = { enabled = false },
 		motion_blur = { enabled = false },
