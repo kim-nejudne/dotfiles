@@ -35,7 +35,6 @@ mono = "RobotoMono Nerd Font Mono"  # Monospace font
 border_size = 2  # Border width
 border_active = "@accent"  # Focused border
 border_inactive = "@surface"  # Unfocused border
-rounding = 6  # Corner radius
 dim_inactive = true  # Dim unfocused windows
 dim_strength = 0.08  # Dim strength
 blur = false  # Blur
