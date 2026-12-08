@@ -3,6 +3,8 @@
 # editing this file: `ironbar reload` ($mod+Shift+r).
 # Docs: https://github.com/JakeStanger/ironbar/wiki (this is v0.19).
 
+# named so `ironbar bar main …` (the audio-out label's click) can reach it
+name = "main"
 position = "top"
 height = 32
 margin.top = 6
@@ -76,24 +78,27 @@ name = "disk"
 format = ["{disk_free#Gi@/:1.0}G"]
 interval.disks = 60
 
-# The current output's label (bin/audio-out); left click picks the output.
+# The current output's label (bin/audio-out); left click opens the volume
+# module's mixer (slider and output picker), like clicking the percentage.
+# $mod+a is the rofi output picker.
 [[end]]
 type = "label"
 name = "audio-out-icon"
 label = "󰕾 "
-on_click_left = "~/.local/bin/audio-out -theme ~/.config/rofi/glass.rasi"
+on_click_left = "ironbar bar main toggle-popup volume"
 [[end]]
 type = "script"
 name = "audio-out"
 cmd = "\"$HOME/.local/bin/audio-out\" --label"
 interval = 2000
-on_click_left = "~/.local/bin/audio-out -theme ~/.config/rofi/glass.rasi"
+on_click_left = "ironbar bar main toggle-popup volume"
 
 # Left click opens ironbar's mixer (per-app volume); middle click pavucontrol;
 # right click mutes and scrolling changes volume by 2%, through swayosd.
 # The 󰕾 icon is on the audio-out label before it (audio-out-icon).
 [[end]]
 type = "volume"
+name = "volume"
 format = "{percentage}%"
 mute_format = "Muted"
 max_volume = 150
