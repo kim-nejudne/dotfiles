@@ -1,7 +1,7 @@
 /* Vimix: imported at the end of ironbar/style.css, so these win over the
    Tokyo Night rules with the same selectors. Flat and opaque like
-   Vimix-dark-doder; icons and values white and grey, blue only for the focused
-   workspace and the notification dot, red only for alerts. */
+   Vimix-dark-doder; blocks in Google's Material colours, the accent blue only
+   for the focused workspace and the notification dot, red only for alerts. */
 
 /* Propo: each icon as wide as it's drawn. The plain Nerd Font gives every
    icon one fixed cell, so the gap after an icon changed with its glyph. */
@@ -44,27 +44,17 @@ button:hover {
     color: #ffffff;
 }
 
-/* icons white, values grey; the clock white, the one block read most */
-#network-icon,
-#cpu-icon,
-#memory-icon,
-#disk-icon,
-#audio-out-icon,
-#battery-icon,
-#clock-icon,
-.clock {
-    color: #e8eaed;
-}
-
-#network,
-#cpu,
-#memory,
-#disk,
-#audio-out,
-.volume,
-#battery {
-    color: #bdc1c6;
-}
+/* each block in its Tokyo Night hue, taken from the Material 300 tones
+   (themes/vimix/alacritty.toml); disk in the lighter red so the power
+   button's red stays the alert */
+#network-icon,   #network { color: #81c995; }
+#cpu-icon,       #cpu     { color: #c58af9; }
+#memory-icon,    #memory  { color: #8ab4f8; }
+#disk-icon,      #disk    { color: #f6aea9; }
+#audio-out-icon, #audio-out,
+.volume                   { color: #78d9ec; }
+#battery-icon,   #battery { color: #e8eaed; }
+#clock-icon,     .clock   { color: #fdd663; }
 
 #power {
     color: #f28b82;
