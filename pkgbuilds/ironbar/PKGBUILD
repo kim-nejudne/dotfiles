@@ -37,7 +37,10 @@ optdepends=(
   'swaync: for notifications module'
   'ttf-font-nerd: for displaying text-based icons'
 )
-options=(!lto)
+# Local changes: no debug package (debug info roughly doubles rustc's memory),
+# and build() caps cargo's jobs at one per 2 GB of RAM; with 16 jobs on
+# kim-laptop's 7 GB, the OOM killer took rustc.
+options=(!lto !debug)
 source=(
   $pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz
   focused-workspace-not-urgent.patch
@@ -56,7 +59,10 @@ prepare() {
 build() {
   cd $pkgname-$pkgver
 
-  cargo build --frozen --release
+  local _jobs
+  _jobs=$(awk '/^MemTotal:/ { j = int($2 / 2097152); print (j < 1 ? 1 : j) }' /proc/meminfo)
+  (( _jobs < $(nproc) )) || _jobs=$(nproc)
+  cargo build --frozen --release --jobs "$_jobs"
 
   local _shell
   for _shell in bash fish zsh; do
