@@ -254,7 +254,8 @@ class FieldRow:
         in_host = self.key_in_host()
         self.hostbtn.set_active(in_host)
         overridden = in_host or t.is_set(key)
-        self.reset.set_visible(overridden)
+        # always shown, so the editors never shift; greyed out at the default
+        self.reset.set_sensitive(overridden)
         default = f.default
         sub = f.help
         if not overridden and default is not None:
