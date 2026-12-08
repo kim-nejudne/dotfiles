@@ -4,6 +4,7 @@
 
 node@22
 node@24
+node@26
 npm@11
 yarn@4
 yarn@1

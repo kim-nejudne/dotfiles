@@ -256,9 +256,10 @@ setup_node() {
     $DRY_RUN || warn "volta not installed; skipping packages/volta.txt"
     return 0
   fi
-  local have entry name
+  local have entry name last_node=""
   have=$(volta list all --format=plain 2>/dev/null | awk '{print $2}')
   while IFS= read -r entry; do
+    [[ $entry == node@* ]] && last_node=$entry
     name=${entry#@}          # scoped packages start with @
     if [[ $name == *@* ]]; then
       # versioned entry such as node@24: installed if some node@24.x.y is
@@ -269,6 +270,12 @@ setup_node() {
     log "volta install $entry"
     run volta install "$entry"
   done < <(read_list "$DOTFILEDIR/packages/volta.txt")
+  # An already-fetched node is skipped above, so make the last one listed the default here.
+  if [[ -n $last_node ]] &&
+    ! volta list node --format=plain 2>/dev/null | grep -q "^runtime ${last_node//./\\.}\..*(default)"; then
+    log "volta install $last_node (default)"
+    run volta install "$last_node"
+  fi
 }
 
 # Official installers for tools that aren't packaged. Installers like to append
