@@ -56,8 +56,6 @@ font = "3270 Nerd Font Propo 11"  # GTK font
 [cursor]
 theme = "Chicago95_Cursor_White"  # Cursor theme
 
-[nvim]
-colorscheme = "phosphor"  # Neovim colorscheme
 
 [wallpaper]
 mode = "solid"  # Wallpaper

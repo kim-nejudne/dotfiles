@@ -97,8 +97,6 @@ theme = "Vimix-dark-doder"  # GTK3 theme
 icon_theme = "Vimix"  # Icon theme
 font = "Roboto 10"  # GTK font
 
-[nvim]
-colorscheme = "vimix"  # Neovim colorscheme
 
 [ironbar]
 font = "Roboto, RobotoMono Nerd Font Propo"  # Bar font

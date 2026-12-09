@@ -220,7 +220,7 @@ F("gtk.papirus_folders", "str", None, "Papirus folder colour", FG, "Icons", null
 F("cursor.theme", "str", "Vimix-cursors", "Cursor theme", FG, "Cursor")
 F("cursor.size", "int", 48, "Cursor size", FG, "Cursor", min=16, max=128, step=8)
 F("nvim.colorscheme", "str", "generated", "Neovim colorscheme", FG, "Neovim",
-  help="An installed colorscheme, or “generated” (mini.hues, from the palette)")
+  help="An installed colorscheme, or “generated” (aether.nvim, from the palette and terminal colours)")
 
 # ------------------------------------------------------------ bar & friends --
 B = "Bar & Terminal"

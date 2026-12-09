@@ -17,6 +17,7 @@ from pathlib import Path
 
 from .color import Color, fmt_num
 from .model import THEMES, Theme
+from .palette import BLACK
 from .schema import BLOCKS, GTK_COLORS
 
 HOME = Path.home()
@@ -481,17 +482,30 @@ def nvim_scheme(t: Theme):
 def nvim_colors_lua(t: Theme):
     """nvim/colors/<id>.lua for a theme whose colorscheme is "generated"."""
     c = t.color
-    hues = {"red": "term.red", "orange": "term.color16", "yellow": "term.yellow", "green": "term.green",
-            "cyan": "term.cyan", "azure": "term.bright_blue", "blue": "term.blue", "purple": "term.magenta"}
+    fg, bright = c("term.fg"), c("term.bright_white")
+    orange = c("palette.orange")
+    # aether.nvim's palette roles (the ones Omarchy's colors.toml uses)
+    roles = {
+        "bg": c("term.bg"), "dark_bg": c("palette.bg_dark"),
+        "darker_bg": c("palette.bg_dark").mix(BLACK, 0.3), "lighter_bg": c("palette.surface"),
+        "fg": fg, "dark_fg": c("palette.fg_dim"), "light_fg": fg.mix(bright, 0.5), "bright_fg": bright,
+        "muted": c("palette.muted"), "accent": c("palette.accent"), "cursor": c("term.cursor"),
+        "selection": c("term.selection_bg") or c("palette.surface"),
+        "selection_foreground": c("term.selection_text") or fg,
+        "red": c("term.red"), "orange": orange, "yellow": c("term.yellow"), "green": c("term.green"),
+        "cyan": c("term.cyan"), "blue": c("term.blue"), "purple": c("term.magenta"),
+        "brown": orange.mix(BLACK, 0.5),
+        **{f"bright_{h}": c(f"term.bright_{a}") for h, a in
+           (("red", "red"), ("yellow", "yellow"), ("green", "green"), ("cyan", "cyan"),
+            ("blue", "blue"), ("purple", "magenta"))},
+    }
+    roles["background"], roles["foreground"] = roles["bg"], roles["fg"]
+    roles["selection_background"] = roles["selection"]
     lines = [f"-- {t.name}. {HEADER}\n",
-             "-- mini.hues builds the highlight groups (plugins included) from the\n",
-             "-- theme's terminal colours.\n",
-             "local hues = require 'mini.hues'\n",
-             f"local p = hues.make_palette {{ background = '{c('term.bg').hex6}', "
-             f"foreground = '{c('term.fg').hex6}', accent = 'blue' }}\n\n"]
-    lines += [f"p.{h} = '{c(k).hex6}'\n" for h, k in hues.items()]
-    lines.append(f"p.accent = '{c('palette.accent').hex6}'\n\nhues.apply_palette(p)\n")
-    lines.append(f"vim.g.colors_name = '{t.id}'\n")
+             "-- aether.nvim builds the highlight groups (plugins included) from these.\n",
+             f"require('aether').load {{\n  name = '{t.id}',\n  colors = {{\n"]
+    lines += [f"    {k} = '{v.hex6}',\n" for k, v in roles.items()]
+    lines.append("  },\n}\n")
     return "".join(lines)
 
 
