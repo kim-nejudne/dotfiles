@@ -34,7 +34,6 @@ efibootmgr
 engrampa
 epr-git
 epson-inkjet-printer-escpr
-evince
 exfatprogs
 eza
 fastfetch
@@ -104,6 +103,7 @@ nvtop
 onefetch
 openssh
 pamixer
+papers
 pavucontrol
 peek
 php
@@ -170,8 +170,6 @@ xss-lock
 xterm
 yay
 yazi
-zathura                     # pdf viewer (mimeapps.list)
-zathura-pdf-mupdf
 zoom
 zram-generator
 zsh
