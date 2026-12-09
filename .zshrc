@@ -169,7 +169,6 @@ alias react-packages="cd $HOME/Documents/***REMOVED***/react-packages"
 alias vendor="yarn ***REMOVED***-react-scripts vendor"
 alias mono="cd $HOME/Documents/work/***REMOVED***/***REMOVED***-mono/"
 alias api="cd $HOME/Documents/work/***REMOVED***/***REMOVED***-api/"
-alias poke="cd $HOME/Documents/personal-projects/poke-project/"
 
 # CLI tool aliases
 # alias ls="exa"
