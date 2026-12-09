@@ -22,7 +22,6 @@ chromium
 claude-desktop
 cups
 cups-filters
-cups-pdf
 dbeaver
 discord
 dmenu
@@ -73,7 +72,6 @@ htop
 i3-wm
 i3blocks
 i3lock
-i3status
 ipp-usb
 jq
 keepassxc
@@ -96,7 +94,6 @@ markdownlint-cli
 mpv
 nano
 neovim
-nitrogen
 nordic-theme
 nsxiv
 nvtop
@@ -119,7 +116,7 @@ rofi
 rsync
 rtk
 runjs-electron-bin
-rust
+rustup
 screenkey
 shellcheck
 simple-scan
