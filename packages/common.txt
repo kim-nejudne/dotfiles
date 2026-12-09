@@ -91,7 +91,6 @@ loupe
 lua-language-server
 luajit-tiktoken-bin
 luarocks
-lxappearance
 man-db
 mariadb-clients
 markdownlint-cli

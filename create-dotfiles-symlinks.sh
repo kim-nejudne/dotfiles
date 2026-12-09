@@ -6,7 +6,7 @@
 #
 # A real file or directory already sitting at a target is moved aside to
 # <target>.pre-dotfiles, never deleted. Some tools save by replacing the file
-# (LXAppearance, xdg-mime, flameshot), which turns a symlink back into a plain
+# (nwg-look, xdg-mime, flameshot), which turns a symlink back into a plain
 # file; --check reports that, and a normal run links it again.
 #
 # To deploy a new file, add a "repo path|target" line to LINKS.

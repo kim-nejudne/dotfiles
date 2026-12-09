@@ -92,7 +92,7 @@ link_dotfiles() {
 }
 
 # Config that its app rewrites is copied once instead of linked (a link would
-# be replaced on the first save, like LXAppearance does to gtk/).
+# be replaced on the first save, like nwg-look does to gtk/).
 seed_state_files() {
   local src="$DOTFILEDIR/waypaper/config.ini" dest="$HOME/.config/waypaper/config.ini"
   if [[ ! -e "$dest" ]]; then

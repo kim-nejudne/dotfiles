@@ -92,5 +92,5 @@ To set Hyprland up on another machine, add a `hypr/hosts/<host>.lua` (monitors, 
 
 - **Config**: commit and push on one machine, `git pull` on the other. Symlinked files are live right away; reload i3 with `$mod+Shift+r`, or open a new shell for zsh.
 - **Packages**: install things as usual with `yay`. Every now and then run `pkg-drift`: it lists packages installed but not in any list (add them to `packages/common.txt` or `packages/<host>.txt`, or uninstall them) and packages listed but not installed. Commit, and the other machine picks them up with `./setup.sh`.
-- **Links**: some apps save by replacing a file (LXAppearance, `xdg-mime`, flameshot), which turns the symlink back into a plain file. `./create-dotfiles-symlinks.sh --check` reports that; copy the new file into the repo, then run `./create-dotfiles-symlinks.sh` to link it again.
+- **Links**: some apps save by replacing a file (nwg-look, `xdg-mime`, flameshot), which turns the symlink back into a plain file. `./create-dotfiles-symlinks.sh --check` reports that; copy the new file into the repo, then run `./create-dotfiles-symlinks.sh` to link it again.
 - **New config file**: put it in the repo and add a `"repo path|target"` line to `LINKS` in `create-dotfiles-symlinks.sh`. Anything a target path replaces is moved aside to `<target>.pre-dotfiles`, never deleted.

@@ -27,7 +27,7 @@ Both machines also have a **Hyprland** session next to i3 (picked in GDM), with 
   10. repo clones from `repos.txt`, then `~/Documents/claude-skills/install.sh`, which links the Claude Code skills and autopilots
 
   Service lists are at the top of the script.
-- **`create-dotfiles-symlinks.sh`** symlinks config into place from its `LINKS` table (`"repo path|target"`; to deploy a new file, add a line). A real file or directory at a target is **moved aside to `<target>.pre-dotfiles`, never deleted**. `--check` reports links that are missing or were replaced by an app saving over them (LXAppearance, `xdg-mime` and flameshot do this). A few links are conditional, added after the table: Hyprland's (on machines with a `hypr/hosts/<host>.lua`) and libinput-gestures' (where it's installed, i.e. the laptop). Dropping an entry doesn't remove a link that already exists; delete it by hand.
+- **`create-dotfiles-symlinks.sh`** symlinks config into place from its `LINKS` table (`"repo path|target"`; to deploy a new file, add a line). A real file or directory at a target is **moved aside to `<target>.pre-dotfiles`, never deleted**. `--check` reports links that are missing or were replaced by an app saving over them (nwg-look, `xdg-mime` and flameshot do this). A few links are conditional, added after the table: Hyprland's (on machines with a `hypr/hosts/<host>.lua`) and libinput-gestures' (where it's installed, i.e. the laptop). Dropping an entry doesn't remove a link that already exists; delete it by hand.
 - **`setup-hyprland-desktop.sh`** (same style and `--dry-run` as `setup.sh`) sets up the Hyprland session on a machine with a `hypr/hosts/<host>.lua`: installs `packages/hyprland.txt`, runs the symlink script, copies `waypaper/config.ini` once and runs Hyprland's config check. On such a machine, `setup.sh`, `pkg-drift` and the symlink script include the Hyprland packages and links too.
 - **`bin/pkg-drift`** (linked to `~/.local/bin`) compares `pacman -Qqe` with this host's package lists. No output means they agree.
 - `system/` files are **copied** into `/etc`, not symlinked, so edits there need `./setup.sh` (and usually an X restart).
@@ -175,6 +175,5 @@ Each app directory maps to one tool's config, named after its `~/.config/<name>`
     - Mutter uses it only if it matches exactly: the KMS connector (`DP-1`, not X's `DP-0`), the EDID's vendor, product and serial strings, and the rate. It also has to be the only monitor connected.
     - Its `<policy>` puts it ahead of any `monitors.xml` in the greeter's own config dir.
   - Changes show at the next greeter (log out). If one doesn't take, the greeter's log says why: `journalctl -b -t gnome-shell`.
-- nwg-look (the Wayland LXAppearance) also saves by replacing `gtk/` files; `--check` catches it the same way.
 - `.gitignore` excludes `nvim/plugin/*` (generated plugin output).
 - `alacritty/alacritty.toml.a9e8e17c.bak` and `i3/config.bak` are stray committed backups, not live config.
