@@ -1,0 +1,53 @@
+# Nord: the desktop theme bin/theme and Theme settings build from.
+# Values not listed take the defaults in lib/themekit/schema.py.
+
+[theme]
+name = "Nord"
+notes = "From Omarchy's nord theme (github.com/basecamp/omarchy, MIT)."
+
+[palette]
+bg = "#2e3440"  # Background
+bg_dark = "#222730"  # Darker background
+bg_alt = "#2e3440"  # Window background
+surface = "#3b4252"  # Surface
+border = "#434c5e"  # Border
+fg = "#d8dee9"  # Text
+fg_dim = "#b9bfcb"  # Dim text
+muted = "#4c566a"  # Muted text
+accent = "#81a1c1"  # Accent
+accent2 = "#b48ead"  # Second accent
+on_accent = "#2e3440"  # Text on accent
+red = "#bf616a"  # Red
+red_light = "#bf616a"  # Light red
+orange = "#d5967a"  # Orange
+yellow = "#ebcb8b"  # Yellow
+green = "#a3be8c"  # Green
+teal = "#8fbcbb"  # Teal
+cyan = "#88c0d0"  # Cyan
+blue = "#81a1c1"  # Blue
+purple = "#b48ead"  # Purple
+
+[hypr]
+border_active = "@accent"  # Focused border
+
+[gtk]
+papirus_folders = "nordic"  # Papirus folder colour
+
+[nvim]
+colorscheme = "nordfox"  # Neovim colorscheme
+
+[term]
+black = "@bg"  # Black
+white = "@fg"  # White
+bright_black = "@muted"  # Bright black
+bright_white = "#d8dee9"  # Bright white
+cursor = "#d8dee9"  # Cursor
+cursor_text = "@bg"  # Text under cursor
+selection_bg = "#434c5e"  # Selection
+selection_text = "#d8dee9"  # Selection text
+bright_red = "#bf616a"  # Bright red
+bright_green = "#a3be8c"  # Bright green
+bright_yellow = "#ebcb8b"  # Bright yellow
+bright_blue = "#81a1c1"  # Bright blue
+bright_magenta = "#b48ead"  # Bright magenta
+bright_cyan = "#8fbcbb"  # Bright cyan

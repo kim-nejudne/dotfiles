@@ -1,0 +1,50 @@
+# Ristretto: the desktop theme bin/theme and Theme settings build from.
+# Values not listed take the defaults in lib/themekit/schema.py.
+
+[theme]
+name = "Ristretto"
+notes = "From Omarchy's ristretto theme (github.com/basecamp/omarchy, MIT)."
+
+[palette]
+bg = "#2c2525"  # Background
+bg_dark = "#211b1b"  # Darker background
+bg_alt = "#2c2525"  # Window background
+surface = "#3d2f2a"  # Surface
+border = "#403e41"  # Border
+fg = "#e6d9db"  # Text
+fg_dim = "#c5b9ba"  # Dim text
+muted = "#72696a"  # Muted text
+accent = "#f38d70"  # Accent
+accent2 = "#a8a9eb"  # Second accent
+on_accent = "#2c2525"  # Text on accent
+red = "#fd6883"  # Red
+red_light = "#ff8297"  # Light red
+orange = "#fb9a77"  # Orange
+yellow = "#f9cc6c"  # Yellow
+green = "#adda78"  # Green
+teal = "#9bf1e1"  # Teal
+cyan = "#85dacc"  # Cyan
+blue = "#f38d70"  # Blue
+purple = "#a8a9eb"  # Purple
+
+[hypr]
+border_active = "@accent"  # Focused border
+
+[gtk]
+papirus_folders = "deeporange"  # Papirus folder colour
+
+[term]
+black = "@bg"  # Black
+white = "@fg"  # White
+bright_black = "@muted"  # Bright black
+bright_white = "#e6d9db"  # Bright white
+cursor = "#e6d9db"  # Cursor
+cursor_text = "@bg"  # Text under cursor
+selection_bg = "#403e41"  # Selection
+selection_text = "#e6d9db"  # Selection text
+bright_red = "#ff8297"  # Bright red
+bright_green = "#c8e292"  # Bright green
+bright_yellow = "#fcd675"  # Bright yellow
+bright_blue = "#f8a788"  # Bright blue
+bright_magenta = "#bebffd"  # Bright magenta
+bright_cyan = "#9bf1e1"  # Bright cyan

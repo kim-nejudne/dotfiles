@@ -1,0 +1,50 @@
+# Hackerman: the desktop theme bin/theme and Theme settings build from.
+# Values not listed take the defaults in lib/themekit/schema.py.
+
+[theme]
+name = "Hackerman"
+notes = "From Omarchy's hackerman theme (github.com/basecamp/omarchy, MIT)."
+
+[palette]
+bg = "#0B0C16"  # Background
+bg_dark = "#080910"  # Darker background
+bg_alt = "#0B0C16"  # Window background
+surface = "#151828"  # Surface
+border = "#1f253a"  # Border
+fg = "#ddf7ff"  # Text
+fg_dim = "#b7cdd5"  # Dim text
+muted = "#2d3450"  # Muted text
+accent = "#82FB9C"  # Accent
+accent2 = "#86a7df"  # Second accent
+on_accent = "#0B0C16"  # Text on accent
+red = "#50f872"  # Red
+red_light = "#85ff9d"  # Light red
+orange = "#50f7a3"  # Orange
+yellow = "#50f7d4"  # Yellow
+green = "#4fe88f"  # Green
+teal = "#d1fffe"  # Teal
+cyan = "#7cf8f7"  # Cyan
+blue = "#829dd4"  # Blue
+purple = "#86a7df"  # Purple
+
+[hypr]
+border_active = { colors = ["#26a269ee", "#2ec27eee"], angle = 45 }  # Focused border
+
+[gtk]
+papirus_folders = "green"  # Papirus folder colour
+
+[term]
+black = "@bg"  # Black
+white = "@fg"  # White
+bright_black = "@muted"  # Bright black
+bright_white = "#ddf7ff"  # Bright white
+cursor = "#ddf7ff"  # Cursor
+cursor_text = "@bg"  # Text under cursor
+selection_bg = "#1f253a"  # Selection
+selection_text = "#ddf7ff"  # Selection text
+bright_red = "#85ff9d"  # Bright red
+bright_green = "#9cf7c2"  # Bright green
+bright_yellow = "#a4ffec"  # Bright yellow
+bright_blue = "#c4d2ed"  # Bright blue
+bright_magenta = "#cddbf4"  # Bright magenta
+bright_cyan = "#d1fffe"  # Bright cyan

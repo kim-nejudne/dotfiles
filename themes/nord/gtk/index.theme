@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Nord
+Comment=Nord (dotfiles themes/nord, generated)
+
+[X-GNOME-Metatheme]
+GtkTheme=Nord

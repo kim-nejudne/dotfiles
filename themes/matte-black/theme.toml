@@ -1,0 +1,53 @@
+# Matte Black: the desktop theme bin/theme and Theme settings build from.
+# Values not listed take the defaults in lib/themekit/schema.py.
+
+[theme]
+name = "Matte Black"
+notes = "From Omarchy's matte-black theme (github.com/basecamp/omarchy, MIT)."
+
+[palette]
+bg = "#121212"  # Background
+bg_dark = "#0d0d0d"  # Darker background
+bg_alt = "#121212"  # Window background
+surface = "#1e1e1e"  # Surface
+border = "#2a2a2a"  # Border
+fg = "#bebebe"  # Text
+fg_dim = "#9f9f9f"  # Dim text
+muted = "#333333"  # Muted text
+accent = "#e68e0d"  # Accent
+accent2 = "#D35F5F"  # Second accent
+on_accent = "#121212"  # Text on accent
+red = "#D35F5F"  # Red
+red_light = "#B91C1C"  # Light red
+orange = "#c63d3d"  # Orange
+yellow = "#b91c1c"  # Yellow
+green = "#FFC107"  # Green
+teal = "#eaeaea"  # Teal
+cyan = "#bebebe"  # Cyan
+blue = "#e68e0d"  # Blue
+purple = "#D35F5F"  # Purple
+
+[hypr]
+border_active = "@accent"  # Focused border
+
+[gtk]
+papirus_folders = "orange"  # Papirus folder colour
+
+[nvim]
+colorscheme = "matteblack"  # Neovim colorscheme
+
+[term]
+black = "@bg"  # Black
+white = "@fg"  # White
+bright_black = "@muted"  # Bright black
+bright_white = "#bebebe"  # Bright white
+cursor = "#bebebe"  # Cursor
+cursor_text = "@bg"  # Text under cursor
+selection_bg = "#2a2a2a"  # Selection
+selection_text = "#bebebe"  # Selection text
+bright_red = "#B91C1C"  # Bright red
+bright_green = "#FFC107"  # Bright green
+bright_yellow = "#b90a0a"  # Bright yellow
+bright_blue = "#f59e0b"  # Bright blue
+bright_magenta = "#B91C1C"  # Bright magenta
+bright_cyan = "#eaeaea"  # Bright cyan

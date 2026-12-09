@@ -1,0 +1,50 @@
+# Miasma: the desktop theme bin/theme and Theme settings build from.
+# Values not listed take the defaults in lib/themekit/schema.py.
+
+[theme]
+name = "Miasma"
+notes = "From Omarchy's miasma theme (github.com/basecamp/omarchy, MIT)."
+
+[palette]
+bg = "#222222"  # Background
+bg_dark = "#191919"  # Darker background
+bg_alt = "#222222"  # Window background
+surface = "#2c2c2c"  # Surface
+border = "#383838"  # Border
+fg = "#c2c2b0"  # Text
+fg_dim = "#a5a596"  # Dim text
+muted = "#666666"  # Muted text
+accent = "#78824b"  # Accent
+accent2 = "#bb7744"  # Second accent
+on_accent = "#000000"  # Text on accent
+red = "#685742"  # Red
+red_light = "#685742"  # Light red
+orange = "#8d6242"  # Orange
+yellow = "#b36d43"  # Yellow
+green = "#5f875f"  # Green
+teal = "#c9a554"  # Teal
+cyan = "#c9a554"  # Cyan
+blue = "#78824b"  # Blue
+purple = "#bb7744"  # Purple
+
+[hypr]
+border_active = "@accent"  # Focused border
+
+[gtk]
+papirus_folders = "green"  # Papirus folder colour
+
+[term]
+black = "@bg"  # Black
+white = "@fg"  # White
+bright_black = "@muted"  # Bright black
+bright_white = "#c2c2b0"  # Bright white
+cursor = "#c2c2b0"  # Cursor
+cursor_text = "@bg"  # Text under cursor
+selection_bg = "#383838"  # Selection
+selection_text = "#c2c2b0"  # Selection text
+bright_red = "#685742"  # Bright red
+bright_green = "#5f875f"  # Bright green
+bright_yellow = "#b36d43"  # Bright yellow
+bright_blue = "#78824b"  # Bright blue
+bright_magenta = "#bb7744"  # Bright magenta
+bright_cyan = "#c9a554"  # Bright cyan

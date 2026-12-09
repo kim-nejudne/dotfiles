@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Catppuccin
+Comment=Catppuccin (dotfiles themes/catppuccin, generated)
+
+[X-GNOME-Metatheme]
+GtkTheme=Catppuccin

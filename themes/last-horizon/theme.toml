@@ -1,0 +1,51 @@
+# Last Horizon: the desktop theme bin/theme and Theme settings build from.
+# Values not listed take the defaults in lib/themekit/schema.py.
+
+[theme]
+name = "Last Horizon"
+notes = "From Omarchy's last-horizon theme (github.com/basecamp/omarchy, MIT)."
+
+[palette]
+bg = "#0c0b0c"  # Background
+bg_dark = "#090809"  # Darker background
+bg_alt = "#0c0b0c"  # Window background
+surface = "#0c0b0c"  # Surface
+border = "#584e51"  # Border
+fg = "#FAFCFB"  # Text
+fg_dim = "#cfd1d0"  # Dim text
+muted = "#584e51"  # Muted text
+accent = "#b59790"  # Accent
+accent2 = "#c4d8e2"  # Second accent
+on_accent = "#0c0b0c"  # Text on accent
+red = "#c38b7b"  # Red
+red_light = "#c38b7b"  # Light red
+orange = "#6B5E73"  # Orange
+yellow = "#6B5E73"  # Yellow
+green = "#87a9b0"  # Green
+teal = "#a5a0b6"  # Teal
+cyan = "#a5a0b6"  # Cyan
+blue = "#b59790"  # Blue
+purple = "#c4d8e2"  # Purple
+
+[hypr]
+border_active = { colors = ["#8a8588ee", "#e2dddcee"], angle = 45 }  # Focused border
+border_inactive = "#584e51aa"  # Unfocused border
+
+[gtk]
+papirus_folders = "grey"  # Papirus folder colour
+
+[term]
+black = "@bg"  # Black
+white = "@fg"  # White
+bright_black = "@muted"  # Bright black
+bright_white = "#e2dddc"  # Bright white
+cursor = "#e2dddc"  # Cursor
+cursor_text = "@bg"  # Text under cursor
+selection_bg = "#584e51"  # Selection
+selection_text = "#e2dddc"  # Selection text
+bright_red = "#c38b7b"  # Bright red
+bright_green = "#87a9b0"  # Bright green
+bright_yellow = "#6B5E73"  # Bright yellow
+bright_blue = "#b59790"  # Bright blue
+bright_magenta = "#c4d8e2"  # Bright magenta
+bright_cyan = "#a5a0b6"  # Bright cyan

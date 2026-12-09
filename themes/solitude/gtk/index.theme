@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Solitude
+Comment=Solitude (dotfiles themes/solitude, generated)
+
+[X-GNOME-Metatheme]
+GtkTheme=Solitude

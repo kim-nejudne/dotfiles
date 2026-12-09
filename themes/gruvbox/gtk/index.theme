@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Gruvbox
+Comment=Gruvbox (dotfiles themes/gruvbox, generated)
+
+[X-GNOME-Metatheme]
+GtkTheme=Gruvbox

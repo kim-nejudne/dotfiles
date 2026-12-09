@@ -1,0 +1,50 @@
+# Ethereal: the desktop theme bin/theme and Theme settings build from.
+# Values not listed take the defaults in lib/themekit/schema.py.
+
+[theme]
+name = "Ethereal"
+notes = "From Omarchy's ethereal theme (github.com/basecamp/omarchy, MIT)."
+
+[palette]
+bg = "#060B1E"  # Background
+bg_dark = "#040816"  # Darker background
+bg_alt = "#060B1E"  # Window background
+surface = "#131a3a"  # Surface
+border = "#252e56"  # Border
+fg = "#ffcead"  # Text
+fg_dim = "#d2ab93"  # Dim text
+muted = "#6d7db6"  # Muted text
+accent = "#7d82d9"  # Accent
+accent2 = "#c89dc1"  # Second accent
+on_accent = "#060B1E"  # Text on accent
+red = "#ED5B5A"  # Red
+red_light = "#faaaa9"  # Light red
+orange = "#eb8b54"  # Orange
+yellow = "#E9BB4F"  # Yellow
+green = "#92a593"  # Green
+teal = "#dfeaf0"  # Teal
+cyan = "#a3bfd1"  # Cyan
+blue = "#7d82d9"  # Blue
+purple = "#c89dc1"  # Purple
+
+[hypr]
+border_active = "@accent"  # Focused border
+
+[gtk]
+papirus_folders = "indigo"  # Papirus folder colour
+
+[term]
+black = "@bg"  # Black
+white = "@fg"  # White
+bright_black = "@muted"  # Bright black
+bright_white = "#ffcead"  # Bright white
+cursor = "#ffcead"  # Cursor
+cursor_text = "@bg"  # Text under cursor
+selection_bg = "#252e56"  # Selection
+selection_text = "#ffcead"  # Selection text
+bright_red = "#faaaa9"  # Bright red
+bright_green = "#c4cfc4"  # Bright green
+bright_yellow = "#f7dc9c"  # Bright yellow
+bright_blue = "#c2c4f0"  # Bright blue
+bright_magenta = "#ead7e7"  # Bright magenta
+bright_cyan = "#dfeaf0"  # Bright cyan

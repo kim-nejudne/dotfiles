@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Hackerman
+Comment=Hackerman (dotfiles themes/hackerman, generated)
+
+[X-GNOME-Metatheme]
+GtkTheme=Hackerman

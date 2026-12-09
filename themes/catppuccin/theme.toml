@@ -1,0 +1,53 @@
+# Catppuccin: the desktop theme bin/theme and Theme settings build from.
+# Values not listed take the defaults in lib/themekit/schema.py.
+
+[theme]
+name = "Catppuccin"
+notes = "From Omarchy's catppuccin theme (github.com/basecamp/omarchy, MIT)."
+
+[palette]
+bg = "#1e1e2e"  # Background
+bg_dark = "#161622"  # Darker background
+bg_alt = "#1e1e2e"  # Window background
+surface = "#313244"  # Surface
+border = "#45475a"  # Border
+fg = "#cdd6f4"  # Text
+fg_dim = "#aeb5d0"  # Dim text
+muted = "#585b70"  # Muted text
+accent = "#89b4fa"  # Accent
+accent2 = "#f5c2e7"  # Second accent
+on_accent = "#1e1e2e"  # Text on accent
+red = "#f38ba8"  # Red
+red_light = "#f38ba8"  # Light red
+orange = "#f6b6ab"  # Orange
+yellow = "#f9e2af"  # Yellow
+green = "#a6e3a1"  # Green
+teal = "#94e2d5"  # Teal
+cyan = "#94e2d5"  # Cyan
+blue = "#89b4fa"  # Blue
+purple = "#f5c2e7"  # Purple
+
+[hypr]
+border_active = "@accent"  # Focused border
+
+[gtk]
+papirus_folders = "blue"  # Papirus folder colour
+
+[nvim]
+colorscheme = "catppuccin-mocha"  # Neovim colorscheme
+
+[term]
+black = "@bg"  # Black
+white = "@fg"  # White
+bright_black = "@muted"  # Bright black
+bright_white = "#cdd6f4"  # Bright white
+cursor = "#cdd6f4"  # Cursor
+cursor_text = "@bg"  # Text under cursor
+selection_bg = "#45475a"  # Selection
+selection_text = "#cdd6f4"  # Selection text
+bright_red = "#f38ba8"  # Bright red
+bright_green = "#a6e3a1"  # Bright green
+bright_yellow = "#f9e2af"  # Bright yellow
+bright_blue = "#89b4fa"  # Bright blue
+bright_magenta = "#f5c2e7"  # Bright magenta
+bright_cyan = "#94e2d5"  # Bright cyan

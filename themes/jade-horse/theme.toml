@@ -1,0 +1,50 @@
+# Jade Horse: the desktop theme bin/theme and Theme settings build from.
+# Values not listed take the defaults in lib/themekit/schema.py.
+
+[theme]
+name = "Jade Horse"
+notes = "From Omarchy's jade-horse theme (github.com/basecamp/omarchy, MIT)."
+
+[palette]
+bg = "#142620"  # Background
+bg_dark = "#0f1e19"  # Darker background
+bg_alt = "#142620"  # Window background
+surface = "#203b31"  # Surface
+border = "#2b5147"  # Border
+fg = "#dfede5"  # Text
+fg_dim = "#bac9c2"  # Dim text
+muted = "#64887b"  # Muted text
+accent = "#8bcbb1"  # Accent
+accent2 = "#b7a1c8"  # Second accent
+on_accent = "#142620"  # Text on accent
+red = "#d88d91"  # Red
+red_light = "#e6a6aa"  # Light red
+orange = "#d2ab8d"  # Orange
+yellow = "#c5cc91"  # Yellow
+green = "#8bcbb1"  # Green
+teal = "#a2dcda"  # Teal
+cyan = "#86c7c5"  # Cyan
+blue = "#96b7d0"  # Blue
+purple = "#b7a1c8"  # Purple
+
+[hypr]
+border_active = "@accent"  # Focused border
+
+[gtk]
+papirus_folders = "teal"  # Papirus folder colour
+
+[term]
+black = "@bg"  # Black
+white = "@fg"  # White
+bright_black = "@muted"  # Bright black
+bright_white = "#f0faf4"  # Bright white
+cursor = "#f0faf4"  # Cursor
+cursor_text = "@bg"  # Text under cursor
+selection_bg = "#2b5147"  # Selection
+selection_text = "#f0faf4"  # Selection text
+bright_red = "#e6a6aa"  # Bright red
+bright_green = "#a7dfc5"  # Bright green
+bright_yellow = "#dce1ac"  # Bright yellow
+bright_blue = "#b0cde3"  # Bright blue
+bright_magenta = "#cfbce0"  # Bright magenta
+bright_cyan = "#a2dcda"  # Bright cyan

@@ -1,0 +1,50 @@
+# Anduril Bluechip: the desktop theme bin/theme and Theme settings build from.
+# Values not listed take the defaults in lib/themekit/schema.py.
+
+[theme]
+name = "Anduril Bluechip"
+notes = "From Omarchy's anduril-bluechip theme (github.com/basecamp/omarchy, MIT)."
+
+[palette]
+bg = "#0a0b0c"  # Background
+bg_dark = "#060707"  # Darker background
+bg_alt = "#0a0b0c"  # Window background
+surface = "#1a1c1e"  # Surface
+border = "#12254d"  # Border
+fg = "#d6d4cd"  # Text
+fg_dim = "#b1b0aa"  # Dim text
+muted = "#4d4f52"  # Muted text
+accent = "#3d7bff"  # Accent
+accent2 = "#8f8fc4"  # Second accent
+on_accent = "#0a0b0c"  # Text on accent
+red = "#d8414f"  # Red
+red_light = "#f05d6b"  # Light red
+orange = "#d08a55"  # Orange
+yellow = "#ba9f80"  # Yellow
+green = "#8fa67a"  # Green
+teal = "#6fc6ec"  # Teal
+cyan = "#3fa9d6"  # Cyan
+blue = "#3d7bff"  # Blue
+purple = "#8f8fc4"  # Purple
+
+[hypr]
+border_active = "@accent"  # Focused border
+
+[gtk]
+papirus_folders = "blue"  # Papirus folder colour
+
+[term]
+black = "@bg"  # Black
+white = "@fg"  # White
+bright_black = "@muted"  # Bright black
+bright_white = "#efeeea"  # Bright white
+cursor = "#efeeea"  # Cursor
+cursor_text = "@bg"  # Text under cursor
+selection_bg = "#12254d"  # Selection
+selection_text = "#efeeea"  # Selection text
+bright_red = "#f05d6b"  # Bright red
+bright_green = "#a9c492"  # Bright green
+bright_yellow = "#dff140"  # Bright yellow
+bright_blue = "#7aa5ff"  # Bright blue
+bright_magenta = "#ababde"  # Bright magenta
+bright_cyan = "#6fc6ec"  # Bright cyan

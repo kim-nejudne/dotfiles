@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Lumon
+Comment=Lumon (dotfiles themes/lumon, generated)
+
+[X-GNOME-Metatheme]
+GtkTheme=Lumon

@@ -1,0 +1,53 @@
+# Gruvbox: the desktop theme bin/theme and Theme settings build from.
+# Values not listed take the defaults in lib/themekit/schema.py.
+
+[theme]
+name = "Gruvbox"
+notes = "From Omarchy's gruvbox theme (github.com/basecamp/omarchy, MIT)."
+
+[palette]
+bg = "#282828"  # Background
+bg_dark = "#1e1e1e"  # Darker background
+bg_alt = "#282828"  # Window background
+surface = "#3c3836"  # Surface
+border = "#504945"  # Border
+fg = "#d4be98"  # Text
+fg_dim = "#b5a384"  # Dim text
+muted = "#665c54"  # Muted text
+accent = "#7daea3"  # Accent
+accent2 = "#d3869b"  # Second accent
+on_accent = "#282828"  # Text on accent
+red = "#ea6962"  # Red
+red_light = "#ea6962"  # Light red
+orange = "#e1875c"  # Orange
+yellow = "#d8a657"  # Yellow
+green = "#a9b665"  # Green
+teal = "#89b482"  # Teal
+cyan = "#89b482"  # Cyan
+blue = "#7daea3"  # Blue
+purple = "#d3869b"  # Purple
+
+[hypr]
+border_active = "@accent"  # Focused border
+
+[gtk]
+papirus_folders = "darkcyan"  # Papirus folder colour
+
+[nvim]
+colorscheme = "gruvbox"  # Neovim colorscheme
+
+[term]
+black = "@bg"  # Black
+white = "@fg"  # White
+bright_black = "@muted"  # Bright black
+bright_white = "#d4be98"  # Bright white
+cursor = "#d4be98"  # Cursor
+cursor_text = "@bg"  # Text under cursor
+selection_bg = "#504945"  # Selection
+selection_text = "#d4be98"  # Selection text
+bright_red = "#ea6962"  # Bright red
+bright_green = "#a9b665"  # Bright green
+bright_yellow = "#d8a657"  # Bright yellow
+bright_blue = "#7daea3"  # Bright blue
+bright_magenta = "#d3869b"  # Bright magenta
+bright_cyan = "#89b482"  # Bright cyan

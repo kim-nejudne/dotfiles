@@ -1,0 +1,50 @@
+# Starship: the desktop theme bin/theme and Theme settings build from.
+# Values not listed take the defaults in lib/themekit/schema.py.
+
+[theme]
+name = "Starship"
+notes = "From Omarchy's starship theme (github.com/basecamp/omarchy, MIT)."
+
+[palette]
+bg = "#1c1c1e"  # Background
+bg_dark = "#161618"  # Darker background
+bg_alt = "#1c1c1e"  # Window background
+surface = "#2c2c2e"  # Surface
+border = "#3a3a3c"  # Border
+fg = "#f5f5f7"  # Text
+fg_dim = "#ceced0"  # Dim text
+muted = "#8e8e93"  # Muted text
+accent = "#ff9f0a"  # Accent
+accent2 = "#ff8fa3"  # Second accent
+on_accent = "#1c1c1e"  # Text on accent
+red = "#ff5f4a"  # Red
+red_light = "#ff8373"  # Light red
+orange = "#ff6a3d"  # Orange
+yellow = "#ffc27a"  # Yellow
+green = "#ff9f0a"  # Green
+teal = "#cdeefa"  # Teal
+cyan = "#a6dcef"  # Cyan
+blue = "#8fb8de"  # Blue
+purple = "#ff8fa3"  # Purple
+
+[hypr]
+border_active = "@accent"  # Focused border
+
+[gtk]
+papirus_folders = "orange"  # Papirus folder colour
+
+[term]
+black = "@bg"  # Black
+white = "@fg"  # White
+bright_black = "@muted"  # Bright black
+bright_white = "#ffffff"  # Bright white
+cursor = "#ffffff"  # Cursor
+cursor_text = "@bg"  # Text under cursor
+selection_bg = "#3a3a3c"  # Selection
+selection_text = "#ffffff"  # Selection text
+bright_red = "#ff8373"  # Bright red
+bright_green = "#ffb340"  # Bright green
+bright_yellow = "#ffd8a8"  # Bright yellow
+bright_blue = "#b5d0ea"  # Bright blue
+bright_magenta = "#ffb3c1"  # Bright magenta
+bright_cyan = "#cdeefa"  # Bright cyan

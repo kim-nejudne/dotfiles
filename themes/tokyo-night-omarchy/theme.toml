@@ -1,0 +1,54 @@
+# Tokyo Night (Omarchy): the desktop theme bin/theme and Theme settings build from.
+# Values not listed take the defaults in lib/themekit/schema.py.
+
+[theme]
+name = "Tokyo Night (Omarchy)"
+notes = "From Omarchy's tokyo-night theme (github.com/basecamp/omarchy, MIT)."
+
+[palette]
+bg = "#1a1b26"  # Background
+bg_dark = "#13141c"  # Darker background
+bg_alt = "#1a1b26"  # Window background
+surface = "#24283b"  # Surface
+border = "#292e42"  # Border
+fg = "#a9b1d6"  # Text
+fg_dim = "#8f96b6"  # Dim text
+muted = "#414868"  # Muted text
+accent = "#7aa2f7"  # Accent
+accent2 = "#ad8ee6"  # Second accent
+on_accent = "#1a1b26"  # Text on accent
+red = "#f7768e"  # Red
+red_light = "#ff7a93"  # Light red
+orange = "#eb927b"  # Orange
+yellow = "#e0af68"  # Yellow
+green = "#9ece6a"  # Green
+teal = "#0db9d7"  # Teal
+cyan = "#449dab"  # Cyan
+blue = "#7aa2f7"  # Blue
+purple = "#ad8ee6"  # Purple
+
+[hypr]
+border_active = "@accent"  # Focused border
+
+[gtk]
+papirus_folders = "blue"  # Papirus folder colour
+generated_name = "TokyoNight-Omarchy"  # Generated GTK3 theme's name
+
+[nvim]
+colorscheme = "tokyonight-night"  # Neovim colorscheme
+
+[term]
+black = "@bg"  # Black
+white = "@fg"  # White
+bright_black = "@muted"  # Bright black
+bright_white = "#c0caf5"  # Bright white
+cursor = "#c0caf5"  # Cursor
+cursor_text = "@bg"  # Text under cursor
+selection_bg = "#292e42"  # Selection
+selection_text = "#c0caf5"  # Selection text
+bright_red = "#ff7a93"  # Bright red
+bright_green = "#b9f27c"  # Bright green
+bright_yellow = "#ff9e64"  # Bright yellow
+bright_blue = "#7da6ff"  # Bright blue
+bright_magenta = "#bb9af7"  # Bright magenta
+bright_cyan = "#0db9d7"  # Bright cyan

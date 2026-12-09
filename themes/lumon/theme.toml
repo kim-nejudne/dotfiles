@@ -1,0 +1,59 @@
+# Lumon: the desktop theme bin/theme and Theme settings build from.
+# Values not listed take the defaults in lib/themekit/schema.py.
+
+[theme]
+name = "Lumon"
+notes = "From Omarchy's lumon theme (github.com/basecamp/omarchy, MIT)."
+
+[palette]
+bg = "#16242d"  # Background
+bg_dark = "#101b21"  # Darker background
+bg_alt = "#16242d"  # Window background
+surface = "#1b2d40"  # Surface
+border = "#243d56"  # Border
+fg = "#d6e2ee"  # Text
+fg_dim = "#b3c0cb"  # Dim text
+muted = "#304860"  # Muted text
+accent = "#8bc9eb"  # Accent
+accent2 = "#8bc9eb"  # Second accent
+on_accent = "#16242d"  # Text on accent
+red = "#4d86b0"  # Red
+red_light = "#73a6cb"  # Light red
+orange = "#8bc9eb"  # Orange
+yellow = "#6fa4c9"  # Yellow
+green = "#5e95bc"  # Green
+teal = "#d1eef8"  # Teal
+cyan = "#b4e4f6"  # Cyan
+blue = "#6fb8e3"  # Blue
+purple = "#8bc9eb"  # Purple
+
+[hypr]
+border_active = "#f2fcff"  # Focused border
+border_inactive = "#30486099"  # Unfocused border
+shadow_range = 6  # Shadow size
+shadow_power = 4  # Shadow falloff
+shadow_offset_y = 0  # Shadow offset y
+shadow_color = "#6fb8e3"  # Shadow colour
+shadow_color_inactive = "#30486077"  # Unfocused shadow colour
+
+[gtk]
+papirus_folders = "adwaita"  # Papirus folder colour
+
+[nvim]
+colorscheme = "lumon"  # Neovim colorscheme
+
+[term]
+black = "@bg"  # Black
+white = "@fg"  # White
+bright_black = "@muted"  # Bright black
+bright_white = "#f2fcff"  # Bright white
+cursor = "#f2fcff"  # Cursor
+cursor_text = "@bg"  # Text under cursor
+selection_bg = "#243d56"  # Selection
+selection_text = "#f2fcff"  # Selection text
+bright_red = "#73a6cb"  # Bright red
+bright_green = "#86b7d8"  # Bright green
+bright_yellow = "#9dcae5"  # Bright yellow
+bright_blue = "#f2fcff"  # Bright blue
+bright_magenta = "#b1d8ee"  # Bright magenta
+bright_cyan = "#d1eef8"  # Bright cyan

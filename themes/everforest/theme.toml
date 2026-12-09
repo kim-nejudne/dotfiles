@@ -1,0 +1,53 @@
+# Everforest: the desktop theme bin/theme and Theme settings build from.
+# Values not listed take the defaults in lib/themekit/schema.py.
+
+[theme]
+name = "Everforest"
+notes = "From Omarchy's everforest theme (github.com/basecamp/omarchy, MIT)."
+
+[palette]
+bg = "#2d353b"  # Background
+bg_dark = "#21272c"  # Darker background
+bg_alt = "#2d353b"  # Window background
+surface = "#343f44"  # Surface
+border = "#3d484d"  # Border
+fg = "#d3c6aa"  # Text
+fg_dim = "#b5ac96"  # Dim text
+muted = "#475258"  # Muted text
+accent = "#7fbbb3"  # Accent
+accent2 = "#d699b6"  # Second accent
+on_accent = "#2d353b"  # Text on accent
+red = "#e67e80"  # Red
+red_light = "#e67e80"  # Light red
+orange = "#e09d7f"  # Orange
+yellow = "#dbbc7f"  # Yellow
+green = "#a7c080"  # Green
+teal = "#83c092"  # Teal
+cyan = "#83c092"  # Cyan
+blue = "#7fbbb3"  # Blue
+purple = "#d699b6"  # Purple
+
+[hypr]
+border_active = "@accent"  # Focused border
+
+[gtk]
+papirus_folders = "darkcyan"  # Papirus folder colour
+
+[nvim]
+colorscheme = "everforest"  # Neovim colorscheme
+
+[term]
+black = "@bg"  # Black
+white = "@fg"  # White
+bright_black = "@muted"  # Bright black
+bright_white = "#d3c6aa"  # Bright white
+cursor = "#d3c6aa"  # Cursor
+cursor_text = "@bg"  # Text under cursor
+selection_bg = "#3d484d"  # Selection
+selection_text = "#d3c6aa"  # Selection text
+bright_red = "#e67e80"  # Bright red
+bright_green = "#a7c080"  # Bright green
+bright_yellow = "#dbbc7f"  # Bright yellow
+bright_blue = "#7fbbb3"  # Bright blue
+bright_magenta = "#d699b6"  # Bright magenta
+bright_cyan = "#83c092"  # Bright cyan

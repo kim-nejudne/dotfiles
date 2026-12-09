@@ -1,0 +1,53 @@
+# Kanagawa: the desktop theme bin/theme and Theme settings build from.
+# Values not listed take the defaults in lib/themekit/schema.py.
+
+[theme]
+name = "Kanagawa"
+notes = "From Omarchy's kanagawa theme (github.com/basecamp/omarchy, MIT)."
+
+[palette]
+bg = "#1f1f28"  # Background
+bg_dark = "#17171e"  # Darker background
+bg_alt = "#1f1f28"  # Window background
+surface = "#223249"  # Surface
+border = "#363646"  # Border
+fg = "#dcd7ba"  # Text
+fg_dim = "#bab6a0"  # Dim text
+muted = "#54546D"  # Muted text
+accent = "#dcd7ba"  # Accent
+accent2 = "#957fb8"  # Second accent
+on_accent = "#1f1f28"  # Text on accent
+red = "#c34043"  # Red
+red_light = "#e82424"  # Light red
+orange = "#c17158"  # Orange
+yellow = "#c0a36e"  # Yellow
+green = "#76946a"  # Green
+teal = "#7aa89f"  # Teal
+cyan = "#6a9589"  # Cyan
+blue = "#7e9cd8"  # Blue
+purple = "#957fb8"  # Purple
+
+[hypr]
+border_active = "@accent"  # Focused border
+
+[gtk]
+papirus_folders = "palebrown"  # Papirus folder colour
+
+[nvim]
+colorscheme = "kanagawa"  # Neovim colorscheme
+
+[term]
+black = "@bg"  # Black
+white = "@fg"  # White
+bright_black = "@muted"  # Bright black
+bright_white = "#dcd7ba"  # Bright white
+cursor = "#dcd7ba"  # Cursor
+cursor_text = "@bg"  # Text under cursor
+selection_bg = "#363646"  # Selection
+selection_text = "#dcd7ba"  # Selection text
+bright_red = "#e82424"  # Bright red
+bright_green = "#98bb6c"  # Bright green
+bright_yellow = "#e6c384"  # Bright yellow
+bright_blue = "#7fb4ca"  # Bright blue
+bright_magenta = "#938aa9"  # Bright magenta
+bright_cyan = "#7aa89f"  # Bright cyan

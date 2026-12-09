@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Starship
+Comment=Starship (dotfiles themes/starship, generated)
+
+[X-GNOME-Metatheme]
+GtkTheme=Starship

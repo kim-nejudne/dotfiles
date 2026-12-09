@@ -1,0 +1,56 @@
+# Solitude: the desktop theme bin/theme and Theme settings build from.
+# Values not listed take the defaults in lib/themekit/schema.py.
+
+[theme]
+name = "Solitude"
+notes = "From Omarchy's solitude theme (github.com/basecamp/omarchy, MIT)."
+
+[palette]
+bg = "#101315"  # Background
+bg_dark = "#0c0e10"  # Darker background
+bg_alt = "#101315"  # Window background
+surface = "#101315"  # Surface
+border = "#343d41"  # Border
+fg = "#cacccc"  # Text
+fg_dim = "#a9abab"  # Dim text
+muted = "#4b4e55"  # Muted text
+accent = "#798186"  # Accent
+accent2 = "#aeaeae"  # Second accent
+on_accent = "#101315"  # Text on accent
+red = "#565d60"  # Red
+red_light = "#de6145"  # Light red
+orange = "#d9dbdc"  # Orange
+yellow = "#d9dbdc"  # Yellow
+green = "#9fa5a9"  # Green
+teal = "#707070"  # Teal
+cyan = "#707070"  # Cyan
+blue = "#798186"  # Blue
+purple = "#aeaeae"  # Purple
+
+[hypr]
+border_active = { colors = ["#798186ee", "#caccccee"], angle = 45 }  # Focused border
+border_inactive = "#1e1e1e"  # Unfocused border
+rounding = 6  # Corner radius
+rounding_power = 3.0  # Corner curve
+
+[gtk]
+papirus_folders = "grey"  # Papirus folder colour
+
+[nvim]
+colorscheme = "ashen"  # Neovim colorscheme
+
+[term]
+black = "@bg"  # Black
+white = "@fg"  # White
+bright_black = "@muted"  # Bright black
+bright_white = "#a5aeb4"  # Bright white
+cursor = "#a5aeb4"  # Cursor
+cursor_text = "@bg"  # Text under cursor
+selection_bg = "#343d41"  # Selection
+selection_text = "#a5aeb4"  # Selection text
+bright_red = "#de6145"  # Bright red
+bright_green = "#343d41"  # Bright green
+bright_yellow = "#c9c2b4"  # Bright yellow
+bright_blue = "#5d6367"  # Bright blue
+bright_magenta = "#9a9a9a"  # Bright magenta
+bright_cyan = "#707070"  # Bright cyan

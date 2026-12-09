@@ -1,0 +1,53 @@
+# Retro-82: the desktop theme bin/theme and Theme settings build from.
+# Values not listed take the defaults in lib/themekit/schema.py.
+
+[theme]
+name = "Retro-82"
+notes = "From Omarchy's retro-82 theme (github.com/basecamp/omarchy, MIT)."
+
+[palette]
+bg = "#05182e"  # Background
+bg_dark = "#031222"  # Darker background
+bg_alt = "#05182e"  # Window background
+surface = "#0a2540"  # Surface
+border = "#134e5a"  # Border
+fg = "#f6dcac"  # Text
+fg_dim = "#cbb995"  # Dim text
+muted = "#2a6b78"  # Muted text
+accent = "#faa968"  # Accent
+accent2 = "#3f8f8a"  # Second accent
+on_accent = "#05182e"  # Text on accent
+red = "#f85525"  # Red
+red_light = "#f85525"  # Light red
+orange = "#faa968"  # Orange
+yellow = "#e97b3c"  # Yellow
+green = "#028391"  # Green
+teal = "#8cbfb8"  # Teal
+cyan = "#8cbfb8"  # Cyan
+blue = "#3f8f8a"  # Blue
+purple = "#3f8f8a"  # Purple
+
+[hypr]
+border_active = "@accent"  # Focused border
+
+[gtk]
+papirus_folders = "orange"  # Papirus folder colour
+
+[nvim]
+colorscheme = "retro-82"  # Neovim colorscheme
+
+[term]
+black = "@bg"  # Black
+white = "@fg"  # White
+bright_black = "@muted"  # Bright black
+bright_white = "#f6dcac"  # Bright white
+cursor = "#f6dcac"  # Cursor
+cursor_text = "@bg"  # Text under cursor
+selection_bg = "#134e5a"  # Selection
+selection_text = "#f6dcac"  # Selection text
+bright_red = "#f85525"  # Bright red
+bright_green = "#028391"  # Bright green
+bright_yellow = "#e97b3c"  # Bright yellow
+bright_blue = "#faa968"  # Bright blue
+bright_magenta = "#3f8f8a"  # Bright magenta
+bright_cyan = "#8cbfb8"  # Bright cyan

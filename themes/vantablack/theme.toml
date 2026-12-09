@@ -1,0 +1,50 @@
+# Vantablack: the desktop theme bin/theme and Theme settings build from.
+# Values not listed take the defaults in lib/themekit/schema.py.
+
+[theme]
+name = "Vantablack"
+notes = "From Omarchy's vantablack theme (github.com/basecamp/omarchy, MIT)."
+
+[palette]
+bg = "#000000"  # Background
+bg_dark = "#090909"  # Darker background
+bg_alt = "#000000"  # Window background
+surface = "#1a1a1a"  # Surface
+border = "#1a1a1a"  # Border
+fg = "#ffffff"  # Text
+fg_dim = "#d1d1d1"  # Dim text
+muted = "#7a7a7a"  # Muted text
+accent = "#8d8d8d"  # Accent
+accent2 = "#9b9b9b"  # Second accent
+on_accent = "#000000"  # Text on accent
+red = "#a4a4a4"  # Red
+red_light = "#a4a4a4"  # Light red
+orange = "#b9b9b9"  # Orange
+yellow = "#cecece"  # Yellow
+green = "#b6b6b6"  # Green
+teal = "#b0b0b0"  # Teal
+cyan = "#b0b0b0"  # Cyan
+blue = "#8d8d8d"  # Blue
+purple = "#9b9b9b"  # Purple
+
+[hypr]
+border_active = "@accent"  # Focused border
+
+[gtk]
+papirus_folders = "grey"  # Papirus folder colour
+
+[term]
+black = "@bg"  # Black
+white = "@fg"  # White
+bright_black = "@muted"  # Bright black
+bright_white = "#ffffff"  # Bright white
+cursor = "#ffffff"  # Cursor
+cursor_text = "@bg"  # Text under cursor
+selection_bg = "#1a1a1a"  # Selection
+selection_text = "#ffffff"  # Selection text
+bright_red = "#a4a4a4"  # Bright red
+bright_green = "#b6b6b6"  # Bright green
+bright_yellow = "#cecece"  # Bright yellow
+bright_blue = "#8d8d8d"  # Bright blue
+bright_magenta = "#9b9b9b"  # Bright magenta
+bright_cyan = "#b0b0b0"  # Bright cyan
