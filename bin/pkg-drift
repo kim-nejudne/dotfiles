@@ -6,6 +6,7 @@
 # Prints packages that are explicitly installed but in no list (add them to the
 # right list, or uninstall them) and packages that are listed but not installed
 # (run ./setup.sh). No output and exit 0 means the lists match the machine.
+# packages/games.txt is optional: its packages may be installed, never required.
 
 set -euo pipefail
 
@@ -21,8 +22,10 @@ for list in "${lists[@]}"; do
     [[ -f $list ]] || { echo "pkg-drift: no such list: $list" >&2; exit 2; }
 done
 
-wanted=$(sed -e 's/#.*//' -e 's/[[:space:]]//g' -e '/^$/d' "${lists[@]}" | sort -u)
-mapfile -t unlisted < <(comm -23 <(pacman -Qqe | sort) <(printf '%s\n' "$wanted"))
+read_list() { sed -e 's/#.*//' -e 's/[[:space:]]//g' -e '/^$/d' "$@"; }
+wanted=$(read_list "${lists[@]}" | sort -u)
+allowed=$( { printf '%s\n' "$wanted"; read_list "$dotfiles/packages/games.txt"; } | sort -u)
+mapfile -t unlisted < <(comm -23 <(pacman -Qqe | sort) <(printf '%s\n' "$allowed"))
 mapfile -t missing < <(comm -13 <(pacman -Qq | sort) <(printf '%s\n' "$wanted"))
 
 if (( ${#unlisted[@]} )); then
