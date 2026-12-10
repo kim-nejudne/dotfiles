@@ -13,7 +13,7 @@ xdg-desktop-portal-gtk        # file chooser behind the Hyprland portal
 xdg-desktop-portal-hyprland
 
 # Bar, notifications, volume/media OSD
-ironbar
+waybar
 swaync
 swayosd
 

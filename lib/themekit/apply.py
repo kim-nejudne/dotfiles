@@ -129,6 +129,11 @@ def restart(name):
     run("hyprctl", "dispatch", f'hl.dsp.exec_cmd("{name}")')
 
 
+def reload_waybar():
+    """SIGUSR2 makes Waybar re-read its config and stylesheet, imports included."""
+    run("pkill", "-SIGUSR2", "-x", "waybar")
+
+
 def wallpaper():
     f = layered("wallpaper")
     if f:
@@ -163,7 +168,7 @@ def reload_nvim():
 # which apps a generated file belongs to
 RELOADERS = {
     "hyprland.lua": lambda: HYPRLAND and run("hyprctl", "reload"),
-    "ironbar.css": lambda: HYPRLAND and restart("ironbar"),
+    "waybar.css": lambda: HYPRLAND and reload_waybar(),
     "swayosd.css": lambda: HYPRLAND and restart("swayosd-server"),
     "swaync.css": lambda: run("swaync-client", "--reload-css"),
     "alacritty.toml": reload_terminal,
@@ -201,7 +206,7 @@ def switch(theme_id, ask_password=True):
     apply_gtk()
     if HYPRLAND:
         run("hyprctl", "reload")
-        restart("ironbar")
+        reload_waybar()
         restart("swayosd-server")
         run("swaync-client", "--reload-css")
         wallpaper()

@@ -96,7 +96,7 @@ theme = "Vimix-dark-doder"  # GTK3 theme
 icon_theme = "Vimix"  # Icon theme
 font = "Roboto 10"  # GTK font
 
-[ironbar]
+[bar]
 font = "Roboto, RobotoMono Nerd Font Propo"  # Bar font
 radius = 6  # Bar corner radius
 button_radius = 4  # Button corner radius
@@ -108,7 +108,6 @@ mode_radius = 4  # Mode indicator radius
 mode_bg = "@accent"  # Mode indicator
 notifications = "dot"  # Unread notifications
 count_bg = "@accent"  # Unread badge
-calendar_clock = "@blue"  # Calendar clock
 
 [rofi]
 font = "Roboto 12"  # Menu font

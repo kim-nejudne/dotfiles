@@ -92,10 +92,10 @@ hl.animation({ leaf = "layersIn", enabled = true, speed = 3, bezier = "easeOutQu
 hl.animation({ leaf = "layersOut", enabled = true, speed = 1.5, bezier = "linear", style = "fade" })
 hl.animation({ leaf = "workspaces", enabled = true, speed = 3.5, bezier = "easeOutQuint", style = "slidefade 20%" })
 
--- the bar and its popups are glass, like rofi and the notifications
+-- the bar is glass, like rofi and the notifications
 hl.layer_rule({
-	name = "blur-ironbar",
-	match = { namespace = "^(ironbar.*)$" },
+	name = "blur-waybar",
+	match = { namespace = "^(waybar)$" },
 	blur = true,
 	ignore_alpha = 0.3,
 })

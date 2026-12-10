@@ -206,7 +206,7 @@ hl.bind(
 exec(mod .. " + SHIFT + C", "hyprctl reload", { description = "System: reload config" })
 exec(
 	mod .. " + SHIFT + R",
-	"hyprctl reload && swaync-client --reload-config && swaync-client --reload-css && ironbar reload",
+	"hyprctl reload && swaync-client --reload-config && swaync-client --reload-css && pkill -SIGUSR2 -x waybar",
 	{ description = "System: reload config, bar and notifications" }
 )
 
@@ -402,7 +402,7 @@ hl.layer_rule({
 hl.on("hyprland.start", function()
 	-- swaync first, so it owns the notification bus before dunst could be D-Bus activated
 	hl.exec_cmd("swaync")
-	hl.exec_cmd("ironbar")
+	hl.exec_cmd("waybar")
 	hl.exec_cmd("swayosd-server")
 	hl.exec_cmd("awww-daemon")
 	-- the theme's wallpaper: the one waypaper last set, or a theme's solid colour;

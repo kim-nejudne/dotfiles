@@ -12,7 +12,7 @@ A theme is a folder in themes/ with a theme.toml; every other file in it is
 generated from that (lib/themekit). Switching points ~/.local/state/theme/current
 at the folder, and ~/.local/state/theme/host at its overrides for this
 machine (themes/<name>/hosts/<uname -n>/, or the empty themes/_nohost), then
-reloads what's open: Hyprland, ironbar, swayosd, SwayNC, GTK, the cursor,
+reloads what's open: Hyprland, Waybar, swayosd, SwayNC, GTK, the cursor,
 Alacritty, tmux, Neovim and the wallpaper. GTK4 apps pick up their colours
 when restarted.
 """

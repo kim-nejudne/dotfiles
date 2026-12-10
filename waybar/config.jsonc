@@ -1,0 +1,142 @@
+// Waybar: the Hyprland bar, the counterpart of i3blocks/config. Same blocks,
+// order and icons; colours, fonts and the bar's frame come from the desktop
+// theme (style.css imports themes/<name>/waybar.css). After editing:
+// $mod+Shift+r, or `pkill -SIGUSR2 waybar` (reloads this file and style.css).
+// Docs: `man waybar`, `man waybar-<module>` (this is v0.16, which sends Lua
+// dispatches to a Lua-configured Hyprland, so workspace clicks work).
+{
+    "layer": "top",
+    "position": "top",
+    "height": 32,
+    "margin-top": 6,
+    "margin-left": 16,
+    "margin-right": 16,
+
+    // Each block's icon is its own static custom module (<name>-icon) so a theme
+    // can colour the icon and the value apart. The space after a glyph stays in
+    // the icon: wide Nerd Font glyphs overhang into it.
+    "modules-left": ["hyprland/workspaces", "hyprland/submap"],
+    "modules-right": [
+        "custom/network-icon", "custom/network",
+        "custom/cpu-icon", "cpu",
+        "custom/memory-icon", "memory",
+        "custom/disk-icon", "disk",
+        "custom/audio-out-icon", "custom/audio-out", "pulseaudio",
+        "custom/battery-icon", "custom/battery",
+        "custom/clock-icon", "clock",
+        "custom/notification", "custom/notification-count",
+        "tray",
+        "custom/power"
+    ],
+
+    // ---- left: workspaces and i3's mode indicator --------------------------
+    // special workspaces (the scratchpads) stay hidden: show-special is off
+    "hyprland/workspaces": {
+        "format": "{name}"
+    },
+    // the current submap: "resize"
+    "hyprland/submap": {
+        "tooltip": false
+    },
+
+    // ---- right: the i3blocks blocks -----------------------------------------
+    // i3blocks [network]: throughput of the interface holding the default route
+    // (the same script; a per-adapter sum would count Docker bridges too)
+    "custom/network-icon": { "format": "󱚻 ", "tooltip": false },
+    "custom/network": {
+        "exec": "\"$HOME/.config/i3blocks/scripts/net_speed.sh\"",
+        "interval": 5,
+        "tooltip": false
+    },
+
+    "custom/cpu-icon": { "format": " ", "tooltip": false },
+    "cpu": { "format": "{usage}%", "interval": 5 },
+
+    "custom/memory-icon": { "format": " ", "tooltip": false },
+    "memory": { "format": "{used:0.1f}G/{total:0.1f}G", "interval": 5 },
+
+    // i3blocks [root_disk]: free space on /
+    "custom/disk-icon": { "format": "󰨣 ", "tooltip": false },
+    "disk": { "paths": ["/"], "unit": "GiB", "format": "{specific_free:0.0f}G", "interval": 60 },
+
+    // The current output's label (bin/audio-out); a click opens the output
+    // picker, like $mod+a.
+    "custom/audio-out-icon": {
+        "format": "󰕾 ",
+        "tooltip": false,
+        "on-click": "$HOME/.local/bin/audio-out -theme $HOME/.config/rofi/glass.rasi"
+    },
+    "custom/audio-out": {
+        "exec": "\"$HOME/.local/bin/audio-out\" --label",
+        "interval": 2,
+        "tooltip": false,
+        "on-click": "$HOME/.local/bin/audio-out -theme $HOME/.config/rofi/glass.rasi"
+    },
+    // Left click opens pavucontrol; right click mutes and scrolling changes the
+    // volume by 2%, through swayosd (so the OSD shows).
+    "pulseaudio": {
+        "format": "{volume}%",
+        "format-muted": "Muted",
+        "max-volume": 150,
+        "on-click": "pavucontrol",
+        "on-click-right": "swayosd-client --output-volume mute-toggle",
+        "on-scroll-up": "swayosd-client --max-volume 150 --output-volume +2",
+        "on-scroll-down": "swayosd-client --output-volume -2"
+    },
+
+    // i3blocks [battery]: the same script, run once for the icon and once for
+    // the value. Its icon changes with the charge, so the icon is a script too;
+    // its third line is a colour when the charge is low, applied to both halves.
+    // Without a battery the script prints nothing, which hides both.
+    "custom/battery-icon": {
+        "exec": "\"$HOME/.config/i3blocks/scripts/battery\" | awk 'NR == 1 { t = $1 \" \" } NR == 3 { c = $0 } END { if (c) t = \"<span foreground=\\\"\" c \"\\\">\" t \"</span>\"; print t }'",
+        "interval": 5,
+        "tooltip": false
+    },
+    "custom/battery": {
+        "exec": "\"$HOME/.config/i3blocks/scripts/battery\" | awk 'NR == 1 { t = $2 } NR == 3 { c = $0 } END { if (c) t = \"<span foreground=\\\"\" c \"\\\">\" t \"</span>\"; print t }'",
+        "interval": 5,
+        "tooltip": false
+    },
+
+    "custom/clock-icon": { "format": "󰥔 ", "tooltip": false },
+    "clock": {
+        "format": "{:%A %Y-%m-%d %H:%M}",
+        "tooltip-format": "<tt>{calendar}</tt>"
+    },
+
+    // SwayNC: click for the notification panel. The bell, then the unread count
+    // (hidden at zero), which the theme draws as a badge or a dot.
+    "custom/notification": {
+        "exec": "swaync-client -swb",
+        "return-type": "json",
+        "format": "{icon}",
+        "format-icons": {
+            "notification": "󰂞",
+            "none": "󰂜",
+            "dnd-notification": "󰂛",
+            "dnd-none": "󰂛",
+            "inhibited-notification": "󰂞",
+            "inhibited-none": "󰂜",
+            "dnd-inhibited-notification": "󰂛",
+            "dnd-inhibited-none": "󰂛"
+        },
+        "on-click": "swaync-client -t -sw",
+        "escape": true
+    },
+    "custom/notification-count": {
+        "exec": "swaync-client -swb | jq --unbuffered -c 'if .text == \"0\" then .text = \"\" else . end'",
+        "return-type": "json",
+        "format": "{}",
+        "on-click": "swaync-client -t -sw",
+        "tooltip": false
+    },
+
+    "tray": { "spacing": 8 },
+
+    "custom/power": {
+        "format": "󰐥",
+        "tooltip": false,
+        "on-click": "wlogout --buttons-per-row 5"
+    }
+}

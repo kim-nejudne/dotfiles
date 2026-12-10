@@ -824,8 +824,7 @@ class Window(Adw.ApplicationWindow):
         return out
 
     def reload_changed(self, changed, _base=None):
-        # ironbar restarts for a bar change: its CSS hot reload doesn't follow
-        # imported sheets, and sheets loaded over IPC didn't reliably update
+        # Waybar reloads on SIGUSR2 for a bar change (apply.reload_waybar)
         apply.reload(changed)
 
     # ------------------------------------------------------ save/revert --

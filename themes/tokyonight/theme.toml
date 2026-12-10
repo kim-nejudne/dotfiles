@@ -19,8 +19,8 @@ font = "Sans 10"  # GTK font
 [nvim]
 colorscheme = "tokyonight"  # Neovim colorscheme
 
-[ironbar]
-popup_border = "#3f4f79"  # Popup border
+[bar]
+popup_border = "#3f4f79"  # Tooltip border
 
 [rofi]
 selected = "#9274ca"  # Selected row

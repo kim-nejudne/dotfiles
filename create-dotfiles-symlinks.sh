@@ -79,7 +79,7 @@ host="$(uname -n)"
 if [[ -f "${DOTFILEDIR}/hypr/hosts/${host}.lua" ]]; then
   LINKS+=(
     "hypr|${CONFIGDIR}/hypr"
-    "ironbar|${CONFIGDIR}/ironbar"
+    "waybar|${CONFIGDIR}/waybar"
     "swaync|${CONFIGDIR}/swaync"
     "swayosd|${CONFIGDIR}/swayosd"
     "wlogout|${CONFIGDIR}/wlogout"

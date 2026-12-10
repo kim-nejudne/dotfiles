@@ -1,0 +1,95 @@
+/* Waybar: layout only. Colours, fonts, borders and corners come from the
+   desktop theme (bin/theme generates themes/<name>/waybar.css from its
+   theme.toml), imported at the end. Reload after editing: $mod+Shift+r, or
+   `pkill -SIGUSR2 waybar`. */
+
+/* the window is the whole margin box; the theme paints the bar inside it */
+window#waybar {
+    background-color: transparent;
+}
+
+window#waybar > box {
+    padding: 0 6px;
+}
+
+/* plain text buttons, not the GTK theme's raised ones */
+button {
+    background: none;
+    border: none;
+    box-shadow: none;
+    min-height: 0;
+    padding: 0 8px;
+    color: inherit;
+}
+
+/* i3bar: the focused workspace filled, an urgent one in its own colour */
+#workspaces button {
+    margin: 4px 2px;
+    padding: 0 9px;
+}
+
+/* i3's mode indicator */
+#submap {
+    margin: 4px;
+    padding: 0 10px;
+}
+
+/* each block's icon is its own module (<name>-icon in config.jsonc), right
+   before its value: the pair is padded like one block */
+#custom-network-icon,
+#custom-cpu-icon,
+#custom-memory-icon,
+#custom-disk-icon,
+#custom-audio-out-icon,
+#custom-battery-icon,
+#custom-clock-icon {
+    padding: 0 0 0 8px;
+}
+
+#custom-network,
+#cpu,
+#memory,
+#disk,
+#custom-battery,
+#clock {
+    padding: 0 8px 0 0;
+}
+
+/* no right padding: the output's name and the volume after it read as one
+   block, so the gap between them matches an icon's gap to its value */
+#custom-audio-out {
+    padding: 0;
+}
+
+#pulseaudio {
+    padding: 0 8px;
+}
+
+#custom-notification {
+    padding: 0 2px 0 8px;
+}
+
+/* the unread count, a badge beside the bell */
+#custom-notification-count {
+    font-size: 9px;
+    min-width: 12px;
+    margin: 8px 6px 8px 0;
+    padding: 0 3px;
+}
+
+#tray {
+    padding: 0 8px;
+}
+
+#custom-power {
+    padding: 0 10px 0 8px;
+}
+
+/* tooltips: the calendar, tray items */
+tooltip {
+    padding: 6px;
+}
+
+/* the desktop theme (bin/theme), then this machine's overrides of it */
+@import url("file:///home/kim/.local/state/theme/current/waybar.css");
+@import url("file:///home/kim/.local/state/theme/host/waybar.css");

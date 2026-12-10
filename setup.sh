@@ -134,28 +134,6 @@ install_packages() {
   fi
 }
 
-# Hyprland machines run ironbar built from pkgbuilds/ironbar (an upstream fix
-# not yet released; see its PKGBUILD). Built only when the installed ironbar is
-# older, so a newer official package is left alone.
-build_ironbar() {
-  [[ -f "$DOTFILEDIR/hypr/hosts/$HOST.lua" ]] || return 0
-  local src="$DOTFILEDIR/pkgbuilds/ironbar" dir="$HOME/.cache/makepkg/ironbar" want have
-  [[ -f "$src/PKGBUILD" ]] || return 0
-  want=$(cd "$src" && makepkg --printsrcinfo | awk '$1 == "pkgver" { v = $3 } $1 == "pkgrel" { r = $3 } END { print v "-" r }')
-  have=$(pacman -Q ironbar 2>/dev/null | cut -d' ' -f2)
-  if [[ -n $have ]] && (( $(vercmp "$have" "$want") >= 0 )); then
-    return 0
-  fi
-  log "building ironbar $want from pkgbuilds/ironbar (installed: ${have:-none}; takes over 10 minutes)"
-  run mkdir -p "$dir"
-  run cp "$src"/* "$dir/"
-  if $DRY_RUN; then
-    printf '    would run: (cd %s && makepkg -sif --nocheck)\n' "$dir"
-  else
-    (cd "$dir" && makepkg -sif --nocheck)
-  fi
-}
-
 install_system_files() {
   local root file dest
   for root in "$DOTFILEDIR/system/common" "$DOTFILEDIR/system/$HOST"; do
@@ -411,7 +389,6 @@ main() {
   configure_pacman
   ensure_yay
   install_packages
-  build_ironbar
   install_system_files
   enable_services
   configure_user

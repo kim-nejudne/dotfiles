@@ -60,7 +60,7 @@ theme = "Chicago95_Cursor_White"  # Cursor theme
 [wallpaper]
 mode = "solid"  # Wallpaper
 
-[ironbar]
+[bar]
 font_size = 15  # Bar font size
 border_width = 2  # Bar border width
 radius = 0  # Bar corner radius
@@ -76,9 +76,8 @@ disk_icon = "@fg"  # Disk icon
 audio_icon = "@fg"  # Volume icon
 clock_icon = "@fg"  # Clock icon
 count_radius = 0  # Unread badge radius
-popup_border_width = 2  # Popup border width
-popup_border = "@accent"  # Popup border
-calendar_clock = "@yellow"  # Calendar clock
+popup_border_width = 2  # Tooltip border width
+popup_border = "@accent"  # Tooltip border
 
 [rofi]
 font = "3270 Nerd Font Mono 14"  # Menu font

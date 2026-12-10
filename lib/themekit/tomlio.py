@@ -10,7 +10,7 @@ import json
 from .schema import FIELDS
 
 SECTION_ORDER = ["theme", "palette", "fonts", "hypr", "anim", "gtk", "cursor", "nvim", "wallpaper",
-                 "ironbar", "rofi", "swaync", "swayosd", "wlogout", "hyprlock", "term", "tmux",
+                 "bar", "rofi", "swaync", "swayosd", "wlogout", "hyprlock", "term", "tmux",
                  "gtk_colors"]
 
 

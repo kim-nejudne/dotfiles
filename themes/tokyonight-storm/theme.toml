@@ -33,7 +33,7 @@ papirus_folders = "indigo"  # Papirus folder colour
 [nvim]
 colorscheme = "tokyonight-storm"  # Neovim colorscheme
 
-[ironbar]
+[bar]
 font = "FiraCode Nerd Font, Fira Code"  # Bar font
 bg = "@bg/0.88"  # Bar background
 blur = true  # Glass bar (blurred)
@@ -49,7 +49,7 @@ battery = "@fg_dim"  # Battery value
 clock = "@fg"  # Clock value
 notifications = "dot"  # Unread notifications
 count_bg = "@accent"  # Unread badge
-popup_bg = "@bg/0.85"  # Popup background
+popup_bg = "@bg/0.85"  # Tooltip background
 
 [rofi]
 font = "Inter 12"  # Menu font

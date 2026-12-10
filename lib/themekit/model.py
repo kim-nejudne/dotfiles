@@ -2,7 +2,7 @@
 
     t = Theme.load("vimix")              # values for this machine (uname -n)
     t = Theme.load("vimix", host=None)   # values without any host overrides
-    t.color("ironbar.bg")  → Color
+    t.color("bar.bg")  → Color
     t.value("hypr.rounding") → 6
 
 theme.toml layout: one table per schema section ([palette], [hypr], …),
@@ -27,7 +27,7 @@ def hostname():
 
 
 def ref_key(name):
-    """"@bg" names a palette role, "@ironbar.bg" any field."""
+    """"@bg" names a palette role, "@bar.bg" any field."""
     return name if "." in name else f"palette.{name}"
 
 

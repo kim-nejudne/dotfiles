@@ -76,7 +76,7 @@ The desktop can also run Hyprland, with the same keys as i3 and more polish: blu
 Then log out and pick **Hyprland** in GDM. Don't pick "Hyprland (uwsm-managed)": uwsm isn't installed.
 
 What's different from i3:
-- **Bar and notifications:** ironbar replaces i3blocks, and SwayNC replaces dunst. `$mod+Shift+grave` opens the notification panel.
+- **Bar and notifications:** Waybar replaces i3blocks, and SwayNC replaces dunst. `$mod+Shift+grave` opens the notification panel.
 - **Volume:** swayosd shows the volume popup.
 - **Screenshots:** `$mod+p` goes through satty, which works like flameshot.
 - **Wallpaper:** a new photo every day, like Windows: Bing's image of the day, with a notification naming it. `$mod+Shift+w` (waypaper) picks one by hand, and that stays until the next day's photo. `~/.config/hypr/scripts/daily-wallpaper` checks right away.
