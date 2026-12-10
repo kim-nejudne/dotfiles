@@ -105,11 +105,12 @@ Each app directory maps to one tool's config, named after its `~/.config/<name>`
     - `$mod+v`/`$mod+n` → `hl.dsp.layout("preselect …")`
     - `$mod+w` → tab groups; `$mod+e` and `$mod+space` are small Lua functions in the file
     - `$mod+Shift+1..0` → `hl.dsp.window.move({ workspace = n, follow = false })`
-    - the resize and exit modes → `hl.define_submap`
+    - the resize mode → `hl.define_submap`
   - Where it departs from i3:
     - Workspace 1 uses the `scrolling` layout (a workspace rule), so preselect and flipping a split do nothing there.
     - `$mod+grave` toggles a dropdown terminal instead of i3's back_and_forth. `$mod+i` (Claude Code, started in `$HOME`) and `$mod+t` (TickTick, a Chrome web app) are special workspaces too. The `scratchpads` table creates each one: a `workspace.created` hook starts its app when the workspace opens empty, and a window rule floats it.
     - Window swallowing is on for apps started from Alacritty, though not from inside tmux.
+    - There's no exit mode: `$mod+Shift+x` opens the power menu (wlogout) instead, and logging out goes through it. `$mod+Shift+e` is unbound. Each time it opens, `hypr/hyprland.lua` appends a line to `~/.local/state/hypr-exit.log`.
   - **Every bind has a `description`**, `"Category: text"` (Apps, Windows, Workspaces, Media, System), which the `$mod+/` popup (`scripts/keybinds`) lists. Binds made in a loop share one description, so they show as one row. Keys inside a submap get plain text and are listed under the bind that enters the submap. A bind without a description shows in red there, so give every new bind one, host files included.
   - It ends by reading the hostname and running `require("hosts." .. host)`, which loads `hosts/<uname -n>.lua` (monitors, input devices, GPU env). A machine without one gets a config error, like i3's include.
     - desktop: the 144 Hz DP-1 monitor and the NVIDIA env

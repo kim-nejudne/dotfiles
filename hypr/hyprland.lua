@@ -212,13 +212,18 @@ exec(
 	{ description = "System: reload config, bar and notifications" }
 )
 
--- exit, with the same prompt as i3 (ironbar shows it, like i3bar's mode indicator)
-local exit_mode = "exit: [y]es, [n]o"
-hl.bind(mod .. " + SHIFT + X", hl.dsp.submap(exit_mode), { description = "System: exit Hyprland…" })
-hl.define_submap(exit_mode, function()
-	hl.bind("Y", hl.dsp.exit(), { description = "exit Hyprland" })
-	hl.bind("N", hl.dsp.submap("reset"), { description = "cancel" })
-	hl.bind("Escape", hl.dsp.submap("reset"), { description = "cancel" })
+-- No exit prompt: i3's $mod+Shift+x mode was removed after unexplained logouts
+-- (2026-12-10). Logging out is the power menu's job ($mod+Shift+x; wlogout's e).
+-- Each time the power menu opens, a line goes to ~/.local/state/hypr-exit.log,
+-- so a logout that wasn't meant can be traced to it or ruled out.
+hl.on("layer.opened", function(layer)
+	if layer and layer.namespace == "logout_dialog" then
+		local f = io.open(os.getenv("HOME") .. "/.local/state/hypr-exit.log", "a")
+		if f then
+			f:write(tostring(os.date("%F %T ")), "power menu opened\n")
+			f:close()
+		end
+	end
 end)
 
 -- resize mode: h/j/k/l ~ i3's 5 ppt of the 3440x1440 screen, arrows 10 ppt
@@ -320,7 +325,7 @@ exec(
 	[[sleep 1 && hyprctl dispatch 'hl.dsp.dpms({ action = "off" })']],
 	{ description = "System: monitor off" }
 )
-exec(mod .. " + SHIFT + E", "wlogout --buttons-per-row 5", { description = "System: power menu" })
+exec(mod .. " + SHIFT + X", "wlogout --buttons-per-row 5", { description = "System: power menu" })
 -- the desktop theme: switch, edit and create themes (bin/theme-settings, themes/)
 exec(mod .. " + SHIFT + T", "~/.local/bin/theme-settings", { description = "System: theme settings" })
 exec(

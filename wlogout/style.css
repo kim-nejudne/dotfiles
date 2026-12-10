@@ -1,4 +1,4 @@
-/* wlogout: the power menu ($mod+Shift+e, or the power button in ironbar).
+/* wlogout: the power menu ($mod+Shift+x, or the power button in Waybar).
    Layout only: colours, fonts, corners and the icons come from the desktop
    theme (bin/theme), imported at the end. Both imports must exist: wlogout's
    GTK3 drops the whole stylesheet over a missing one, so a machine without
