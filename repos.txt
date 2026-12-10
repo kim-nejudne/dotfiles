@@ -5,11 +5,11 @@
 ~/Documents/claude-skills                           git@github.com:kim-nejudne/claude-skills.git
 ~/Documents/my-scripts                              git@github.com:kim-nejudne/my-scripts.git
 ~/Documents/personal-notes                          git@github.com:kim-nejudne/personal-notes.git
-~/Documents/personal-projects/kimnejudne.dev        git@github.com:kim-nejudne/kimnejudne-dev.git
-~/Documents/personal-projects/online-voting         git@github.com:kim-nejudne/online-voting.git
-~/Documents/personal-projects/poke-project          git@github.com:kim-nejudne/poke-project.git
-~/Documents/personal-projects/portfolio             git@github.com:kim-nejudne/portfolio.git
-~/Documents/personal-projects/portfolio-2026/marrow git@github.com:kim-nejudne/marrow.git
+~/Projects/kimnejudne.dev        git@github.com:kim-nejudne/kimnejudne-dev.git
+~/Projects/online-voting         git@github.com:kim-nejudne/online-voting.git
+~/Projects/poke-project          git@github.com:kim-nejudne/poke-project.git
+~/Projects/portfolio             git@github.com:kim-nejudne/portfolio.git
+~/Projects/portfolio-2026/marrow git@github.com:kim-nejudne/marrow.git
 ~/Documents/learn/ai-agents-fundamentals-v2/agents-v2 https://github.com/Hendrixer/agents-v2.git
 
 # Wallpapers (i3/config points feh at ArchPapers/img/5.png)
