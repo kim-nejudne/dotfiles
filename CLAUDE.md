@@ -106,6 +106,9 @@ Each app directory maps to one tool's config, named after its `~/.config/<name>`
     - `$mod+w` → tab groups; `$mod+e` and `$mod+space` are small Lua functions in the file
     - `$mod+Shift+1..0` → `hl.dsp.window.move({ workspace = n, follow = false })`
     - the resize and exit modes → `hl.define_submap`
+  - Where it departs from i3:
+    - Workspace 1 uses the `scrolling` layout (a workspace rule), so preselect and flipping a split do nothing there.
+    - `$mod+grave` toggles a dropdown terminal instead of i3's back_and_forth. `$mod+i` (Claude Code, started in `$HOME`) and `$mod+t` (TickTick, a Chrome web app) are special workspaces too. The `scratchpads` table creates each one: a `workspace.created` hook starts its app when the workspace opens empty, and a window rule floats it.
   - **Every bind has a `description`**, `"Category: text"` (Apps, Windows, Workspaces, Media, System), which the `$mod+/` popup (`scripts/keybinds`) lists. Binds made in a loop share one description, so they show as one row. Keys inside a submap get plain text and are listed under the bind that enters the submap. A bind without a description shows in red there, so give every new bind one, host files included.
   - It ends by reading the hostname and running `require("hosts." .. host)`, which loads `hosts/<uname -n>.lua` (monitors, input devices, GPU env). A machine without one gets a config error, like i3's include.
     - desktop: the 144 Hz DP-1 monitor and the NVIDIA env
@@ -113,7 +116,7 @@ Each app directory maps to one tool's config, named after its `~/.config/<name>`
   - `hyprlock.conf`, `hypridle.conf`, `hyprsunset.conf` are the lock screen, lock-before-sleep (plus the monitor turning off after 15 idle minutes) and night light. These tools still use the hyprlang format.
   - `scripts/` holds the helpers bound to keys, `screenshot` (grim + slurp + satty, remembering the last region; like flameshot, it captures on the keypress and selects on a screen frozen by hyprpicker, because slurp's overlay takes focus and closes open menus), `clipboard-sanitize` and `keybinds` (a rofi list of the live binds from `hyprctl binds -j`, keys shown as ❖ ⇧ ⌃ symbols but searchable by name; `$mod+/` toggles it), plus `daily-wallpaper`. That one runs from autostart with `--watch` and sets a new wallpaper once a day through waypaper. It uses Bing's image of the day and keeps the last 30 days in `~/Pictures/Wallpapers/<provider>/`. `PROVIDER` at the top switches to a random Wallhaven nature photo (tried and set aside). Wallhaven searches must be filtered to `+photography`, because plain ones return mostly digital art.
 - **Hyprland's other config**:
-  - `waybar/`: the bar (`config.jsonc`, `style.css`); the i3blocks blocks, with the same icons and colours. The network block runs `i3blocks/scripts/net_speed.sh`, which uses the interface holding the default route (a per-adapter sum would count Docker bridges too).
+  - `waybar/`: the bar (`config.jsonc`, `style.css`); the i3blocks blocks, with the same icons and colours. The network block runs `i3blocks/scripts/net_speed.sh`, which uses the interface holding the default route (a per-adapter sum would count Docker bridges too). Special workspaces (the scratchpads) aren't shown.
   - `swaync/`: imports the default theme and overrides its colour variables
   - `swayosd/`: the volume and media OSD, replacing `volume-osd` there
   - `wlogout/`, `satty/`

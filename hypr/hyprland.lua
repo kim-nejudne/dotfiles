@@ -77,8 +77,6 @@ hl.config({
 	},
 
 	binds = {
-		-- $mod+grave keeps toggling between the last two workspaces (i3 back_and_forth)
-		allow_workspace_cycles = true,
 		-- hjkl walks through tabs before leaving a group, like an i3 tabbed container
 		movefocus_cycles_groupfirst = true,
 	},
@@ -179,12 +177,12 @@ for i = 1, 10 do
 	)
 end
 
--- toggle between current and previously focused workspace
-hl.bind(
-	mod .. " + grave",
-	hl.dsp.focus({ workspace = "previous" }),
-	{ description = "Workspaces: last used workspace" }
-)
+-- scratchpads: special workspaces shown over the current one; the same key hides
+-- them again. Each starts its app the first time it's opened (WORKSPACES,
+-- below). $mod+grave was i3's back_and_forth.
+hl.bind(mod .. " + grave", hl.dsp.workspace.toggle_special("dropdown"), { description = "Apps: dropdown terminal" })
+hl.bind(mod .. " + I", hl.dsp.workspace.toggle_special("claude"), { description = "Apps: Claude Code" })
+hl.bind(mod .. " + T", hl.dsp.workspace.toggle_special("ticktick"), { description = "Apps: TickTick" })
 
 -- go to next or previous workspace
 hl.bind(mod .. " + CTRL + L", hl.dsp.focus({ workspace = "e+1" }), { description = "Workspaces: next workspace" })
@@ -395,6 +393,54 @@ hl.layer_rule({
 	match = { namespace = "^(rofi)$" },
 	animation = "popin 90%",
 })
+
+------------------------------
+-- WORKSPACES
+------------------------------
+-- workspace 1 scrolls: full-height columns side by side, and a new window adds a
+-- column instead of shrinking the others. Preselect ($mod+v/n) and flipping a
+-- split are dwindle's, so they do nothing there.
+hl.workspace_rule({ workspace = "1", layout = "scrolling" })
+
+-- special workspaces ($mod+grave, $mod+i, $mod+t): each starts its app when opened
+-- empty, and its window floats centred over the workspace underneath. They all
+-- slide in from the top, overriding the theme's workspace slide ("slide top"
+-- comes in from above and leaves downward: one style sets both directions).
+local scratchpads = {
+	dropdown = {
+		class = "^(dropdown)$",
+		cmd = "alacritty --class dropdown -e tmux new-session -A -s dropdown",
+	},
+	claude = {
+		class = "^(claude-code)$",
+		-- through zsh: claude is in ~/.local/bin, which Hyprland's PATH lacks
+		cmd = "alacritty --class claude-code --working-directory " .. os.getenv("HOME") .. " -e zsh -ic claude",
+	},
+	-- TickTick is a Chrome web app (Default profile); its Wayland class isn't the
+	-- desktop file's StartupWMClass (crx_…, X11 only)
+	ticktick = {
+		class = "^(chrome-cfammbeebmjdpoppachopcohfchgjapd-Default)$",
+		cmd = "gtk-launch chrome-cfammbeebmjdpoppachopcohfchgjapd-Default",
+	},
+}
+for name, pad in pairs(scratchpads) do
+	hl.workspace_rule({ workspace = "special:" .. name, animation = "slide top" })
+	hl.window_rule({
+		name = "scratchpad-" .. name,
+		match = { class = pad.class },
+		workspace = "special:" .. name,
+		float = true,
+		center = true,
+		size = { "monitor_w*0.6", "monitor_h*0.7" },
+	})
+end
+-- replaces the deprecated on_created_empty workspace rule
+hl.on("workspace.created", function(ws)
+	local pad = ws and ws.special and scratchpads[(ws.name:gsub("^special:", ""))]
+	if pad and ws.is_empty then
+		hl.exec_cmd(pad.cmd)
+	end
+end)
 
 ------------------------------
 -- AUTOSTART
