@@ -74,6 +74,10 @@ hl.config({
 		force_default_wallpaper = 0,
 		-- background_color (shows before the wallpaper loads): the theme
 		key_press_enables_dpms = true,
+		-- an app started from a terminal (mpv, imv, papers) takes the terminal's place
+		-- until it closes; not from inside tmux, whose server is the app's parent
+		enable_swallow = true,
+		swallow_regex = "^(Alacritty)$",
 	},
 
 	binds = {
