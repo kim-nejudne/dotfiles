@@ -17,6 +17,7 @@ ui = "Inter"  # Interface font
 border_inactive = "@surface"  # Unfocused border
 dim_inactive = true  # Dim unfocused windows
 dim_strength = 0.08  # Dim strength
+blur_style = "acrylic"  # Blur style
 background = "#171718"  # Empty desktop colour
 groupbar_font = "FiraCode Nerd Font"  # Tab font
 

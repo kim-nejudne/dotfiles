@@ -36,6 +36,7 @@ hl.config({
 			size = 8,
 			passes = 3,
 			vibrancy = 0.17,
+			variant = 8,
 		},
 		glow = {
 			enabled = true,

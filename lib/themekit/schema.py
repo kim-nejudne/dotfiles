@@ -139,6 +139,8 @@ A("hypr.shadow_offset_y", "int", 20, "Shadow offset y", W, "Shadow", min=-100)
 A("hypr.shadow_color", "color", "#0000008c", "Shadow colour", W, "Shadow")
 A("hypr.shadow_color_inactive", "color", "#00000047", "Unfocused shadow colour", W, "Shadow")
 F("hypr.blur", "bool", True, "Blur", W, "Blur", help="Behind translucent windows and menus")
+F("hypr.blur_style", "enum", "normal", "Blur style", W, "Blur", choices=("normal", "acrylic"),
+  help="Acrylic adds refraction and tint; it costs more GPU")
 A("hypr.blur_size", "int", 8, "Blur size", W, "Blur", min=1, max=30)
 A("hypr.blur_passes", "int", 3, "Blur passes", W, "Blur", min=1, max=6)
 A("hypr.blur_vibrancy", "float", 0.17, "Blur vibrancy", W, "Blur", min=0, max=1, step=0.01)
