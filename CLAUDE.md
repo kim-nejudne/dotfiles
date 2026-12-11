@@ -124,7 +124,7 @@ Each app directory maps to one tool's config, named after its `~/.config/<name>`
   - `wlogout/`, `satty/`
   - `rofi/glass.rasi`: a translucent overlay of the rofi theme, used only by Hyprland
   - `waypaper/config.ini`: **copied once** by `setup-hyprland-desktop.sh`, not linked, because waypaper rewrites it
-- **`packages/`**: `common.txt`, `kim-desktop.txt`, `kim-laptop.txt`, `hyprland.txt` (repo and AUR mixed; `#` comments allowed), and `volta.txt` (`volta install` arguments, in order; the last node or yarn listed becomes the default). `games.txt` (emulators and games) is optional: `setup.sh` never installs it (its header has the `yay` command) and `pkg-drift` accepts its packages without requiring them.
+- **`packages/`**: `common.txt`, `kim-desktop.txt`, `kim-laptop.txt`, `hyprland.txt` (repo and AUR mixed; `#` comments allowed), and `volta.txt` (`volta install` arguments, in order; the last node or yarn listed becomes the default).
 - **`system/`**: files for `/etc`, as `system/<common|host>/etc/...`. Includes the libinput mouse config (matches the UGREEN mouse) and the laptop touchpad config.
 - **Other linked config**:
   - `x11/` (`.xprofile`, `.Xresources`; `.xprofile` also merges `x11/<host>.Xresources`)
