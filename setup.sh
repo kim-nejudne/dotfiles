@@ -18,10 +18,10 @@ HOST="$(uname -n)"
 # systemd units enabled on every machine, and per host.
 COMMON_SERVICES=(gdm bluetooth cups ipp-usb docker systemd-timesyncd systemd-resolved)
 declare -A HOST_SERVICES=(
-  [kim-desktop]="systemd-networkd btrbk.timer"
+  [kim-desktop]="systemd-networkd btrbk.timer libvirtd"
   [kim-laptop]="NetworkManager power-profiles-daemon"
 )
-USER_GROUPS=(docker input lp)
+USER_GROUPS=(docker input libvirt lp)
 
 DRY_RUN=false
 case "${1-}" in
