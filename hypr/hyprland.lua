@@ -420,6 +420,7 @@ hl.workspace_rule({ workspace = "1", layout = "scrolling" })
 -- empty, and its window floats centred over the workspace underneath. They all
 -- slide in from the top, overriding the theme's workspace slide ("slide top"
 -- comes in from above and leaves downward: one style sets both directions).
+local ticktick_class = "chrome-cfammbeebmjdpoppachopcohfchgjapd-Default"
 local scratchpads = {
 	dropdown = {
 		class = "^(dropdown)$",
@@ -433,7 +434,7 @@ local scratchpads = {
 	-- TickTick is a Chrome web app (Default profile); its Wayland class isn't the
 	-- desktop file's StartupWMClass (crx_…, X11 only)
 	ticktick = {
-		class = "^(chrome-cfammbeebmjdpoppachopcohfchgjapd-Default)$",
+		class = "^(" .. ticktick_class .. ")$",
 		cmd = "gtk-launch chrome-cfammbeebmjdpoppachopcohfchgjapd-Default",
 	},
 }
@@ -448,10 +449,25 @@ for name, pad in pairs(scratchpads) do
 		size = { "monitor_w*0.6", "monitor_h*0.7" },
 	})
 end
--- replaces the deprecated on_created_empty workspace rule
+-- TickTick starts at login (AUTOSTART) so the first $mod+t doesn't wait on Chrome.
+-- This rule sends that first window to its scratchpad without showing it, then
+-- turns itself off, so a later relaunch from $mod+t shows and focuses as usual.
+local ticktick_hidden = hl.window_rule({
+	name = "scratchpad-ticktick-hidden",
+	match = { class = scratchpads.ticktick.class },
+	workspace = "special:ticktick silent",
+	enabled = false,
+})
+hl.on("window.open", function(w)
+	if w and w.class == ticktick_class then
+		ticktick_hidden:set_enabled(false)
+	end
+end)
+-- replaces the deprecated on_created_empty workspace rule; skipped while the login
+-- launch is on its way, so it isn't started twice
 hl.on("workspace.created", function(ws)
 	local pad = ws and ws.special and scratchpads[(ws.name:gsub("^special:", ""))]
-	if pad and ws.is_empty then
+	if pad and ws.is_empty and not (pad == scratchpads.ticktick and ticktick_hidden:is_enabled()) then
 		hl.exec_cmd(pad.cmd)
 	end
 end)
@@ -475,6 +491,8 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1")
 	hl.exec_cmd("hypridle")
 	hl.exec_cmd("hyprsunset")
+	ticktick_hidden:set_enabled(true)
+	hl.exec_cmd(scratchpads.ticktick.cmd)
 end)
 
 -- Pointer speed, acceleration profile and cursor from mouse-tweak/settings.ini
