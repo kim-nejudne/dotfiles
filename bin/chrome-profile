@@ -3,7 +3,8 @@
 # ($mod+b in i3 and Hyprland).
 #
 # Profiles are numbered 1-9, then 0: press a profile's number to open it, or
-# move to it and press Enter. The profile used last starts selected, so
+# move to it and press Enter. Ctrl+E opens the order file in Neovim. The
+# profile used last starts selected, so
 # $mod+b Enter opens the one plain `google-chrome-stable` would. The list is
 # read from Chrome's Local State on every run, so it's per machine and follows
 # new, renamed and deleted profiles. Arguments are passed on to rofi (Hyprland
@@ -53,14 +54,31 @@ for i in "${!profiles[@]}"; do
     fi
 done
 
+# Ctrl+E is rofi's kb-move-end by default; unbind that to free it.
 status=0
 index=$(printf '%s\n' "${rows[@]}" |
     rofi -dmenu -p Chrome -markup-rows -no-custom -format i \
+        -kb-move-end "" -kb-custom-11 Control+e \
+        -mesg "Ctrl+E: edit the order" \
         -selected-row "$selected" "${bindings[@]}" "$@") || status=$?
 
 case $status in
     0) ;;                        # Enter: rofi printed the row's index
     1) exit 0 ;;                 # Escape
+    20)                          # Ctrl+E: edit the order
+        # List every account, in the order shown, so reordering is moving
+        # lines. Lines already in the file stay as they are.
+        # shortcut: a profile with no signed-in account has no line and keeps
+        # Chrome's order; match on profile name too if one needs moving.
+        mkdir -p "${pinned_file%/*}"
+        touch "$pinned_file"
+        for profile in "${profiles[@]}"; do
+            IFS=$'\t' read -r _ _ account <<<"$profile"
+            [[ -z $account ]] || grep -qxF -- "$account" "$pinned_file" ||
+                printf '%s\n' "$account" >>"$pinned_file"
+        done
+        # the snippets-edit class reuses that editor's float rules
+        exec alacritty --class snippets-edit,snippets-edit -e nvim "$pinned_file" ;;
     *) index=$((status - 10)) ;; # a number key
 esac
 (( index >= 0 && index < ${#profiles[@]} )) || exit 1

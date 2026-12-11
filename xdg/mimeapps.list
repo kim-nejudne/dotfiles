@@ -46,3 +46,4 @@ x-scheme-handler/mailto=userapp-Thunderbird-N018Z3.desktop;
 x-scheme-handler/mid=userapp-Thunderbird-N018Z3.desktop;
 message/rfc822=userapp-Thunderbird-N018Z3.desktop;
 x-scheme-handler/net.thunderbird=userapp-Thunderbird-FWW7Z3.desktop;
+text/plain=org.gnome.TextEditor.desktop;
