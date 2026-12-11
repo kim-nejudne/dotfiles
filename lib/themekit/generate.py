@@ -138,6 +138,7 @@ def hyprland_lua(t: Theme):
                 "vibrancy": v("hypr.blur_vibrancy"),
                 # Hyprland's blur variants (render/blur/Provider.hpp): 0 dual kawase, 8 acrylic
                 "variant": {"normal": 0, "acrylic": 8}[v("hypr.blur_style")],
+                "acrylic": {"clarity": v("hypr.blur_clarity")},
             },
             "glow": {
                 "enabled": v("hypr.glow"),

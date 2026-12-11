@@ -37,6 +37,9 @@ hl.config({
 			passes = 3,
 			vibrancy = 0.17,
 			variant = 0,
+			acrylic = {
+				clarity = 0.25,
+			},
 		},
 		glow = {
 			enabled = false,
