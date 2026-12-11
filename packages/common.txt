@@ -40,7 +40,6 @@ fd
 feh
 figlet
 figlet-fonts-extra
-firefox
 flameshot
 fuse2
 fzf
