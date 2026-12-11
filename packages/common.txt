@@ -157,7 +157,7 @@ xclip
 xdg-desktop-portal-gnome
 xdg-user-dirs-gtk
 xdg-utils
-xorg-server                 # X server; today only lightdm keeps it installed
+xorg-server                 # X server for i3; nothing depends on it, so only this list keeps it
 xorg-xev
 xorg-xinit
 xorg-xinput
