@@ -107,8 +107,9 @@
 
     // SwayNC: click for the notification panel. The bell, then the unread count
     // (hidden at zero), which the theme draws as a badge or a dot.
+    // setpriv: each subscriber dies with its parent, so none outlives the session.
     "custom/notification": {
-        "exec": "swaync-client -swb",
+        "exec": "setpriv --pdeathsig TERM swaync-client -swb",
         "return-type": "json",
         "format": "{icon}",
         "format-icons": {
@@ -125,7 +126,7 @@
         "escape": true
     },
     "custom/notification-count": {
-        "exec": "swaync-client -swb | jq --unbuffered -c 'if .text == \"0\" then .text = \"\" else . end'",
+        "exec": "setpriv --pdeathsig TERM swaync-client -swb | jq --unbuffered -c 'if .text == \"0\" then .text = \"\" else . end'",
         "return-type": "json",
         "format": "{}",
         "on-click": "swaync-client -t -sw",
