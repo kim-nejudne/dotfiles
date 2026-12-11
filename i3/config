@@ -234,7 +234,7 @@ hide_edge_borders both
 
 for_window [class="^.*"] border pixel 8
 # the snippets editor (Ctrl+E in bin/snippets)
-for_window [instance="snippets-edit"] floating enable
+for_window [instance="snippets-edit"] floating enable, resize set 70 ppt 70 ppt, move position center
 # for_window [class="^.*"] border none
 # for_window [class="smile|feh"] floating enable border none
 

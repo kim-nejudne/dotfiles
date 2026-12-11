@@ -359,6 +359,11 @@ hl.window_rule({
 	size = { "monitor_w*0.6", "monitor_h*0.6" },
 })
 hl.window_rule({
+	name = "snippets-edit-size",
+	match = { class = "^(snippets-edit)$" },
+	size = { "monitor_w*0.7", "monitor_h*0.7" },
+})
+hl.window_rule({
 	name = "float-satty",
 	match = { class = "^(com.gabm.satty)$" },
 	float = true,
