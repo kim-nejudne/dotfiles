@@ -5,6 +5,9 @@
 export ZSH="$HOME/.oh-my-zsh"
 export PATH="$PATH:$HOME/.yarn/bin"
 export EDITOR="nvim"
+# Claude Code starts on Opus. This outranks the "model" that /model saves to
+# ~/.claude/settings.json, so switching models mid-session never changes the default.
+export ANTHROPIC_MODEL="opus"
 # export GTK_THEME="Arc-Dark"
 
 # Add ~/.local/bin to PATH if it exists
