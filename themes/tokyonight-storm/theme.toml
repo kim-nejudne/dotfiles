@@ -3,7 +3,7 @@
 
 [theme]
 name = "Tokyo Night Storm"
-notes = "The Storm palette throughout: glass bar with muted values and coloured icons, a still gradient border, dimmed inactive windows, Inter for UI text."
+notes = "The Storm palette throughout: opaque everywhere (shadows kept), bar with muted values and coloured icons, a still gradient border, dimmed inactive windows, Inter for UI text."
 
 [palette]
 bg_dark = "#1f2335"  # Darker background
@@ -16,10 +16,12 @@ ui = "Inter"  # Interface font
 [hypr]
 border_inactive = "@surface"  # Unfocused border
 dim_inactive = true  # Dim unfocused windows
-dim_strength = 0.08  # Dim strength
-blur_style = "acrylic"  # Blur style
 background = "#171718"  # Empty desktop colour
 groupbar_font = "FiraCode Nerd Font"  # Tab font
+blur_clarity = 0.0  # Acrylic clarity
+motion_blur = false  # Motion blur
+blur = false  # Blur
+groupbar_inactive = "@bg"  # Other tabs
 
 [anim.leaves.borderangle]
 enabled = false
@@ -28,16 +30,15 @@ enabled = false
 theme = "generated"  # GTK3 theme
 generated_name = "TokyoNight-Storm"  # Generated GTK3 theme's name
 font = "Inter 10"  # GTK font
-papirus_folders = "indigo"  # Papirus folder colour
+icon_theme = "Vimix-dark"  # Icon theme
 
 [nvim]
 colorscheme = "tokyonight-storm"  # Neovim colorscheme
 
 [bar]
 font = "FiraCode Nerd Font, Fira Code"  # Bar font
-bg = "@bg/0.88"  # Bar background
-blur = true  # Glass bar (blurred)
-border = "@accent/0.25"  # Bar border
+bg = "@bg/1"  # Bar background
+border = "mix(@bg, @accent, 0.25)"  # Bar border
 hover = "@surface"  # Button hover
 ws_fg = "@fg_dim"  # Workspace text
 network = "@fg_dim"  # Network value
@@ -49,32 +50,53 @@ battery = "@fg_dim"  # Battery value
 clock = "@fg"  # Clock value
 notifications = "dot"  # Unread notifications
 count_bg = "@accent"  # Unread badge
-popup_bg = "@bg/0.85"  # Tooltip background
+popup_bg = "@bg"  # Tooltip background
 
 [rofi]
-font = "Inter 12"  # Menu font
-bg = "@bg/0.82"  # Menu background
+font = "FiraCode Nerd Font 10"  # Menu font
+bg = "@bg"  # Menu background
 bg_var = "@bg_alt/0"  # Background variable
 inner_bg = "@bg_alt/0"  # Input and list background
 fg = "@fg"  # Row text
 input = "@accent"  # Input text
 border_width = 1  # Menu border width
-border = "@accent/0.25"  # Menu border
+border = "mix(@bg, @accent, 0.25)"  # Menu border
 inner_radius = 12  # Input and list corner radius
 row_radius = 8  # Row corner radius
 row_padding = 4  # Row padding
 message = "@fg_dim"  # Hint text
 
+[swaync]
+cc_bg = "@bg"  # Panel background
+bg_alpha = 1.0  # Notification opacity
+bg_focus = "mix(@bg, @accent, 0.15)"  # Focus
+border = "mix(@bg, @accent, 0.35)"  # Border
+close_bg = "mix(@bg, @fg, 0.1)"  # Close button
+close_hover = "mix(@bg, @red, 0.6)"  # Close button hover
+
 [swayosd]
 font = "@fonts.ui"  # Popup font
+bg = "@bg"  # Background
+border = "mix(@bg, @accent, 0.35)"  # Border
+trough = "mix(@bg, @fg, 0.2)"  # Bar background
 
 [wlogout]
 fg = "@fg_dim"  # Button text
 icon_size = 20  # Icon size (%)
 icons = "line"  # Icons
+backdrop = "@bg_dark"  # Backdrop
+bg = "@bg"  # Button background
+border = "mix(@bg, @accent, 0.25)"  # Button border
+focus_bg = "mix(@bg, @accent, 0.25)"  # Focused background
+shutdown_bg = "mix(@bg, @red, 0.25)"  # Shutdown focused background
 
 [hyprlock]
-inner = "@bg_alt/0.8"  # Field
+inner = "@bg_alt"  # Field
+user = "@fg_dim"  # User name
+blur_passes = 0  # Background blur passes
+outer = { colors = ["@accent", "@accent2"], angle = 45 }  # Field ring
+check = "@yellow"  # Checking
+fail = "@red"  # Wrong password
 show_user = true  # Show user name
 
 [term]

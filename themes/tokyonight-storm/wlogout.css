@@ -6,13 +6,13 @@
 }
 
 window {
-    background-color: rgba(31, 35, 53, 0.55);
+    background-color: #1f2335;
 }
 
 button {
     border-radius: 16px;
-    border: 2px solid rgba(122, 162, 247, 0.25);
-    background-color: rgba(31, 35, 53, 0.8);
+    border: 2px solid #364366;
+    background-color: #1f2335;
     color: #a9b1d6;
     font-size: 16px;
     background-size: 20%;
@@ -22,13 +22,13 @@ button:focus,
 button:active,
 button:hover {
     border-color: #7aa2f7;
-    background-color: rgba(122, 162, 247, 0.25);
+    background-color: #364366;
 }
 
 #shutdown:focus,
 #shutdown:hover {
     border-color: #f7768e;
-    background-color: rgba(247, 118, 142, 0.25);
+    background-color: #55384b;
 }
 
 #lock     { background-image: image(url("/home/kim/.local/state/theme/current/wlogout/lock.svg")); }

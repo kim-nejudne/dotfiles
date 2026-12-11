@@ -22,7 +22,7 @@ hl.config({
 		active_opacity = 1,
 		inactive_opacity = 1,
 		dim_inactive = true,
-		dim_strength = 0.08,
+		dim_strength = 0.05,
 		shadow = {
 			enabled = true,
 			range = 56,
@@ -32,11 +32,14 @@ hl.config({
 			color_inactive = "rgba(00000047)",
 		},
 		blur = {
-			enabled = true,
+			enabled = false,
 			size = 8,
 			passes = 3,
 			vibrancy = 0.17,
-			variant = 8,
+			variant = 0,
+			acrylic = {
+				clarity = 0,
+			},
 		},
 		glow = {
 			enabled = true,
@@ -46,7 +49,7 @@ hl.config({
 			color_inactive = "rgba(00000000)",
 		},
 		motion_blur = {
-			enabled = true,
+			enabled = false,
 		},
 	},
 	animations = {
@@ -65,7 +68,7 @@ hl.config({
 			rounding = 6,
 			col = {
 				active = "rgb(7aa2f7)",
-				inactive = "rgba(1f2335cc)",
+				inactive = "rgb(1f2335)",
 			},
 			text_color = "rgb(1f2335)",
 			text_color_inactive = "rgb(c0caf5)",
@@ -91,11 +94,3 @@ hl.animation({ leaf = "fade", enabled = true, speed = 3, bezier = "quick" })
 hl.animation({ leaf = "layersIn", enabled = true, speed = 3, bezier = "easeOutQuint", style = "fade" })
 hl.animation({ leaf = "layersOut", enabled = true, speed = 1.5, bezier = "linear", style = "fade" })
 hl.animation({ leaf = "workspaces", enabled = true, speed = 3.5, bezier = "easeOutQuint", style = "slidefade 20%" })
-
--- the bar is glass, like rofi and the notifications
-hl.layer_rule({
-	name = "blur-waybar",
-	match = { namespace = "^(waybar)$" },
-	blur = true,
-	ignore_alpha = 0.3,
-})

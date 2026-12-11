@@ -3,15 +3,15 @@
    built on these variables. */
 
 :root {
-  --cc-bg: rgba(31, 35, 53, 0.78);
-  --noti-border-color: rgba(122, 162, 247, 0.35);
+  --cc-bg: rgb(31, 35, 53);
+  --noti-border-color: rgb(63, 79, 121);
   --noti-bg: 31, 35, 53;
-  --noti-bg-alpha: 0.85;
+  --noti-bg-alpha: 1;
   --noti-bg-darker: rgb(31, 35, 53);
   --noti-bg-hover: rgb(41, 46, 66);
-  --noti-bg-focus: rgba(122, 162, 247, 0.15);
-  --noti-close-bg: rgba(192, 202, 245, 0.1);
-  --noti-close-bg-hover: rgba(247, 118, 142, 0.6);
+  --noti-bg-focus: rgb(45, 54, 82);
+  --noti-close-bg: rgb(47, 52, 72);
+  --noti-close-bg-hover: rgb(161, 85, 106);
   --text-color: rgb(192, 202, 245);
   --text-color-disabled: rgb(86, 95, 137);
   --bg-selected: rgb(122, 162, 247);

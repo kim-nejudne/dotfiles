@@ -4,7 +4,7 @@
  */
 
 * {
-    font: "Inter 12";
+    font: "FiraCode Nerd Font 10";
     bg: rgba(36, 40, 59, 0);
     hv: #7aa2f7;
     kl: #c0caf5;
@@ -13,9 +13,9 @@
 }
 
 window {
-    background-color: rgba(31, 35, 53, 0.82);
+    background-color: #1f2335;
     border: 1px;
-    border-color: rgba(122, 162, 247, 0.25);
+    border-color: #364366;
     border-radius: 12px;
 }
 
