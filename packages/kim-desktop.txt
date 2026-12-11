@@ -34,3 +34,20 @@ libvirt
 qemu-full
 swtpm
 virt-manager
+
+# Dev tools
+bats
+shfmt
+uv
+zed
+
+# Apps and utilities
+foliate
+nautilus-open-any-terminal
+neofetch
+piper-tts-bin
+piper-voices-minimal
+unrar
+upscayl-bin
+wtype
+xdotool
