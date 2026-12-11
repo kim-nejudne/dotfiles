@@ -23,7 +23,7 @@
         "custom/disk-icon", "disk",
         "custom/audio-out-icon", "custom/audio-out", "pulseaudio",
         "custom/battery-icon", "custom/battery",
-        "custom/clock-icon", "clock",
+        "custom/clock-icon", "clock", "clock#est",
         "custom/notification", "custom/notification-count",
         "tray",
         "custom/power"
@@ -101,8 +101,14 @@
 
     "custom/clock-icon": { "format": "󰥔 ", "tooltip": false },
     "clock": {
-        "format": "{:%A %Y-%m-%d %H:%M}",
+        "format": "{:%A %Y-%m-%d %I:%M %p} PHT",
         "tooltip-format": "<tt>{calendar}</tt>"
+    },
+    // US Eastern time, bold; styled by the same #clock rules. %Z prints EST or EDT.
+    "clock#est": {
+        "timezone": "America/New_York",
+        "format": "<b>{:%I:%M %p %Z}</b>",
+        "tooltip-format": "{:%A %Y-%m-%d %I:%M %p %Z}"
     },
 
     // SwayNC: click for the notification panel. The bell, then the unread count
