@@ -1,5 +1,7 @@
 [user]
-	email = ***REMOVED***
 	name = kim-nejudne
+# user.email is per machine, kept out of this repo
+[include]
+	path = ~/.config/git/user.local
 [init]
 	defaultBranch = main

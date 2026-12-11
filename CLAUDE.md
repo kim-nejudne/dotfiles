@@ -67,7 +67,7 @@ Each app directory maps to one tool's config, named after its `~/.config/<name>`
 
   `i3/hosts/archlinux.conf` is an untracked local alias kept only until the desktop is renamed; it is excluded via `.git/info/exclude`.
 - **`i3/scripts/`**: helpers bound to keys. `volume-osd` and `brightness-osd` are self-replacing dunst OSDs; each has a matching `[…-osd]` rule in `dunst/dunstrc`.
-- **`bin/chrome-profile`** (`$mod+b` in both sessions; Hyprland passes it the glass theme): a rofi list of Chrome profiles, numbered so a number key opens one without the mouse. It reads them from Chrome's `Local State` on each run, so each machine shows its own. The `pinned` accounts at the top of the script come first, in that order; the rest follow Chrome's menu order. Only personal accounts go in `pinned`: client accounts must not be named in this repo.
+- **`bin/chrome-profile`** (`$mod+b` in both sessions; Hyprland passes it the glass theme): a rofi list of Chrome profiles, numbered so a number key opens one without the mouse. It reads them from Chrome's `Local State` on each run, so each machine shows its own. Accounts listed in `~/.config/chrome-profile/pinned` (one per line, per machine, untracked) come first, in that order; the rest follow Chrome's menu order.
 - **`bin/snippets`** (`$mod+g` in both sessions; Hyprland passes it the glass theme): a rofi list of text Kim often types, numbered like `chrome-profile`. A number key or Enter copies the snippet to the clipboard with no trailing newline, and a notification confirms it. Ctrl+E opens both snippet files side by side in Neovim, in a floating Alacritty (`snippets-edit`, floated by rules in both sessions).
   - The snippets come from `~/.config/snippets/shared.txt`, linked from `snippets/shared.txt`, and then `~/.config/snippets/local.txt`, which is per machine and untracked. Both are re-read on every run.
   - Snippets are separated by blank lines, so a snippet can span lines but can't contain an empty one. There are no comments.
@@ -130,7 +130,7 @@ Each app directory maps to one tool's config, named after its `~/.config/<name>`
   - `x11/` (`.xprofile`, `.Xresources`; `.xprofile` also merges `x11/<host>.Xresources`)
   - `gtk/` (GTK 2/3/4 theme and cursor: Vimix jade, and the `Vimix-cursors` cursor theme at 48)
   - `xdg/` (`mimeapps.list`, `user-dirs.dirs`; `applications/org.gnome.Nautilus.desktop` shadows the system entry without `DBusActivatable`, so launching Files opens a new window instead of focusing the open one)
-  - `git/` (`.gitconfig`, global ignore)
+  - `git/` (`.gitconfig`, global ignore). `user.email` comes from the untracked `~/.config/git/user.local`, which `.gitconfig` includes.
   - `flameshot/`, `yazi/`
   - `thunar/uca.xml` (Thunar's custom actions; "Open Terminal Here" runs Alacritty). Thunar is `$mod+m` in both sessions, yazi `$mod+Shift+m`, and the folder default (`inode/directory` in `mimeapps.list`)
   - `dbus/services/` (linked into `~/.local/share/dbus-1/services/`): a copy of Thunar's `org.freedesktop.FileManager1` service file. Nautilus ships one for the same name and which one D-Bus picks is undefined; the user-level copy wins, so Chrome's "Show in folder" opens Thunar. A running Nautilus still claims the name while it's open.
@@ -152,8 +152,8 @@ Each app directory maps to one tool's config, named after its `~/.config/<name>`
 
 - **Secrets never go in this repo.**
   - API keys and tokens live in `~/.config/zsh/secrets.zsh` (mode 600, per machine, template in `secrets.zsh.example`), which `.zshrc` sources.
-  - Git history still holds a real `GEMINI_API_KEY` (old `.zshrc:128`), which must be treated as leaked and rotated.
-  - `autokey/` is dead config (autokey isn't installed or linked). Its `data/expansions/` includes plaintext passwords and a home address. Removing the folder doesn't remove them from history; scrubbing history means `git filter-repo` plus a force-push.
+  - Nor do personal identifiers: the droplet's IP (`.zshrc` builds `$DROPLET` from `BOOTSTRAP_DROPLET_IP` in `secrets.zsh`), email addresses, client names, or the details of past engagements (`claude/CLAUDE.md` imports them from the untracked `~/.claude/engagements.md`).
+  - History was scrubbed with `git filter-repo` on 2026-12-11 (secrets, client names, emails, the droplet IP, `autokey/` and `espanso/`), and the GitHub repo recreated. Clones made before then carry the old history: re-clone, never pull or push from them.
 - `.zshrc` aliases assume sibling repos exist under `~/Documents/`. They're personal shortcuts, not part of this repo.
 - Removing `lightdm` used to take `xorg-server` with it (lightdm was its only dependent). `xorg-server` is now listed in `packages/common.txt`, and `setup.sh` marks listed packages explicit.
 - `pacman.conf` holds `IgnorePkg = flameshot` (the desktop stays on 13.x). A hold only blocks upgrades: a fresh install still gets the current version.

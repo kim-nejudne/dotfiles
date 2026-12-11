@@ -6,8 +6,6 @@ export ZSH="$HOME/.oh-my-zsh"
 export PATH="$PATH:$HOME/.yarn/bin"
 export EDITOR="nvim"
 # export GTK_THEME="Arc-Dark"
-export DROPLET="root@***REMOVED***"
-export DEPLOY_HOST="root@***REMOVED***"
 
 # Add ~/.local/bin to PATH if it exists
 if [ -d "$HOME/.local/bin" ]; then
@@ -134,6 +132,8 @@ source $ZSH/oh-my-zsh.sh
 # Secrets (API keys, tokens) live outside git, one file per machine.
 # Template: ~/Documents/dotfiles/secrets.zsh.example
 [[ -r "$HOME/.config/zsh/secrets.zsh" ]] && source "$HOME/.config/zsh/secrets.zsh"
+# the droplet's address stays out of this repo: it comes from secrets.zsh
+[[ -n ${BOOTSTRAP_DROPLET_IP:-} ]] && export DROPLET="root@$BOOTSTRAP_DROPLET_IP" DEPLOY_HOST="root@$BOOTSTRAP_DROPLET_IP"
 
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
@@ -159,17 +159,6 @@ alias journal="cd $HOME/Documents/personal-notes/JOURNAL"
 alias i3conf="cd $HOME/.config/i3"
 alias learn="cd $HOME/Documents/learn"
 
-# work shortcuts
-alias ***REMOVED***="cd $HOME/Documents/***REMOVED***"
-alias ***REMOVED***="cd $HOME/Documents/***REMOVED***/***REMOVED***-react"
-alias reactui="cd $HOME/Documents/***REMOVED***/reactui"
-alias tier1="cd $HOME/Documents/***REMOVED***/tier1-fl"
-alias api-packages="cd $HOME/Documents/***REMOVED***/api-packages"
-alias react-packages="cd $HOME/Documents/***REMOVED***/react-packages"
-alias vendor="yarn ***REMOVED***-react-scripts vendor"
-alias mono="cd $HOME/Documents/work/***REMOVED***/***REMOVED***-mono/"
-alias api="cd $HOME/Documents/work/***REMOVED***/***REMOVED***-api/"
-
 # CLI tool aliases
 # alias ls="exa"
 # alias ll="exa -lg"
@@ -179,18 +168,9 @@ alias api="cd $HOME/Documents/work/***REMOVED***/***REMOVED***-api/"
 
 alias tarot="evince $HOME/Downloads/rainymoons_tarot.pdf"
 alias cups="firefox http://localhost:631"
-alias watch="yarn turbo watch dev --filter @***REMOVED***-group/proposals"
-alias prop="yarn turbo dev --filter @***REMOVED***-group/proposals"
-alias proj="yarn turbo dev --filter @***REMOVED***-group/projects"
-alias sca="yarn turbo dev --filter @***REMOVED***-group/scaffold"
-alias ***REMOVED***="cd $HOME/Documents/work/***REMOVED***/"
-alias main="cd $HOME/Documents/work/***REMOVED***/***REMOVED***-main"
-alias admin="cd $HOME/Documents/work/***REMOVED***/***REMOVED***-adminpanel-main"
-alias ***REMOVED***="cd $HOME/Documents/work/***REMOVED***/"
-alias vpu="cd $HOME/Documents/work/***REMOVED***-***REMOVED***-***REMOVED***/"
 # alias portfolio="cd $HOME/Documents/personal-projects/portfolio/"
 # alias projects="cd $HOME/Documents/personal-projects/"
-alias droplet="ssh root@***REMOVED***"
+alias droplet='ssh $DROPLET'
 alias penguin-gym="cargo run --release --manifest-path $HOME/Projects/penguin-gym/Cargo.toml --"
 
 # set default microphone

@@ -11,14 +11,12 @@
 
 set -euo pipefail
 
-# Profiles signed in to these accounts come first, in this order; the rest
-# follow in the order of Chrome's own profile menu. Personal accounts only:
-# client accounts don't go in this repo.
-pinned=(
-    ***REMOVED***
-    ***REMOVED***
-    ***REMOVED***
-)
+# Profiles signed in to the accounts in ~/.config/chrome-profile/pinned (one
+# per line, per machine, not in this repo) come first, in that order; the rest
+# follow in the order of Chrome's own profile menu.
+pinned=()
+pinned_file="${XDG_CONFIG_HOME:-$HOME/.config}/chrome-profile/pinned"
+[[ -r $pinned_file ]] && mapfile -t pinned < <(grep -v '^[[:space:]]*$' "$pinned_file")
 
 state="$HOME/.config/google-chrome/Local State"
 # Chrome has never run here, so there are no profiles to pick from.

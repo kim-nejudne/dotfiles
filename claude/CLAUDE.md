@@ -2,13 +2,7 @@
 
 # Engagements
 
-Kim has **no current client engagements** (as of 2026-11-26). Former clients ended and are
-not to be brought up in conversation, advice or job-fit assessments unless Kim raises them.
-
-*****REMOVED*** Technologies** is a former client. That covers the ***REMOVED***.com WordPress site and the
-***REMOVED*** / ***REMOVED*** POC, which moved to ***REMOVED*** and was then paused. The engagement ended in
-October 2026, and its material is archived at `~/Documents/archive/***REMOVED***-2026-10-09/`. It
-stays confidential: none of it goes into any other work.
+@~/.claude/engagements.md
 
 Standing rules for any future engagement, in every direction:
 
@@ -21,11 +15,6 @@ Standing rules for any future engagement, in every direction:
   or conversation.
 - **When a repo, account or deploy target is ambiguous, ask** rather than infer from whatever
   happens to be configured.
-
-Note that `~/.claude/settings.json` is user-scope, so it loads into *every* project's sessions.
-Its SSH grants and auto-mode notes cover `***REMOVED***`, Kim's own DigitalOcean droplet. The
-droplet runs Kim's personal apps on `kimnejudne.dev` subdomains. It is not hosting or a deploy
-target for any engagement.
 
 # Environment
 
