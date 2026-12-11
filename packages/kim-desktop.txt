@@ -24,3 +24,6 @@ figma-linux-bin
 
 # Android builds (bootstrap-autopilot; JDK 27 stays the default)
 jdk21-openjdk
+
+# Backups: hourly btrbk snapshots of /home, copied to the backup SSD (system/kim-desktop/etc/btrbk)
+btrbk

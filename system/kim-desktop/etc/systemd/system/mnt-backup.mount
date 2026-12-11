@@ -1,0 +1,9 @@
+# The backup SSD, mounted when btrbk runs (btrbk.service.d/backup-disk.conf).
+[Unit]
+Description=Backup SSD
+
+[Mount]
+What=/dev/disk/by-label/backup
+Where=/mnt/backup
+Type=btrfs
+Options=noatime,compress=zstd:3
