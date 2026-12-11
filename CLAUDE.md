@@ -18,7 +18,7 @@ Both machines also have a **Hyprland** session next to i3 (picked in GDM), with 
   1. `pacman.conf` tweaks
   2. yay bootstrap
   3. `yay -S --needed` from `packages/common.txt` + `packages/<host>.txt`, then marks every listed package as explicitly installed
-  4. `/etc` files from `system/common/` + `system/<host>/`
+  4. `/etc` files from `system/common/` + `system/<host>/` (then `systemctl daemon-reload` when a file under `/etc/systemd` changed)
   5. services and groups
   6. zsh login shell and the hBlock `/etc/hosts` blocklist
   7. theme files regenerated from `theme.toml` when stale, the symlink script, then the GDM login screen's mouse speed (from `mouse-tweak/settings.ini`) and cursor (from the desktop theme)

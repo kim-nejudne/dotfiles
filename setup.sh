@@ -135,7 +135,7 @@ install_packages() {
 }
 
 install_system_files() {
-  local root file dest
+  local root file dest units_changed=false
   for root in "$DOTFILEDIR/system/common" "$DOTFILEDIR/system/$HOST"; do
     [[ -d "$root" ]] || continue
     while IFS= read -r -d '' file; do
@@ -143,9 +143,13 @@ install_system_files() {
       if ! cmp -s "$file" "$dest"; then
         log "system file: $dest"
         run sudo install -Dm644 "$file" "$dest"
+        [[ "$dest" == /etc/systemd/* ]] && units_changed=true
       fi
     done < <(find "$root" -type f -print0)
   done
+  if $units_changed; then
+    run sudo systemctl daemon-reload
+  fi
 }
 
 enable_services() {
