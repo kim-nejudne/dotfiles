@@ -482,7 +482,7 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("swayosd-server")
 	hl.exec_cmd("awww-daemon")
 	-- the theme's wallpaper: the one waypaper last set, or a theme's solid colour;
-	-- then Bing's image of the day once it's new (hypr/scripts/daily-wallpaper;
+	-- then a new Windows Spotlight photo once a day (hypr/scripts/daily-wallpaper;
 	-- remove that line for a fixed wallpaper)
 	hl.exec_cmd("sleep 1 && ~/.local/bin/theme --wallpaper")
 	hl.exec_cmd("sleep 2 && " .. scripts .. "/daily-wallpaper --watch")

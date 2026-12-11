@@ -11,18 +11,20 @@
 #              SUBJECTS in turn (no API key; https://wallhaven.cc/help/api).
 #              Photos only: a plain "nature" search is mostly digital art.
 #   bing       Bing's image of the day (mostly landscapes and wildlife)
+#   spotlight  Windows Spotlight's lock-screen photos: a random pick each day,
+#              skipping ones already used
 #
 # A new image replaces the wallpaper once, when it's due, so one picked by hand
 # in waypaper ($mod+Shift+w) stays until the next one.
 
 set -euo pipefail
 
-readonly PROVIDER="bing"                               # or "wallhaven"
+readonly PROVIDER="spotlight"                          # or "bing", "wallhaven"
 readonly SUBJECTS=(nature landscape mountains forest)  # wallhaven: one per day, in turn
 readonly DIR="$HOME/Pictures/Wallpapers/$PROVIDER"
 readonly CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/daily-wallpaper"
 readonly STATE="$CACHE/last"           # key of the image last set
-readonly SEEN="$CACHE/wallhaven-seen"  # wallhaven ids already used
+readonly SEEN="$CACHE/$PROVIDER-seen"  # wallhaven and spotlight ids already used
 readonly KEEP_DAYS=30
 
 # What the *_fetch functions hand to update(). KEY identifies the image that's
@@ -78,6 +80,37 @@ wallhaven_fetch() {
         | (.data.uploader.username // "") as $by
         | [$tags, (if $by != "" then "by \($by)" else "" end), "wallhaven.cc/w/\($id)"]
         | map(select(. != "")) | join("\n")' <<<"$info")
+}
+
+spotlight_fetch() {
+    local today json seen="[]" ad
+    today=$(date +%Y%m%d)
+    KEY="spotlight-$today"
+    # once a day: no network call when today's image is already set
+    if already_set "$KEY"; then return 0; fi
+
+    # every call is a random pick, so ask for 4 to have some not seen before
+    json=$(curl -fsS --max-time 20 \
+        "https://fd.api.iris.microsoft.com/v4/api/selection?placement=88000820&bcnt=4&country=US&locale=en-US&fmt=json") || return 1
+
+    # the first pick not used before, or the first once all have been
+    if [[ -f $SEEN ]]; then
+        seen=$(jq -R . "$SEEN" | jq -s .)
+    fi
+    ad=$(jq -c --argjson seen "$seen" '
+        [.batchrsp.items[]?.item | fromjson | .ad
+            | select((.entityId | type) == "string" and .landscapeImage.asset)] as $ads
+        | ([$ads[] | select(.entityId as $id | $seen | index($id) | not)][0] // $ads[0]) // empty
+        ' <<<"$json")
+    [[ -n $ad ]] || return 1
+    ID=$(jq -r .entityId <<<"$ad")
+    [[ $ID =~ ^[0-9]+$ ]] || return 1  # it goes into a file name
+    URL=$(jq -r .landscapeImage.asset <<<"$ad")  # 3840x2160
+    NAME="$today-$ID.jpg"
+    # the location ("Tiwanaku, Bolivia"); then the catchy title and the credit
+    TITLE=$(jq -r '(.iconHoverText // "" | split("\r\n")[0]) as $loc
+        | if $loc != "" then $loc else .title end' <<<"$ad")
+    CREDIT=$(jq -r '[.title, .copyright] | map(select(. != null and . != "")) | join("\n")' <<<"$ad")
 }
 
 # Set the image that's due, if it isn't already. Fails (for a retry) when the

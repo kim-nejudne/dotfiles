@@ -79,7 +79,7 @@ What's different from i3:
 - **Bar and notifications:** Waybar replaces i3blocks, and SwayNC replaces dunst. `$mod+Shift+grave` opens the notification panel.
 - **Volume:** swayosd shows the volume popup.
 - **Screenshots:** `$mod+p` goes through satty, which works like flameshot.
-- **Wallpaper:** a new photo every day, like Windows: Bing's image of the day, with a notification naming it. `$mod+Shift+w` (waypaper) picks one by hand, and that stays until the next day's photo. `~/.config/hypr/scripts/daily-wallpaper` checks right away.
+- **Wallpaper:** a new photo every day, like Windows: one of Windows Spotlight's lock-screen photos, with a notification naming the place. `$mod+Shift+w` (waypaper) picks one by hand, and that stays until the next day's photo. `~/.config/hypr/scripts/daily-wallpaper` checks right away.
 - **New keys:** `$mod+Escape` locks, `$mod+Shift+e` is the power menu, `$mod+Ctrl+v` is clipboard history, `$mod+Ctrl+p` is the colour picker.
 - **Tabs:** `$mod+w` makes a tab group, and `$mod+e` turns it back into split windows.
 - **Splits:** `$mod+v` / `$mod+n` choose where the *next* window opens.
