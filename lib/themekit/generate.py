@@ -224,6 +224,9 @@ def waybar_css(t: Theme):
         o.append(f"{icon} {{ color: {c(f'bar.{blk}_icon').css()}; }}\n")
         o.append(f"{value} {{ color: {c(f'bar.{blk}').css()}; }}\n")
     o.append(f"#custom-power {{ color: {c('bar.power').css()}; }}\n\n")
+    o.append("/* the volume slider: filled in the audio value's colour */\n"
+             f"#pulseaudio-slider trough {{ background-color: {c('bar.hover').css()}; }}\n"
+             f"#pulseaudio-slider highlight {{ background-color: {c('bar.audio').css()}; }}\n\n")
     if v("bar.notifications") == "dot":
         o.append("/* unread notifications: a small dot instead of a count */\n"
                  "#custom-notification-count {\n    min-width: 6px;\n    min-height: 6px;\n    padding: 0;\n"

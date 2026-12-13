@@ -58,6 +58,10 @@ button:hover {
 #clock { color: #ba9f80; }
 #custom-power { color: #d8414f; }
 
+/* the volume slider: filled in the audio value's colour */
+#pulseaudio-slider trough { background-color: rgba(61, 123, 255, 0.2); }
+#pulseaudio-slider highlight { background-color: #6fc6ec; }
+
 #custom-notification-count {
     border-radius: 999px;
     background-color: #d8414f;

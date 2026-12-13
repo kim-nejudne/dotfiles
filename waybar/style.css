@@ -67,6 +67,33 @@ button {
     font-feature-settings: "tnum";
 }
 
+/* the volume slider after the percentage: a thin bar, no knob */
+#pulseaudio-slider {
+    padding: 0 8px 0 0;
+}
+
+#pulseaudio-slider slider {
+    min-height: 0;
+    min-width: 0;
+    opacity: 0;
+    background: none;
+    border: none;
+    box-shadow: none;
+}
+
+#pulseaudio-slider trough {
+    min-height: 6px;
+    min-width: 80px;
+    border: none;
+    border-radius: 3px;
+}
+
+#pulseaudio-slider highlight {
+    min-width: 6px;
+    border: none;
+    border-radius: 3px;
+}
+
 #custom-notification {
     padding: 0 2px 0 8px;
 }

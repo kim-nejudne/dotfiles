@@ -21,7 +21,7 @@
         "custom/cpu-icon", "cpu",
         "custom/memory-icon", "memory",
         "custom/disk-icon", "disk",
-        "custom/audio-out-icon", "custom/audio-out", "pulseaudio",
+        "custom/audio-out-icon", "custom/audio-out", "pulseaudio", "pulseaudio/slider",
         "custom/battery-icon", "custom/battery",
         "custom/clock-icon", "clock", "clock#est",
         "custom/notification", "custom/notification-count",
@@ -77,13 +77,20 @@
     "pulseaudio": {
         // padded to 3 digits with figure spaces (U+2007, digit-wide), so 99% is
         // as wide as 100% and the blocks to the left don't shift
-        "format": "{volume: >3}%",
+        "format": "{volume:\u2007>3}%",
         "format-muted": "Muted",
         "max-volume": 150,
         "on-click": "pavucontrol",
         "on-click-right": "swayosd-client --output-volume mute-toggle",
         "on-scroll-up": "swayosd-client --max-volume 150 --output-volume +2",
         "on-scroll-down": "swayosd-client --output-volume -2"
+    },
+    // drag to set the output volume (up to 100%; scrolling the percentage
+    // still goes to 150)
+    "pulseaudio/slider": {
+        "min": 0,
+        "max": 100,
+        "orientation": "horizontal"
     },
 
     // i3blocks [battery]: the same script, run once for the icon and once for
