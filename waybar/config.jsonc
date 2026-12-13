@@ -75,7 +75,9 @@
     // Left click opens pavucontrol; right click mutes and scrolling changes the
     // volume by 2%, through swayosd (so the OSD shows).
     "pulseaudio": {
-        "format": "{volume}%",
+        // padded to 3 digits with figure spaces (U+2007, digit-wide), so 99% is
+        // as wide as 100% and the blocks to the left don't shift
+        "format": "{volume: >3}%",
         "format-muted": "Muted",
         "max-volume": 150,
         "on-click": "pavucontrol",

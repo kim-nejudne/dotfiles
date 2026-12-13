@@ -63,6 +63,8 @@ button {
 
 #pulseaudio {
     padding: 0 8px;
+    /* digits of equal width, for proportional fonts: see "format" */
+    font-feature-settings: "tnum";
 }
 
 #custom-notification {
