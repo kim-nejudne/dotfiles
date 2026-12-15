@@ -53,7 +53,7 @@ ttf-3270-nerd
 xcursor-chicago95-git
 yaru-icon-theme                   # fallback for icons cathode-phosphor lacks
 
-# Tokyo Night Storm desktop theme (bin/theme, themes/tokyonight-storm); its GTK3
+# Tokyo Night Storm desktop theme (bin/theme, themes/tokyo-night-storm); its GTK3
 # base is adw-gtk-theme above. Its indigo folders: bin/theme runs papirus-folders
 # through pkexec when a theme's colour differs from the system's
 papirus-icon-theme
