@@ -1,6 +1,8 @@
 return {
   'obsidian-nvim/obsidian.nvim',
   version = '*',
+  -- the vault is a personal repo (repos.txt); other users, like the work user, don't have it
+  cond = vim.fn.isdirectory(vim.fn.expand '~/Documents/personal-notes') == 1,
   ---@module 'obsidian'
   ---@type obsidian.config
   opts = {

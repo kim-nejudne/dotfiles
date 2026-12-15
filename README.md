@@ -64,6 +64,11 @@ These are deliberately not automated: they're credentials or per-device.
 - **HiDPI**: if text is too small, create `x11/kim-laptop.Xresources` with e.g. `Xft.dpi: 144`, then log out and back in. Only put keys there that `x11/.Xresources` doesn't set: GDM loads that file last, so its values win.
 - **Touchpad**: `system/kim-laptop/etc/X11/xorg.conf.d/30-touchpad.conf` (tap to click, disable while typing). Re-run `./setup.sh` after editing it, then log out and back in.
 
+## Work user
+
+A second login for work, sharing this repo from `/opt/dotfiles` (only `kim` commits): run
+`./setup-work-user.sh <user>`, then follow [WORK-USER.md](WORK-USER.md).
+
 ## Hyprland (kim-desktop)
 
 The desktop can also run Hyprland, with the same keys as i3 and more polish: blur, animations, rounded windows and gradient borders. i3 stays installed; GDM's gear icon switches between them.

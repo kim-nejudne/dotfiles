@@ -22,6 +22,9 @@ declare -A HOST_SERVICES=(
   [kim-laptop]="NetworkManager power-profiles-daemon"
 )
 USER_GROUPS=(docker input libvirt lp)
+# Run as any other user (the work user, see setup-work-user.sh), setup.sh leaves
+# out the shared docker and libvirt groups and the personal repos and skills.
+PERSONAL_USER=kim
 
 DRY_RUN=false
 case "${1-}" in
@@ -168,6 +171,7 @@ configure_user() {
   local group
   for group in "${USER_GROUPS[@]}"; do
     getent group "$group" >/dev/null || continue
+    [[ $USER != "$PERSONAL_USER" && $group =~ ^(docker|libvirt)$ ]] && continue
     if ! id -nG "$USER" | tr ' ' '\n' | grep -qx "$group"; then
       log "adding $USER to group $group (takes effect at next login)"
       run sudo usermod -aG "$group" "$USER"
@@ -405,8 +409,10 @@ main() {
   vendor_install bun https://bun.sh/install
   setup_nvim
   setup_claude_settings
-  clone_repos
-  link_claude_skills
+  if [[ $USER == "$PERSONAL_USER" ]]; then
+    clone_repos
+    link_claude_skills
+  fi
   log "done. New machine? Reboot, then pick the i3 session in GDM once."
 }
 

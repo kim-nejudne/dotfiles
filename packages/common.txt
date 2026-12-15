@@ -2,6 +2,8 @@
 # One package per line, repo and AUR mixed (setup.sh installs with yay --needed).
 # Keep sorted where there's no section. `pkg-drift` compares this with the machine.
 
+1password                   # yay asks to import its signing key: answer yes
+1password-cli
 7zip
 alacritty-git
 all-repository-fonts
@@ -27,6 +29,7 @@ discord
 dmenu
 docker
 docker-compose
+docker-rootless-extras      # per-user Docker daemon for the work user
 downgrade
 dunst
 efibootmgr
@@ -124,6 +127,7 @@ slack-desktop
 smartmontools
 smile
 snixembed
+supabase-bin
 systemd-resolvconf
 thunar                      # $mod+m file manager
 thunar-archive-plugin
