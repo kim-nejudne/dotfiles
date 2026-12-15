@@ -665,7 +665,9 @@ def verify_hyprland(current_lua, host_lua=None):
         cfg = THEMES.parent / "hypr" / "hyprland.lua"
         try:
             r = subprocess.run(["Hyprland", "--verify-config", "-c", str(cfg)], capture_output=True,
-                               text=True, timeout=20, env={**os.environ, "HOME": str(home)})
+                               text=True, timeout=20,
+                               # Hyprland won't start without a runtime dir (e.g. under su); the 0700 temp dir does
+                               env={"XDG_RUNTIME_DIR": tmp, **os.environ, "HOME": str(home)})
         except (OSError, subprocess.SubprocessError) as e:
             return False, str(e)
         out = r.stdout + r.stderr
