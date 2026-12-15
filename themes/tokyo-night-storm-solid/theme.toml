@@ -1,0 +1,121 @@
+# Tokyo Night Storm Solid: the desktop theme bin/theme and Theme settings build from.
+# Values not listed take the defaults in lib/themekit/schema.py.
+
+[theme]
+name = "Tokyo Night Storm Solid"
+notes = "Tokyo Night Storm with no transparency, blur, animations, shadows or glow."
+
+[palette]
+bg_dark = "#1f2335"  # Darker background
+bg_alt = "#24283b"  # Window background
+border = "#3b4261"  # Border
+
+[fonts]
+ui = "Inter"  # Interface font
+
+[hypr]
+border_inactive = "@surface"  # Unfocused border
+dim_inactive = true  # Dim unfocused windows
+background = "#171718"  # Empty desktop colour
+groupbar_font = "FiraCode Nerd Font"  # Tab font
+blur_clarity = 0.0  # Acrylic clarity
+motion_blur = false  # Motion blur
+blur = false  # Blur
+groupbar_inactive = "@bg"  # Other tabs
+shadow = false  # Shadow
+glow = false  # Glow around the focused window
+active_opacity = 1.0  # Focused opacity
+inactive_opacity = 1.0  # Unfocused opacity
+
+[anim]
+enabled = false  # Animations
+
+[anim.leaves.borderangle]
+enabled = false
+
+[gtk]
+theme = "generated"  # GTK3 theme
+font = "Inter 10"  # GTK font
+icon_theme = "Vimix-dark"  # Icon theme
+
+[nvim]
+colorscheme = "tokyonight-storm"  # Neovim colorscheme
+
+[bar]
+font = "FiraCode Nerd Font, Fira Code"  # Bar font
+bg = "@bg/1"  # Bar background
+border = "mix(@bg, @accent, 0.25)"  # Bar border
+hover = "@surface"  # Button hover
+ws_fg = "@fg_dim"  # Workspace text
+notifications = "dot"  # Unread notifications
+count_bg = "@accent"  # Unread badge
+popup_bg = "@bg"  # Tooltip background
+blur = false  # Glass bar (blurred)
+
+[rofi]
+font = "FiraCode Nerd Font 10"  # Menu font
+bg = "@bg"  # Menu background
+bg_var = "@bg_alt/0"  # Background variable
+inner_bg = "@bg_alt/0"  # Input and list background
+fg = "@fg"  # Row text
+input = "@accent"  # Input text
+border_width = 1  # Menu border width
+border = "mix(@bg, @accent, 0.25)"  # Menu border
+inner_radius = 12  # Input and list corner radius
+row_radius = 8  # Row corner radius
+row_padding = 4  # Row padding
+message = "@fg_dim"  # Hint text
+list_selected = "mix(@bg, @accent, 0.22)"  # Shortcut list selected row
+
+[swaync]
+cc_bg = "@bg"  # Panel background
+bg_alpha = 1.0  # Notification opacity
+bg_focus = "mix(@bg, @accent, 0.15)"  # Focus
+border = "mix(@bg, @accent, 0.35)"  # Border
+close_bg = "mix(@bg, @fg, 0.1)"  # Close button
+close_hover = "mix(@bg, @red, 0.6)"  # Close button hover
+shadow = false  # Shadow
+
+[swayosd]
+font = "@fonts.ui"  # Popup font
+bg = "@bg"  # Background
+border = "mix(@bg, @accent, 0.35)"  # Border
+trough = "mix(@bg, @fg, 0.2)"  # Bar background
+
+[wlogout]
+fg = "@fg_dim"  # Button text
+icon_size = 20  # Icon size (%)
+icons = "line"  # Icons
+backdrop = "@bg_dark"  # Backdrop
+bg = "@bg"  # Button background
+border = "mix(@bg, @accent, 0.25)"  # Button border
+focus_bg = "mix(@bg, @accent, 0.25)"  # Focused background
+shutdown_bg = "mix(@bg, @red, 0.25)"  # Shutdown focused background
+
+[hyprlock]
+inner = "@bg_alt"  # Field
+user = "@fg_dim"  # User name
+blur_passes = 0  # Background blur passes
+outer = { colors = ["@accent", "@accent2"], angle = 45 }  # Field ring
+check = "@yellow"  # Checking
+fail = "@red"  # Wrong password
+show_user = true  # Show user name
+
+[term]
+padding = 12  # Padding
+cursor_text = "@bg_alt"  # Text under cursor
+selection_bg = "#2e3c64"  # Selection
+selection_text = "@fg"  # Selection text
+black = "#1d202f"  # Black
+bright_black = "#414868"  # Bright black
+bright_red = "#ff899d"  # Bright red
+bright_green = "#9fe044"  # Bright green
+bright_yellow = "#faba4a"  # Bright yellow
+bright_blue = "#8db0ff"  # Bright blue
+bright_magenta = "#c7a9ff"  # Bright magenta
+bright_cyan = "#a4daff"  # Bright cyan
+color17 = "#db4b4b"  # Colour 17
+opacity = 1.0  # Opacity
+
+[tmux]
+status_bg = "@bg"  # tmux status bar
