@@ -41,5 +41,5 @@ window#osd segment:first-child {
 }
 
 /* the desktop theme, then this machine's overrides of it */
-@import url("file:///home/kim/.local/state/theme/current/swayosd.css");
-@import url("file:///home/kim/.local/state/theme/host/swayosd.css");
+@import url("../../.local/state/theme/current/swayosd.css");
+@import url("../../.local/state/theme/host/swayosd.css");

@@ -31,8 +31,8 @@ button:hover {
     background-color: #55384b;
 }
 
-#lock     { background-image: image(url("/home/kim/.local/state/theme/current/wlogout/lock.svg")); }
-#logout   { background-image: image(url("/home/kim/.local/state/theme/current/wlogout/logout.svg")); }
-#suspend  { background-image: image(url("/home/kim/.local/state/theme/current/wlogout/suspend.svg")); }
-#reboot   { background-image: image(url("/home/kim/.local/state/theme/current/wlogout/reboot.svg")); }
-#shutdown { background-image: image(url("/home/kim/.local/state/theme/current/wlogout/shutdown.svg")); }
+#lock     { background-image: image(url("../current/wlogout/lock.svg")); }
+#logout   { background-image: image(url("../current/wlogout/logout.svg")); }
+#suspend  { background-image: image(url("../current/wlogout/suspend.svg")); }
+#reboot   { background-image: image(url("../current/wlogout/reboot.svg")); }
+#shutdown { background-image: image(url("../current/wlogout/shutdown.svg")); }

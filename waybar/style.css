@@ -120,5 +120,6 @@ tooltip {
 }
 
 /* the desktop theme (bin/theme), then this machine's overrides of it */
-@import url("file:///home/kim/.local/state/theme/current/waybar.css");
-@import url("file:///home/kim/.local/state/theme/host/waybar.css");
+/* relative to ~/.config/waybar (GTK resolves it without following the link), so it works for any user */
+@import url("../../.local/state/theme/current/waybar.css");
+@import url("../../.local/state/theme/host/waybar.css");

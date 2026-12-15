@@ -5,5 +5,5 @@
 @import url("file:///etc/xdg/swaync/style.css");
 
 /* the desktop theme, then this machine's overrides of it */
-@import url("file:///home/kim/.local/state/theme/current/swaync.css");
-@import url("file:///home/kim/.local/state/theme/host/swaync.css");
+@import url("../../.local/state/theme/current/swaync.css");
+@import url("../../.local/state/theme/host/swaync.css");

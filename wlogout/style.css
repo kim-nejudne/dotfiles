@@ -23,5 +23,5 @@ button:hover {
 }
 
 /* the desktop theme, then this machine's overrides of it */
-@import url("file:///home/kim/.local/state/theme/current/wlogout.css");
-@import url("file:///home/kim/.local/state/theme/host/wlogout.css");
+@import url("../../.local/state/theme/current/wlogout.css");
+@import url("../../.local/state/theme/host/wlogout.css");

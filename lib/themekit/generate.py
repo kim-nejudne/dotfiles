@@ -299,7 +299,9 @@ def swayosd_css(t: Theme):
 def wlogout_icon(t: Theme, button):
     mode = t.value("wlogout.icons")
     if mode == "line":
-        return f"{STATE}/current/wlogout/{button}.svg"
+        # relative to the imported file in ~/.local/state/theme/{current,host}/, so the
+        # committed CSS works for every user sharing this repo (no absolute home path)
+        return f"../current/wlogout/{button}.svg"
     if mode == "custom" and t.value(f"wlogout.icon_{button}"):
         return t.value(f"wlogout.icon_{button}")
     return f"/usr/share/wlogout/icons/{button}.png"
