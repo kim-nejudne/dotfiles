@@ -44,24 +44,24 @@ button:hover {
 
 /* each block: its icon, then its value */
 #custom-network-icon { color: #9ece6a; }
-#custom-network { color: #a9b1d6; }
+#custom-network { color: #9ece6a; }
 #custom-cpu-icon { color: #bb9af7; }
-#cpu { color: #a9b1d6; }
+#cpu { color: #bb9af7; }
 #custom-memory-icon { color: #7aa2f7; }
-#memory { color: #a9b1d6; }
+#memory { color: #7aa2f7; }
 #custom-disk-icon { color: #ff899d; }
-#disk { color: #a9b1d6; }
+#disk { color: #ff899d; }
 #custom-audio-out-icon { color: #73daca; }
-#custom-audio-out, #pulseaudio { color: #a9b1d6; }
+#custom-audio-out, #pulseaudio { color: #73daca; }
 #custom-battery-icon { color: #c0caf5; }
-#custom-battery { color: #a9b1d6; }
+#custom-battery { color: #c0caf5; }
 #custom-clock-icon { color: #e0af68; }
-#clock { color: #c0caf5; }
+#clock { color: #e0af68; }
 #custom-power { color: #f7768e; }
 
 /* the volume slider: filled in the audio value's colour */
 #pulseaudio-slider trough { background-color: #292e42; }
-#pulseaudio-slider highlight { background-color: #a9b1d6; }
+#pulseaudio-slider highlight { background-color: #73daca; }
 
 /* unread notifications: a small dot instead of a count */
 #custom-notification-count {

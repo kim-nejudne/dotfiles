@@ -3,7 +3,7 @@
 
 [theme]
 name = "Tokyo Night Storm"
-notes = "The Storm palette throughout: opaque everywhere (shadows kept), bar with muted values and coloured icons, a still gradient border, dimmed inactive windows, Inter for UI text."
+notes = "The Storm palette throughout: opaque everywhere (shadows kept), bar values in their icons' colours, a still gradient border, dimmed inactive windows, Inter for UI text."
 
 [palette]
 bg_dark = "#1f2335"  # Darker background
@@ -41,13 +41,6 @@ bg = "@bg/1"  # Bar background
 border = "mix(@bg, @accent, 0.25)"  # Bar border
 hover = "@surface"  # Button hover
 ws_fg = "@fg_dim"  # Workspace text
-network = "@fg_dim"  # Network value
-cpu = "@fg_dim"  # CPU value
-memory = "@fg_dim"  # Memory value
-disk = "@fg_dim"  # Disk value
-audio = "@fg_dim"  # Volume value
-battery = "@fg_dim"  # Battery value
-clock = "@fg"  # Clock value
 notifications = "dot"  # Unread notifications
 count_bg = "@accent"  # Unread badge
 popup_bg = "@bg"  # Tooltip background
