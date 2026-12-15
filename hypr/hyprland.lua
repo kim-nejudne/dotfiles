@@ -310,6 +310,9 @@ exec("XF86AudioPause", playerctl .. "play-pause", { locked = true, description =
 exec("XF86AudioNext", playerctl .. "next", { locked = true, description = "Media: next track" })
 exec("XF86AudioPrev", playerctl .. "prev", { locked = true, description = "Media: previous track" })
 
+-- pause/resume the OBS work recording (scripts/obs-pause, via obs-websocket)
+exec("Pause", scripts .. "/obs-pause", { description = "Media: pause / resume OBS recording" })
+
 -- notifications (SwayNC; same keys as the dunstctl ones in i3)
 local swaync = "swaync-client --skip-wait "
 exec(mod .. " + C", swaync .. "--hide-latest", { description = "System: dismiss notification" })

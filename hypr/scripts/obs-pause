@@ -1,0 +1,7 @@
+#!/bin/sh
+# Toggle OBS recording pause over obs-websocket. The password stays in OBS's own config, not in dotfiles.
+# The port comes from there too: setup-obs-worklog.sh gives each user its own.
+cfg=~/.config/obs-studio/plugin_config/obs-websocket/config.json
+pw=$(jq -r .server_password "$cfg")
+port=$(jq -r '.server_port // 4455' "$cfg")
+exec obs-cmd --websocket "obsws://localhost:$port/$pw" recording toggle-pause

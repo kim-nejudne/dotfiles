@@ -1,0 +1,11 @@
+[Unit]
+Description=Warn when OBS records without mic audio; reattach OBS audio after device changes
+After=pipewire-pulse.service
+
+[Service]
+ExecStart=%h/.local/bin/obs-audio-watchdog
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

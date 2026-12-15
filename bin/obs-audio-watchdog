@@ -1,0 +1,186 @@
+#!/usr/bin/env -S uv run --quiet --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["obsws-python>=1.8"]
+# ///
+"""obs-audio-watchdog: catch OBS recording without audio, and reattach OBS audio after a device change.
+
+Written after the night of 2026-12-14: the PD200X USB mic dropped off the bus
+("disabled by hub (EMI?)") 25 s before recording started, OBS kept both of its
+audio sources on the dead streams, and 9 hours were recorded silent.
+
+While OBS runs:
+- A PipeWire source or sink appears, or the default device changes: after
+  SETTLE seconds, point "Mic/Aux" and "Desktop Audio" at another device and
+  straight back, which makes OBS reopen both streams on the current devices.
+- While recording, no live signal from "Mic/Aux" for SILENT_AFTER seconds:
+  critical desktop notification, repeated every REPEAT seconds. A working mic
+  always shows a changing noise floor; a dead, stalled or muted one reads zero
+  or a frozen level.
+
+Talks to OBS's WebSocket server and reads its password from OBS's own config.
+Runs as obs-audio-watchdog.service; setup-obs-worklog.sh installs both for a user.
+`obs-audio-watchdog --selftest` checks the logic.
+"""
+
+import json
+import logging
+import re
+import subprocess
+import sys
+import threading
+import time
+from pathlib import Path
+
+import obsws_python as obs
+
+MIC, DESKTOP = "Mic/Aux", "Desktop Audio"
+SILENT_AFTER = 30
+REPEAT = 300
+SETTLE = 3
+WS_CONFIG = Path.home() / ".config/obs-studio/plugin_config/obs-websocket/config.json"
+# A device appearing or the default changing. Not 'source-output'/'sink-input':
+# those are streams, and OBS reopening its own would retrigger us forever.
+DEVICE_EVENT = re.compile(r"Event '(new' on (source|sink) #|change' on server)")
+
+# obsws-python logs the password at INFO and a traceback on every refused connect.
+logging.getLogger("obsws_python").setLevel(logging.CRITICAL + 1)
+
+
+def log(msg):
+    print(msg, file=sys.stderr, flush=True)
+
+
+def notify(summary, body, critical=False):
+    urgency = ["-u", "critical"] if critical else []
+    subprocess.run(["notify-send", "-a", "OBS watchdog", *urgency, summary, body], check=False)
+
+
+def pactl(*args):
+    return subprocess.run(["pactl", *args], capture_output=True, text=True, check=True).stdout.strip()
+
+
+class Liveness:
+    """The mic counts as alive while its level is non-zero and keeps changing."""
+
+    def __init__(self, now):
+        self.last_alive = now
+        self.prev = None
+
+    def feed(self, levels, now):
+        if levels != self.prev and any(v > 0 for channel in levels for v in channel):
+            self.last_alive = now
+        self.prev = levels
+
+    def dead_for(self, now):
+        return now - self.last_alive
+
+
+def watch_devices(on_change):
+    while True:
+        with subprocess.Popen(["pactl", "subscribe"], stdout=subprocess.PIPE, text=True) as p:
+            for line in p.stdout:
+                if DEVICE_EVENT.search(line):
+                    on_change()
+        log("pactl subscribe exited; restarting in 5 s")
+        time.sleep(5)
+
+
+def reattach(req):
+    defaults = {MIC: pactl("get-default-source"), DESKTOP: pactl("get-default-sink") + ".monitor"}
+    for name, default_device in defaults.items():
+        current = req.get_input_settings(name).input_settings.get("device_id", "default")
+        # OBS only reopens the stream when device_id changes, so flip it away and back.
+        req.set_input_settings(name, {"device_id": default_device if current == "default" else "default"}, True)
+        req.set_input_settings(name, {"device_id": current}, True)
+    log(f"reattached {MIC} and {DESKTOP}")
+
+
+def watch_obs(password, port, pending):
+    req = obs.ReqClient(host="localhost", port=port, password=password, timeout=5)
+    ev = obs.EventClient(host="localhost", port=port, password=password, subs=obs.Subs.INPUTVOLUMEMETERS)
+    log("connected to OBS")
+    live = Liveness(time.monotonic())
+
+    def on_input_volume_meters(data):
+        for i in data.inputs:
+            if i["inputName"] == MIC:
+                live.feed(i["inputLevelsMul"], time.monotonic())
+
+    ev.callback.register(on_input_volume_meters)
+    last_alert = float("-inf")
+    try:
+        while True:
+            now = time.monotonic()
+            recording = req.get_record_status().output_active
+            if pending[0] is not None and now >= pending[0]:
+                pending[0] = None
+                reattach(req)
+                if recording:
+                    notify("Audio device changed", f"Reattached OBS {MIC} and {DESKTOP}. Check the OBS meters.")
+            if not recording:
+                live.last_alive = now
+                last_alert = float("-inf")
+            elif live.dead_for(now) > SILENT_AFTER and now - last_alert > REPEAT:
+                last_alert = now
+                log(f"recording, no live {MIC} signal for {live.dead_for(now):.0f} s")
+                notify(
+                    "OBS is recording without mic audio",
+                    f"No signal from {MIC} for {live.dead_for(now):.0f} s. "
+                    "Check the mic's USB cable and mute button, and the OBS meters.",
+                    critical=True,
+                )
+            time.sleep(2)
+    finally:
+        for client in (ev, req):
+            try:
+                client.disconnect()
+            except Exception:
+                pass
+
+
+def run():
+    pending = [None]  # monotonic time at which to reattach, set by the device watcher
+
+    def on_change():
+        pending[0] = time.monotonic() + SETTLE
+
+    threading.Thread(target=watch_devices, args=(on_change,), daemon=True).start()
+    while True:
+        cfg = json.loads(WS_CONFIG.read_text())
+        try:
+            watch_obs(cfg["server_password"], cfg.get("server_port", 4455), pending)
+        except (ConnectionRefusedError, OSError):
+            pass  # OBS not running
+        except Exception as e:
+            log(f"lost OBS: {type(e).__name__}: {e}")
+        time.sleep(10)
+
+
+def selftest():
+    live = Liveness(0)
+    live.feed([[0.01, 0.02, 0.02], [0.01, 0.02, 0.02]], 1)
+    assert live.dead_for(10) == 9
+    live.feed([[0.01, 0.02, 0.02], [0.01, 0.02, 0.02]], 20)  # frozen level is not alive
+    assert live.dead_for(31) == 30
+    live.feed([[0, 0, 0]], 40)  # digital silence is not alive
+    assert live.dead_for(41) == 40
+    live.feed([], 45)  # no channels is not alive
+    assert live.dead_for(46) == 45
+    live.feed([[0.003, 0.004, 0.004]], 50)
+    assert live.dead_for(51) == 1
+    for line, hit in [
+        ("Event 'new' on source #29353", True),
+        ("Event 'new' on sink #29352", True),
+        ("Event 'change' on server #-1", True),
+        ("Event 'new' on source-output #812", False),
+        ("Event 'new' on sink-input #813", False),
+        ("Event 'remove' on source #29353", False),
+        ("Event 'change' on source #29353", False),
+    ]:
+        assert bool(DEVICE_EVENT.search(line)) is hit, line
+    print("selftest ok")
+
+
+if __name__ == "__main__":
+    selftest() if sys.argv[1:] == ["--selftest"] else run()

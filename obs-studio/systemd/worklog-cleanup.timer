@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily cleanup of old OBS work recordings
+
+[Timer]
+OnCalendar=daily
+# Run on next login if the machine was off at the scheduled time.
+Persistent=true
+
+[Install]
+WantedBy=timers.target
