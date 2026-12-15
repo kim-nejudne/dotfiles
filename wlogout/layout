@@ -2,7 +2,7 @@
     "label" : "lock",
     "action" : "loginctl lock-session",
     "text" : "Lock",
-    "keybind" : "l"
+    "keybind" : "L"
 }
 {
     "label" : "logout",

@@ -328,7 +328,7 @@ exec(
 	[[sleep 1 && hyprctl dispatch 'hl.dsp.dpms({ action = "off" })']],
 	{ description = "System: monitor off" }
 )
-exec(mod .. " + SHIFT + X", "wlogout --buttons-per-row 5", { description = "System: power menu" })
+exec(mod .. " + SHIFT + X", scripts .. "/power-menu", { description = "System: power menu" })
 -- the desktop theme: switch, edit and create themes (bin/theme-settings, themes/)
 exec(mod .. " + SHIFT + T", "~/.local/bin/theme-settings", { description = "System: theme settings" })
 exec(

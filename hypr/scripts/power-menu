@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# The power menu ($mod+Shift+x, Waybar's power button): wlogout's buttons as a
+# small centred row instead of filling the screen. wlogout only takes margins in
+# pixels, so they're worked out from the focused monitor's logical size.
+# shortcut: margins fit the focused monitor only; other monitors of another size get them too.
+set -euo pipefail
+
+row_w=1000 # 5 buttons of ~200px, wlogout/style.css's 12px button margins included
+row_h=200
+
+read -r w h < <(hyprctl -j monitors | jq -r '.[] | select(.focused) | "\(.width / .scale | floor) \(.height / .scale | floor)"')
+x=$(((w - row_w) / 2))
+y=$(((h - row_h) / 2))
+((x < 0)) && x=0
+((y < 0)) && y=0
+
+exec wlogout --buttons-per-row 5 -L "$x" -R "$x" -T "$y" -B "$y" "$@"

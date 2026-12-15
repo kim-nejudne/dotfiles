@@ -4,6 +4,16 @@
    GTK3 drops the whole stylesheet over a missing one, so a machine without
    overrides gets an empty host/ file. */
 
+/* vim keys: h and l move between buttons, like the arrow keys */
+@binding-set vim-nav {
+    bind "h" { "move-focus" (left) };
+    bind "l" { "move-focus" (right) };
+}
+
+window {
+    -gtk-key-bindings: vim-nav;
+}
+
 * {
     background-image: none;
     box-shadow: none;
