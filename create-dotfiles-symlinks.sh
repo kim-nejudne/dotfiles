@@ -90,6 +90,8 @@ if [[ -f "${DOTFILEDIR}/hypr/hosts/${host}.lua" ]]; then
     "bin/theme|${HOME}/.local/bin/theme"
     "bin/theme-settings|${HOME}/.local/bin/theme-settings"
     "themes/theme-settings.desktop|${HOME}/.local/share/applications/theme-settings.desktop"
+    # keep the screen and Slack awake (wtype input only works under Wayland)
+    "bin/caffeinate|${HOME}/.local/bin/caffeinate"
   )
   # a theme's generated GTK3 theme (themes/<name>/gtk) is found by its name
   for index in "${DOTFILEDIR}"/themes/*/gtk/index.theme; do

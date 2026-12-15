@@ -1,0 +1,8 @@
+#!/bin/bash
+# Keep the screen awake and Slack "active" until Ctrl+C.
+# - systemd idle inhibitor: hypridle honours it (ignore_systemd_inhibit defaults to false).
+# - Shift tap via wtype every 60s: Hyprland counts it as input, so apps that watch
+#   system idle time (Slack auto-away after ~10 min) see activity. A bare Shift
+#   press types nothing into the focused window.
+exec systemd-inhibit --what=idle --who=caffeinate --why="caffeinate script" \
+  bash -c 'while true; do wtype -P Shift_L -p Shift_L; sleep 60; done'
