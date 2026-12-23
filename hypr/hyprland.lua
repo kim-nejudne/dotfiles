@@ -63,6 +63,11 @@ hl.config({
 		precise_mouse_move = true,
 	},
 
+	scrolling = {
+		-- $mod+Shift+h/l stops at the first and last column instead of wrapping round
+		wrap_swapcol = false,
+	},
+
 	group = {
 		-- new windows join a focused tab group, like opening in an i3 tabbed container
 		auto_group = true,
@@ -118,13 +123,37 @@ local directions = {
 	Up = "up",
 	Right = "right",
 }
+-- On a scrolling workspace a plain move left/right stacks the window in the next
+-- column, halving both, so columns swap places instead. Tab groups still use the
+-- plain move, which joins or leaves the group; so does a fullscreen window, which
+-- it leaves alone.
+local function swaps_column(win, step)
+	local column = win and not win.group and win.layout and win.layout.column
+	if not column or (win.fullscreen or 0) ~= 0 then
+		return false
+	end
+	for _, other in ipairs(hl.get_workspace_windows(win.workspace)) do
+		local col = other.group and other.layout and other.layout.column
+		if col and col.index == column.index + step then
+			return false
+		end
+	end
+	return true
+end
 for key, direction in pairs(directions) do
 	hl.bind(mod .. " + " .. key, hl.dsp.focus({ direction = direction }), { description = "Windows: focus" })
-	hl.bind(
-		mod .. " + SHIFT + " .. key,
-		hl.dsp.window.move({ direction = direction, group_aware = true }),
-		{ description = "Windows: move window" }
-	)
+	local move = hl.dsp.window.move({ direction = direction, group_aware = true })
+	local step = ({ left = -1, right = 1 })[direction]
+	hl.bind(mod .. " + SHIFT + " .. key, step and function()
+		local win = hl.get_active_window()
+		if not swaps_column(win, step) then
+			hl.dispatch(move)
+			return
+		end
+		hl.dispatch(hl.dsp.layout("swapcol " .. (step < 0 and "l" or "r")))
+		-- swapcol leaves the pointer behind, over the other window; focusing brings it along
+		hl.dispatch(hl.dsp.focus({ window = win }))
+	end or move, { description = "Windows: move window" })
 end
 
 -- sanitize clipboard: strip ANSI escapes + control chars (fixes Slack paste freeze from terminals)
@@ -246,8 +275,13 @@ hl.define_submap("resize", function()
 			{ repeating = true, description = #key == 1 and "resize 5%" or "resize 10%" }
 		)
 	end
-	-- ratio 1 is dwindle's 50/50; only the focused window's split changes
-	hl.bind("equal", hl.dsp.layout("splitratio 1 exact"), { description = "even out split" })
+	-- scrolling (workspace 1): every column back to half the screen, the width new
+	-- ones open at. dwindle: ratio 1 is 50/50; only the focused window's split changes
+	hl.bind("equal", function()
+		local ws = hl.get_active_workspace()
+		local scrolling = ws and ws.tiled_layout == "scrolling"
+		hl.dispatch(hl.dsp.layout(scrolling and "colresize all 0.5" or "splitratio 1 exact"))
+	end, { description = "even out windows" })
 	hl.bind("Return", hl.dsp.submap("reset"), { description = "leave" })
 	hl.bind("Escape", hl.dsp.submap("reset"), { description = "leave" })
 end)
