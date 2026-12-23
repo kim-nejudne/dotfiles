@@ -154,6 +154,10 @@ def reload_terminal():
             run("tmux", "-S", str(sock), "source-file", str(HOME / ".tmux.conf"))
 
 
+def reload_ghostty():
+    run("pkill", "-SIGUSR2", "-x", "ghostty")
+
+
 def reload_nvim():
     f = layered("nvim")
     if not f:
@@ -172,6 +176,7 @@ RELOADERS = {
     "swayosd.css": lambda: HYPRLAND and restart("swayosd-server"),
     "swaync.css": lambda: run("swaync-client", "--reload-css"),
     "alacritty.toml": reload_terminal,
+    "ghostty.conf": reload_ghostty,
     "tmux.conf": reload_terminal,
     "gsettings": apply_gtk,
     "gtk-4.0.css": apply_gtk,
@@ -212,5 +217,6 @@ def switch(theme_id, ask_password=True):
         wallpaper()
     apply_cursor()
     reload_terminal()
+    reload_ghostty()
     reload_nvim()
     apply_papirus(theme_id, ask=ask_password)

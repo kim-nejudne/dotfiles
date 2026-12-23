@@ -34,6 +34,7 @@ LINKS=(
   "dunst|${CONFIGDIR}/dunst"
   "rofi|${CONFIGDIR}/rofi"
   "alacritty|${CONFIGDIR}/alacritty"
+  "ghostty|${CONFIGDIR}/ghostty"
   "feh|${CONFIGDIR}/feh"
   "flameshot|${CONFIGDIR}/flameshot"
   "yazi|${CONFIGDIR}/yazi"

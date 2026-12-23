@@ -1,0 +1,12 @@
+# Colours, font and padding come from the desktop theme (bin/theme,
+# themes/<name>/), then this machine's overrides of it. Ghostty loads these
+# after this file, so they win over anything set here.
+config-file = ~/.local/state/theme/current/ghostty.conf
+config-file = ~/.local/state/theme/host/ghostty.conf
+
+# match Alacritty: a steady block cursor
+cursor-style-blink = false
+shell-integration-features = no-cursor
+
+keybind = ctrl+enter=text:\x1b[13;5u
+keybind = shift+enter=text:\x1b\r
