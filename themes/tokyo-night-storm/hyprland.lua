@@ -3,13 +3,13 @@
 -- machine has overrides), so it sets every themed value.
 
 hl.env("XCURSOR_THEME", "Vimix-cursors")
-hl.env("XCURSOR_SIZE", "48")
-hl.env("HYPRCURSOR_SIZE", "48")
+hl.env("XCURSOR_SIZE", "32")
+hl.env("HYPRCURSOR_SIZE", "32")
 
 hl.config({
 	general = {
-		gaps_in = 16,
-		gaps_out = 32,
+		gaps_in = 8,
+		gaps_out = 16,
 		border_size = 4,
 		col = {
 			active_border = { colors = { "rgb(7aa2f7)", "rgb(bb9af7)" }, angle = 45 },
@@ -22,7 +22,7 @@ hl.config({
 		active_opacity = 1,
 		inactive_opacity = 1,
 		dim_inactive = true,
-		dim_strength = 0.05,
+		dim_strength = 0,
 		shadow = {
 			enabled = true,
 			range = 56,

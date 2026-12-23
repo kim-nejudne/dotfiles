@@ -22,6 +22,9 @@ blur_clarity = 0.0  # Acrylic clarity
 motion_blur = false  # Motion blur
 blur = false  # Blur
 groupbar_inactive = "@bg"  # Other tabs
+dim_strength = 0.0  # Dim strength
+gaps_in = 8  # Gap between windows
+gaps_out = 16  # Gap to screen edges
 
 [anim.leaves.borderangle]
 enabled = false
@@ -31,6 +34,9 @@ theme = "generated"  # GTK3 theme
 generated_name = "TokyoNight-Storm"  # Generated GTK3 theme's name
 font = "Inter 10"  # GTK font
 icon_theme = "Vimix-dark"  # Icon theme
+
+[cursor]
+size = 32  # Cursor size
 
 [nvim]
 colorscheme = "tokyonight-storm"  # Neovim colorscheme
