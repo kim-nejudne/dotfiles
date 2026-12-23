@@ -3,7 +3,7 @@
 # removes one; Alt+Up/Down reorders. Hand edits are fine.
 # This repo is public: client apps go in ~/.local/state/launcher/favorites instead.
 com.anthropic.Claude.desktop
-chrome-cfammbeebmjdpoppachopcohfchgjapd-Default.desktop
+ticktick.desktop
 org.es_de.frontend.desktop
 org.gnome.Nautilus.desktop
 virt-manager.desktop

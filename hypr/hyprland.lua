@@ -457,7 +457,7 @@ hl.workspace_rule({ workspace = "1", layout = "scrolling" })
 -- empty, and its window floats centred over the workspace underneath. They all
 -- slide in from the top, overriding the theme's workspace slide ("slide top"
 -- comes in from above and leaves downward: one style sets both directions).
-local ticktick_class = "chrome-cfammbeebmjdpoppachopcohfchgjapd-Default"
+local ticktick_class = "ticktick"
 local scratchpads = {
 	dropdown = {
 		class = "^(dropdown)$",
@@ -468,11 +468,11 @@ local scratchpads = {
 		-- through zsh: claude is in ~/.local/bin, which Hyprland's PATH lacks
 		cmd = "alacritty --class claude-code --working-directory " .. os.getenv("HOME") .. " -e zsh -ic claude",
 	},
-	-- TickTick is a Chrome web app (Default profile); its Wayland class isn't the
-	-- desktop file's StartupWMClass (crx_…, X11 only)
+	-- TickTick's desktop app (AUR ticktick); its Wayland class is lowercase, unlike
+	-- the desktop file's StartupWMClass (TickTick)
 	ticktick = {
 		class = "^(" .. ticktick_class .. ")$",
-		cmd = "gtk-launch chrome-cfammbeebmjdpoppachopcohfchgjapd-Default",
+		cmd = "ticktick",
 	},
 }
 for name, pad in pairs(scratchpads) do
@@ -486,7 +486,7 @@ for name, pad in pairs(scratchpads) do
 		size = { "monitor_w*0.6", "monitor_h*0.7" },
 	})
 end
--- TickTick starts at login (AUTOSTART) so the first $mod+t doesn't wait on Chrome.
+-- TickTick starts at login (AUTOSTART) so the first $mod+t doesn't wait on it.
 -- This rule sends that first window to its scratchpad without showing it, then
 -- turns itself off, so a later relaunch from $mod+t shows and focuses as usual.
 local ticktick_hidden = hl.window_rule({
