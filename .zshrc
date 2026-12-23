@@ -7,7 +7,9 @@ export PATH="$PATH:$HOME/.yarn/bin"
 export EDITOR="nvim"
 # Claude Code starts on Opus. This outranks the "model" that /model saves to
 # ~/.claude/settings.json, so switching models mid-session never changes the default.
-export ANTHROPIC_MODEL="opus"
+export ANTHROPIC_MODEL="claude-opus-5-6"
+# Same for effort: outranks the "effortLevel" that /effort saves.
+export CLAUDE_CODE_EFFORT_LEVEL="high"
 # export GTK_THEME="Arc-Dark"
 
 # Add ~/.local/bin to PATH if it exists
