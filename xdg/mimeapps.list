@@ -34,6 +34,8 @@ x-scheme-handler/mailto=userapp-Thunderbird-N018Z3.desktop
 x-scheme-handler/mid=userapp-Thunderbird-N018Z3.desktop
 message/rfc822=userapp-Thunderbird-N018Z3.desktop
 x-scheme-handler/net.thunderbird=userapp-Thunderbird-FWW7Z3.desktop
+x-scheme-handler/grokbot=grok-bot.desktop
+x-scheme-handler/sand=grok-bot.desktop
 
 [Added Associations]
 image/png=org.gnome.Loupe.desktop;feh.desktop;eom.desktop;mpv.desktop;
