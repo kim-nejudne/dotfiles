@@ -1,2 +1,8 @@
 **/.claude/settings.local.json
 **/.claude/plans/
+
+# graphify knowledge-graph outputs
+graphify-out/
+.graphify_*
+
+**/.claude/.cc-writes/
