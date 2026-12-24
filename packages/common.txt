@@ -137,6 +137,7 @@ tmux
 totem
 transmission-gtk
 tree-sitter-cli
+ttf-apple-emoji             # default emoji font (59-apple-emoji.conf)
 ttf-crimson-pro             # reading-companion PDFs
 ttf-fira-code
 ttf-firacode-nerd           # alacritty font
