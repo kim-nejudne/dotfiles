@@ -51,9 +51,11 @@ ghostty
 git
 git-filter-repo
 github-cli
+gitleaks
 gnome-keyring
 go
 google-chrome
+google-cloud-cli
 gparted
 gst-plugin-pipewire
 gtk-engine-murrine
@@ -98,10 +100,13 @@ markdownlint-cli
 mpv
 nano
 neovim
+nix
 nordic-theme
 nsxiv
 nvtop
+obsidian
 onefetch
+openai-codex
 openssh
 pamixer
 papers
@@ -114,6 +119,7 @@ pipewire-alsa
 pipewire-jack
 pipewire-pulse
 polkit-gnome
+postgresql                  # psql
 realistic-mouse-jiggler
 ripgrep
 rofi
@@ -132,6 +138,7 @@ supabase-bin
 systemd-resolvconf
 thunar                      # $mod+m file manager
 thunar-archive-plugin
+ticktick                    # $mod+t scratchpad
 tig
 tmux
 totem
@@ -148,6 +155,7 @@ ttf-vista-fonts
 ttyper
 tumbler                     # thunar thumbnails
 usbutils
+uv
 vim
 vimix-cursors
 vimix-gtk-themes

@@ -38,7 +38,6 @@ virt-manager
 # Dev tools
 bats
 shfmt
-uv
 zed
 
 # Apps and utilities

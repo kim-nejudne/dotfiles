@@ -16,7 +16,7 @@ DOTFILEDIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HOST="$(uname -n)"
 
 # systemd units enabled on every machine, and per host.
-COMMON_SERVICES=(gdm bluetooth cups ipp-usb docker systemd-timesyncd systemd-resolved)
+COMMON_SERVICES=(gdm bluetooth cups ipp-usb docker nix-daemon.socket systemd-timesyncd systemd-resolved)
 declare -A HOST_SERVICES=(
   [kim-desktop]="systemd-networkd btrbk.timer libvirtd"
   [kim-laptop]="NetworkManager power-profiles-daemon"

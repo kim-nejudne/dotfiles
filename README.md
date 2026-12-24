@@ -67,7 +67,8 @@ These are deliberately not automated: they're credentials or per-device.
 ## Work user
 
 A second login for work, sharing this repo from `/opt/dotfiles` (only `kim` commits): run
-`./setup-work-user.sh <user>`, then follow [WORK-USER.md](WORK-USER.md).
+`./setup-work-user.sh <user>`, then follow [WORK-USER.md](WORK-USER.md). To give the laptop the same
+work login as the desktop, use `./setup-work-laptop.sh` ([steps](WORK-USER.md#the-laptop)).
 
 ## Hyprland (kim-desktop)
 

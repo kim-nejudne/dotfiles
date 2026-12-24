@@ -12,6 +12,9 @@ out of it. Those go in the work user's own untracked files (`~/.config/git/user.
 
 `<user>` below is the work login name.
 
+The laptop has its own script that does steps 1 to 3 and copies this login's files from the
+desktop: see [The laptop](#the-laptop).
+
 ## 1. As kim
 
 ```sh
@@ -168,3 +171,50 @@ touch ~/Documents/dotfiles/.write-test && rm ~/Documents/dotfiles/.write-test
 
 Both users have sudo, so either one can still read the other's files. This setup separates
 logins, not people.
+
+## The laptop
+
+`setup-work-laptop.sh` sets up the laptop's work login like the desktop's. It gives the laptop
+its own SSH key and logins, and copies one way, desktop to laptop: Claude's settings, skills
+and memories, the files and repos you list, `.env.local` and the Postgres password file. It is
+safe to re-run (to pick up newer notes, say), and `--dry-run` shows what it would do. Copies
+delete nothing, skip files that are newer on the laptop, and keep whatever they replace in
+`~/.local/state/work-laptop/replaced/`.
+
+On the desktop, as the work user, list what to bring. These files are untracked, because they
+hold work names:
+
+```sh
+mkdir -p ~/.config/work-laptop
+$EDITOR ~/.config/work-laptop/repos     # "<path> <url>" per line, like repos.txt
+$EDITOR ~/.config/work-laptop/files     # paths to copy, relative to the home folder
+$EDITOR ~/.config/work-laptop/exclude   # optional: rsync patterns to leave out
+```
+
+1. On the desktop, as `kim`: commit and push this repo.
+2. On the laptop, as `kim`, from a text console: `git pull` in `~/Documents/dotfiles`. If that
+   clone is older than 2026-12-11, its history was rewritten since: move it aside and clone
+   again instead. Then:
+
+   ```sh
+   cd ~/Documents/dotfiles
+   ./setup-work-laptop.sh <user>        # the same login name as on the desktop
+   ```
+
+   Reboot.
+3. On the desktop, with both machines on the same network:
+
+   ```sh
+   sudo systemctl start sshd
+   ip -4 -br addr                       # the address to use below
+   ```
+
+4. On the laptop, log in as `<user>` on a text console (`Ctrl+Alt+F3`):
+
+   ```sh
+   ~/Documents/dotfiles/setup-work-laptop.sh <desktop address>
+   ```
+
+   It asks for the desktop's password once, and for the work GitHub login.
+5. On the desktop: `sudo systemctl stop sshd`.
+6. On the laptop, log in to Hyprland and do steps 4 and 5 above (browser, password manager, CLIs).
