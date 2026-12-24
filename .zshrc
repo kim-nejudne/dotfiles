@@ -3,7 +3,6 @@
 
 # Path to your oh-my-zsh installation.
 export ZSH="$HOME/.oh-my-zsh"
-export PATH="$PATH:$HOME/.yarn/bin"
 export EDITOR="nvim"
 # Claude Code starts on Opus. This outranks the "model" that /model saves to
 # ~/.claude/settings.json, so switching models mid-session never changes the default.
@@ -12,30 +11,16 @@ export ANTHROPIC_MODEL="claude-opus-5-6"
 export CLAUDE_CODE_EFFORT_LEVEL="high"
 # export GTK_THEME="Arc-Dark"
 
-# Add ~/.local/bin to PATH if it exists
-if [ -d "$HOME/.local/bin" ]; then
-  export PATH="$HOME/.local/bin:$PATH"
-fi
-
-if [ -e "$HOME/.local/bin" ]; then
-  source "$HOME/.local/bin"
-fi
-
-if [ -e /usr/bin/volta ]; then
-  export PATH="$HOME/.volta/bin:$PATH"
-fi
-
-if [ -e "$HOME/.volta/bin/bash-language-server" ]; then
-  export PATH="$HOME/.volta/bin/bash-language-server:$PATH"
-fi
-
-if [ -d "$HOME/.cargo/bin" ]; then
-  export PATH="$HOME/.cargo/bin:$PATH"
-fi
-
-if [ -d "$HOME/Documents/my-scripts" ]; then
-  export PATH="$HOME/Documents/my-scripts:$PATH"
-fi
+# -U drops duplicates, so nested shells and the zshrc alias don't grow PATH.
+# (N-/) skips directories that don't exist on this machine.
+typeset -U path
+path=(
+  "$HOME/Documents/my-scripts"(N-/)
+  "$HOME/.cargo/bin"(N-/)
+  "$HOME/.volta/bin"(N-/)
+  $path
+  "$HOME/.yarn/bin"
+)
 
 # Set name of the theme to load --- if set to "random", it will
 # load a random theme each time oh-my-zsh is loaded, in which case,
@@ -188,10 +173,9 @@ alias penguin-gym="cargo run --release --manifest-path $HOME/Projects/penguin-gy
 
 # bun
 export BUN_INSTALL="$HOME/.bun"
-export PATH="$BUN_INSTALL/bin:$PATH"
 
-# Added by Antigravity CLI installer
-export PATH="$HOME/.local/bin:$PATH"
+# last, so these win over everything above, nvm included
+path=("$HOME/.local/bin" "$BUN_INSTALL/bin" $path)
 
 # surfshark wireguard tunnels (configs in /etc/wireguard/)
 vpn() {
