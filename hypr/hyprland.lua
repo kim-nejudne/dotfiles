@@ -88,6 +88,9 @@ hl.config({
 	binds = {
 		-- hjkl walks through tabs before leaving a group, like an i3 tabbed container
 		movefocus_cycles_groupfirst = true,
+		-- every wheel notch counts; the default drops those within 300 ms of the last
+		-- and hands them to the app under the pointer
+		scroll_event_delay = 0,
 	},
 })
 
@@ -290,6 +293,26 @@ end)
 -- a tiled window dropped on another splits toward the cursor (precise_mouse_move)
 hl.bind(mod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true, description = "Windows: move window" })
 hl.bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true, description = "Windows: resize window" })
+
+-- $mod + wheel walks the columns of a scrolling workspace: down goes right, up goes
+-- left. It stops at the first and last column, where a plain focus would jump back.
+for key, step in pairs({ mouse_down = 1, mouse_up = -1 }) do
+	hl.bind(mod .. " + " .. key, function()
+		local win = hl.get_active_window()
+		local column = win and win.layout and win.layout.column
+		if not win or not column then
+			return
+		end
+		for _, other in ipairs(hl.get_workspace_windows(win.workspace)) do
+			local col = other.layout and other.layout.column
+			-- in a tab group, focus walks the tabs first
+			if win.group or (col and col.index == column.index + step) then
+				hl.dispatch(hl.dsp.focus({ direction = step > 0 and "right" or "left" }))
+				return
+			end
+		end
+	end, { description = "Windows: scroll through columns" })
+end
 
 -- apps
 -- pick a Chrome profile by number (bin/chrome-profile)

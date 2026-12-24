@@ -53,6 +53,7 @@ hyprctl binds -j | jq -j --arg font "$font" --arg fg "$fg" --arg red "$red" --ar
         equal: "=", minus: "-", slash: "/",
         Left: "←", Down: "↓", Up: "↑", Right: "→",
         "mouse:272": "󰍽 left drag", "mouse:273": "󰍽 right drag",
+        mouse_down: "󰍽 wheel ↓", mouse_up: "󰍽 wheel ↑",
         XF86AudioRaiseVolume: "󰝝", XF86AudioLowerVolume: "󰝞",
         XF86AudioMute: "󰝟", XF86AudioPlay: "󰐎", XF86AudioPause: "󰏤",
         XF86AudioNext: "󰒭", XF86AudioPrev: "󰒮",
@@ -61,6 +62,7 @@ hyprctl binds -j | jq -j --arg font "$font" --arg fg "$fg" --arg red "$red" --ar
 
     # loops bind in Lua pairs() order, which is random: put keys back in order
     def rank: {H: 0, J: 1, K: 2, L: 3, Left: 4, Down: 5, Up: 6, Right: 7,
+               mouse_down: 8, mouse_up: 9,
                "1": 11, "2": 12, "3": 13, "4": 14, "5": 15, "6": 16, "7": 17,
                "8": 18, "9": 19, "0": 20}[.] // 99;
     def arrow: IN("Left", "Down", "Up", "Right");
