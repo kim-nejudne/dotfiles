@@ -26,7 +26,7 @@ configuration {
     fake-transparency: false;   /* Disable fake transparency (can be enabled if needed) */
     click-to-exit: true;        /* Click outside the window to exit Rofi */
     scroll-method: 0;           /* 0: Page scrolling, 1: Centered scrolling */
-    terminal: "alacritty";      /* Specify your preferred terminal emulator (e.g., alacritty, kitty, gnome-terminal, xterm) */
+    terminal: "ghostty";      /* Specify your preferred terminal emulator (e.g., alacritty, kitty, gnome-terminal, xterm) */
 
     /* Keybindings (Defaults are usually good, but you can override here) */
     kb-accept-entry: "Control+j,Control+m,Return,KP_Enter"; /* Accept selected entry */

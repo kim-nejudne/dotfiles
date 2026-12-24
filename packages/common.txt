@@ -47,6 +47,7 @@ flameshot
 fuse2
 fzf
 gdm
+ghostty
 git
 git-filter-repo
 github-cli

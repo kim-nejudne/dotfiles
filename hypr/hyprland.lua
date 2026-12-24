@@ -82,7 +82,7 @@ hl.config({
 		-- an app started from a terminal (mpv, imv, papers) takes the terminal's place
 		-- until it closes; not from inside tmux, whose server is the app's parent
 		enable_swallow = true,
-		swallow_regex = "^(Alacritty)$",
+		swallow_regex = "^(Alacritty|com\\.mitchellh\\.ghostty)$",
 	},
 
 	binds = {
@@ -98,7 +98,7 @@ hl.config({
 -- (scripts/keybinds) lists. Categories: Apps, Windows, Workspaces, Media,
 -- System. Binds made in a loop share one description, so they show as one row.
 -- Keys inside a submap get plain text, with no category.
-exec(mod .. " + Return", "alacritty", { description = "Apps: terminal" })
+exec(mod .. " + Return", "ghostty", { description = "Apps: terminal" })
 hl.bind(mod .. " + SHIFT + Q", hl.dsp.window.close(), { description = "Windows: close window" })
 
 -- app launcher: starred favorites first, then most used (bin/launcher); Alt+P stars,
@@ -299,7 +299,7 @@ exec(
 	{ description = "Apps: Chrome profile" }
 )
 exec(mod .. " + M", "thunar", { description = "Apps: file manager (Thunar)" })
-exec(mod .. " + SHIFT + M", "alacritty -e yazi", { description = "Apps: file manager (yazi)" })
+exec(mod .. " + SHIFT + M", "ghostty -e yazi", { description = "Apps: file manager (yazi)" })
 
 -- alt tab & alt shift tab (wraps around, like i3's focus wrapping)
 hl.bind(mod .. " + Tab", hl.dsp.window.cycle_next(), { description = "Windows: next window" })

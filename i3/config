@@ -72,7 +72,7 @@ font pango:Fira Code Regular 10
 floating_modifier $mod
 
 # start a terminal
-bindsym $mod+Return exec --no-startup-id alacritty
+bindsym $mod+Return exec --no-startup-id ghostty
 
 # kill focused window
 bindsym $mod+Shift+q kill
@@ -283,7 +283,7 @@ exec --no-startup-id xset s 900 dpms 900 900 900
 # pick a Chrome profile by number (bin/chrome-profile)
 bindsym $mod+b exec --no-startup-id ~/.local/bin/chrome-profile
 bindsym $mod+m exec --no-startup-id thunar
-bindsym $mod+Shift+m exec --no-startup-id alacritty -e yazi
+bindsym $mod+Shift+m exec --no-startup-id ghostty -e yazi
 
 # alt tab & alt shift tab
 bindsym $mod+Tab focus right
