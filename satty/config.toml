@@ -1,4 +1,4 @@
-# satty: annotates screenshots from hypr/scripts/screenshot ($mod+p, $mod+Shift+p).
+# satty: annotates screenshots from hypr/scripts/screenshot ($mod+s, $mod+Shift+p).
 # Enter copies and closes, like flameshot; Ctrl+S saves to ~/Pictures/Screenshots.
 
 [general]

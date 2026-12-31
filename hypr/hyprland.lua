@@ -332,8 +332,9 @@ hl.bind(
 	{ description = "Windows: previous window" }
 )
 
--- screenshot: select a region / reuse the last one, then annotate in satty
-exec(mod .. " + P", scripts .. "/screenshot region", { description = "Apps: screenshot region" })
+-- screenshot: select a region and copy it, or annotate it / the last one in satty
+exec(mod .. " + P", scripts .. "/screenshot copy", { description = "Apps: screenshot region to clipboard" })
+exec(mod .. " + S", scripts .. "/screenshot region", { description = "Apps: screenshot region and annotate" })
 exec(mod .. " + SHIFT + P", scripts .. "/screenshot last", { description = "Apps: screenshot last region" })
 
 -- volume: same keys and 2% step as i3, with a swayosd popup

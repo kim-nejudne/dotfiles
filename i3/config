@@ -289,8 +289,9 @@ bindsym $mod+Shift+m exec --no-startup-id ghostty -e yazi
 bindsym $mod+Tab focus right
 bindsym $mod+Shift+Tab focus left
 
-# screenshot
-bindsym --release $mod+p exec flameshot gui
+# screenshot: copy a region / annotate a region / annotate the last region
+bindsym --release $mod+p exec flameshot gui --clipboard --accept-on-select
+bindsym --release $mod+s exec flameshot gui
 bindsym --release $mod+Shift+p exec flameshot gui --last-region
 # bindsym --release $mod+Shift+p exec flameshot screen
 # bindsym Print exec flameshot full

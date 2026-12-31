@@ -1,24 +1,25 @@
 #!/bin/bash
-# screenshot — select a region (or reuse the last one) and open it in satty to
-# annotate, copy or save. Hyprland counterpart of i3's
-# `flameshot gui` / `flameshot gui --last-region`.
+# screenshot — select a region and copy it, or open it (or the last one) in satty
+# to annotate, copy or save. Hyprland counterpart of i3's
+# `flameshot gui --clipboard --accept-on-select`, `flameshot gui` and
+# `flameshot gui --last-region`.
 #
-# Like flameshot, `region` captures the screen the moment it's pressed and
-# selects on a frozen copy. slurp's overlay takes keyboard focus, which closes
+# Like flameshot, `copy` and `region` capture the screen the moment they're
+# pressed and select on a frozen copy. slurp's overlay takes keyboard focus, which closes
 # open menus and dropdowns, so capturing after the selection would miss them.
 #
-# Usage: screenshot region | last
+# Usage: screenshot copy | region | last
 #
 # Paired config:
 #   satty/config.toml   save folder, wl-copy, exit after copy/save
-#   hypr/hyprland.lua   $mod+p / $mod+Shift+p
+#   hypr/hyprland.lua   $mod+p / $mod+s / $mod+Shift+p
 
 set -euo pipefail
 
 readonly LAST_REGION="${XDG_CACHE_HOME:-$HOME/.cache}/hypr/last-region"
 
 usage() {
-    printf 'usage: %s region|last\n' "${0##*/}" >&2
+    printf 'usage: %s copy|region|last\n' "${0##*/}" >&2
     exit 2
 }
 
@@ -34,7 +35,7 @@ select_region() {
 }
 
 case "${1-}" in
-    region) ;;
+    copy | region) ;;
     last)
         # Nothing takes focus before grim here, so capture the live screen.
         if [[ -s $LAST_REGION ]]; then
@@ -69,4 +70,12 @@ freeze_pid=
 # (hypr/hosts/*.lua).
 xy=${geom% *}
 magick "$frozen" -crop "${geom#* }+${xy%,*}+${xy#*,}" +repage png:- |
-    satty --filename -
+    if [[ $1 == copy ]]; then
+        wl-copy --type image/png
+    else
+        satty --filename -
+    fi
+
+if [[ $1 == copy ]]; then
+    swayosd-client --custom-message "Screenshot copied" --custom-icon camera-photo || true
+fi
