@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""open-with [SELECTED...] -- [HOVERED] — pick an app to open files in (yazi's `O`).
+
+Opens the selected files or, when none are selected, the hovered one.
+
+The list comes from the desktop entries, like a GUI file manager's "Open With":
+apps registered for the file type first (★, the default on top), then the rest.
+"""
+
+import shlex
+import subprocess
+import sys
+
+import gi
+
+gi.require_version("Gio", "2.0")
+from gi.repository import Gio
+
+
+def apps_for(path):
+    """Return (apps, how many of them are registered for this file's type)."""
+    info = Gio.File.new_for_path(path).query_info("standard::content-type", 0, None)
+    mime = info.get_content_type()
+    default = Gio.AppInfo.get_default_for_type(mime, False)
+    registered = ([default] if default else []) + Gio.AppInfo.get_recommended_for_type(mime)
+    others = [a for a in Gio.AppInfo.get_all()
+              if a.should_show() and (a.supports_uris() or a.supports_files())]
+    others.sort(key=lambda a: a.get_display_name().lower())
+
+    # By name, because some apps install two entries (Chrome does).
+    apps = {}
+    for app in registered:
+        apps.setdefault(app.get_display_name(), app)
+    count = len(apps)
+    for app in others:
+        apps.setdefault(app.get_display_name(), app)
+    return list(apps.values()), count
+
+
+def terminal_command(exec_line, files):
+    """Expand a desktop entry's Exec line, for apps that run in this terminal."""
+    command = []
+    for arg in shlex.split(exec_line):
+        if arg in ("%f", "%F", "%u", "%U"):
+            command += files
+        elif not (len(arg) == 2 and arg[0] == "%"):
+            command.append(arg)
+    return command
+
+
+def main():
+    split = sys.argv.index("--")
+    files = sys.argv[1:split] or sys.argv[split + 1:]
+    if not files:
+        return  # an empty folder
+    # shortcut: the first file's type decides the ★ apps, use all types if mixed selections matter
+    apps, registered = apps_for(files[0])
+    rows = "\n".join(f"{i}\t{'★' if i < registered else ' '} {a.get_display_name()}"
+                     for i, a in enumerate(apps))
+    picked = subprocess.run(
+        ["fzf", "--delimiter=\t", "--with-nth=2..", "--reverse", "--prompt=Open with: "],
+        input=rows, stdout=subprocess.PIPE, text=True)
+    if picked.returncode:
+        return
+    app = apps[int(picked.stdout.split("\t")[0])]
+
+    if app.get_boolean("Terminal"):
+        subprocess.run(terminal_command(app.get_commandline(), files))
+    else:
+        # Its own session, so the app outlives yazi and the terminal.
+        subprocess.run(["gtk-launch", app.get_id(), *files], start_new_session=True,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+if __name__ == "__main__":
+    main()
