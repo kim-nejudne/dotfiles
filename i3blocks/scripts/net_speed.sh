@@ -8,8 +8,8 @@ if [[ -z $IFACE ]]; then
     echo "offline"
     exit 0
 fi
-RX_PREV_FILE="/tmp/i3blocks_rx_$IFACE"
-TX_PREV_FILE="/tmp/i3blocks_tx_$IFACE"
+# Per user: two logins sharing a file in /tmp can't update each other's.
+STATE="${XDG_RUNTIME_DIR:-/run/user/$UID}/net_speed_$IFACE"
 
 get_bytes() {
     cat "/sys/class/net/$IFACE/statistics/$1" 2>/dev/null || echo 0
@@ -18,21 +18,19 @@ get_bytes() {
 RX_NOW=$(get_bytes rx_bytes)
 TX_NOW=$(get_bytes tx_bytes)
 
-RX_PREV=$(cat "$RX_PREV_FILE" 2>/dev/null || echo 0)
-TX_PREV=$(cat "$TX_PREV_FILE" 2>/dev/null || echo 0)
+NOW=$EPOCHREALTIME
 
-echo "$RX_NOW" > "$RX_PREV_FILE"
-echo "$TX_NOW" > "$TX_PREV_FILE"
+read -r PREV RX_PREV TX_PREV 2>/dev/null < "$STATE"
+echo "$NOW $RX_NOW $TX_NOW" > "$STATE"
 
-RX_RATE=$((RX_NOW - RX_PREV))
-TX_RATE=$((TX_NOW - TX_PREV))
+# kB/s over the time since the last run
+rate() {
+    awk -v bytes="$1" -v now="$NOW" -v prev="$PREV" 'BEGIN {printf "%.1f", bytes / 1024 / (now - prev)}'
+}
 
-# Convert to kB/s
-RX_KB=$(awk "BEGIN {printf \"%.1f\", $RX_RATE/1024}")
-TX_KB=$(awk "BEGIN {printf \"%.1f\", $TX_RATE/1024}")
-
-if [[ "$RX_PREV" == "0" ]]; then
+# No earlier reading, or the counters restarted with the interface
+if [[ -z $TX_PREV ]] || (( RX_NOW < RX_PREV || TX_NOW < TX_PREV )); then
     echo "Calculating..."
 else
-    echo " $RX_KB kB/s  $TX_KB kB/s"
+    echo " $(rate $((RX_NOW - RX_PREV))) kB/s  $(rate $((TX_NOW - TX_PREV))) kB/s"
 fi
